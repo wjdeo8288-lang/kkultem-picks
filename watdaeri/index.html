@@ -12,6 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="왔다대리" />
   <meta name="mobile-web-app-capable" content="yes" />
   <script src="https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
+  <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=4f6e18a3c6658b3598175fe12901d25c&libraries=services&autoload=false"></script>
   <style>
     :root {
       --bg: #0f131a;
@@ -1178,7 +1179,7 @@
 
       <div id="dispatchMapTitle" style="font-size:12px; font-weight:800; color:var(--green); margin:0 2px 6px;">🏪 기사님이 오는 곳 — 우리 가게(강남역 인근)</div>
       <div style="border-radius:16px; overflow:hidden; border:1px solid var(--line); margin-bottom:8px; background:#182130; min-height:240px;">
-        <iframe id="dispatchMapFrame" src="https://maps.google.com/maps?q=37.498086,127.028001&z=16&output=embed" title="기사님 오시는 가게 지도" style="width:100%; height:240px; border:0; display:block;"></iframe>
+        <div id="dispatchMap" title="기사님 오시는 가게 지도" style="width:100%; height:240px; border-radius:14px; overflow:hidden; background:var(--surface-2);"></div>
       </div>
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin:0 2px 12px; font-size:12px; color:var(--muted);">
         <span id="dispatchMapCaption">📍 우리 가게(출발지) 주변 실제 지도</span>
@@ -2135,6 +2136,26 @@
       const text = String(q || '').trim();
       if (!text) { onList([], true); return; }
       const local = guestAddrHits(text).map(a => ({ main: a.road, sub: a.sub, km: a.km, lat: a.lat, lon: a.lon }));
+      if (local.length) onList(local, false);
+      try {
+        if (window.kakao && kakao.maps && kakao.maps.services) {
+          const ps = new kakao.maps.services.Places();
+          ps.keywordSearch(text, function (data, status) {
+            const out = local.slice();
+            try {
+              if (status === kakao.maps.services.Status.OK && data && data.length) {
+                data.slice(0, 6).forEach(function (p) {
+                  const addr = p.road_address_name || p.address_name || '';
+                  const main = addr + (p.place_name ? ' (' + p.place_name + ')' : '');
+                  if (main && !out.some(x => x.main === main)) out.push({ main: main, sub: '카카오 주소', lat: Number(p.y), lon: Number(p.x) });
+                });
+              }
+            } catch (e) {}
+            onList(out, true);
+          }, { size: 6 });
+          return;
+        }
+      } catch (e) {}
       onList(local, true);
     }
 
@@ -2546,6 +2567,36 @@
       openDispatchMap(call.dest, call.fare, call.driverNote);
     }
 
+
+    // ===== 카카오맵 =====
+    let _kmap = null, _kmarker = null;
+    function _kakaoReady() { return !!(window.kakao && kakao.maps && kakao.maps.Map); }
+    function drawDispatchMap(lat, lon) {
+      const el = document.getElementById('dispatchMap');
+      if (!el) return;
+      if (!_kakaoReady()) {
+        el.innerHTML = '<div style="padding:18px; color:var(--muted); font-weight:700;">지도를 불러오는 중…</div>';
+        setTimeout(function () { if (!_kakaoReady() && el.innerHTML.indexOf('불러오는 중') >= 0) el.innerHTML = '<div style="padding:18px; color:var(--muted); font-weight:700;">지도는 크롬(웹)에서 보여요</div>'; }, 3500);
+        return;
+      }
+      try {
+        const pos = new kakao.maps.LatLng(lat, lon);
+        if (!_kmap) {
+          _kmap = new kakao.maps.Map(el, { center: pos, level: 4 });
+          _kmarker = new kakao.maps.Marker({ position: pos, map: _kmap });
+        } else {
+          _kmap.setCenter(pos);
+          _kmarker.setPosition(pos);
+          _kmap.relayout();
+        }
+      } catch (e) {
+        el.innerHTML = '<div style="padding:18px; color:var(--muted); font-weight:700;">지도를 그리지 못했어요</div>';
+      }
+    }
+    if (window.kakao && kakao.maps && kakao.maps.load) {
+      try { kakao.maps.load(function () { if (_kmap) { try { _kmap.relayout(); } catch (e) {} } }); } catch (e) {}
+    }
+
     function openDispatchMap(dest, fare, driverNote) {
       document.getElementById('dispatchDestText').textContent = dest;
       document.getElementById('dispatchFareText').textContent = won(fare);
@@ -2555,7 +2606,7 @@
       const usePick = !!(state.gpsMode && state.pickupLat && state.pickupLon);
       const lat = (useGps ? state.gps.lat : (usePick ? state.pickupLat : MAP_SHOP.lat)).toFixed(6);
       const lon = (useGps ? state.gps.lon : (usePick ? state.pickupLon : MAP_SHOP.lon)).toFixed(6);
-      document.getElementById('dispatchMapFrame').src = `https://maps.google.com/maps?q=${lat},${lon}&z=${MAP_SHOP.zoom}&output=embed`;
+      drawDispatchMap(Number(lat), Number(lon));
       document.getElementById('dispatchMapCaption').textContent = useGps
         ? '📍 현재 위치(내 GPS) 주변 실제 지도'
         : (usePick ? `📍 ${state.pickupAddr} 주변 실제 지도` : `📍 ${state.shop}(출발지) 주변 실제 지도`);
@@ -2563,7 +2614,7 @@
       if (mt) mt.textContent = useGps ? '🏠 기사님이 오는 곳 — 내가 부른 현재 위치(GPS)'
         : (usePick ? `🏠 기사님이 오는 곳 — ${state.pickupAddr}`
         : (state.gpsMode && state.pickupAddr ? `🏠 기사님이 오는 곳 — ${state.pickupAddr}` : `🏪 기사님이 오는 곳 — ${state.shop}`));
-      document.getElementById('dispatchMapLink').href = `https://www.google.com/maps/search/?api=1&query=${lat},${lon}`;
+      document.getElementById('dispatchMapLink').href = `https://map.kakao.com/link/map/${encodeURIComponent(state.shop)},${lat},${lon}`;
 
       const nr = document.getElementById('dispatchNoteRow');
       const nt = document.getElementById('dispatchNoteText');
