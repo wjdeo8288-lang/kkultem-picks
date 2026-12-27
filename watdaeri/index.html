@@ -1815,15 +1815,35 @@
       };
       const guestDone = () => { guestVoiceBusy = false; if (mic) mic.classList.remove('listening'); };
 
-      if (mode === 'auto' && webListen(
-        (text) => {
+      if (mode === 'auto') {
+        if (!WEB_SPEECH_OK) {
           guestDone();
-          const said = text || '';
-          if (!said || !/(동|읍|면|리)/.test(said)) { guestFail(); return; }
-          showGuestSuggest(said);
-        },
-        () => { guestDone(); guestFail(); }
-      )) { return; }
+          if (title) title.textContent = '음성인식을 못 쓰는 브라우저예요';
+          if (sub) sub.innerHTML = '크롬에서 열거나<br>아래 칸에 주소를 적어 주세요';
+          return;
+        }
+        const started = webListen(
+          (text) => {
+            guestDone();
+            const said = text || '';
+            if (!said || !/(동|읍|면|리)/.test(said)) { guestFail(); return; }
+            showGuestSuggest(said);
+          },
+          (err) => {
+            guestDone();
+            if (err === 'not-allowed' || err === 'service-not-allowed') {
+              if (title) title.textContent = '마이크를 허용해 주세요';
+              if (sub) sub.innerHTML = '주소창 왼쪽 자물쇠에서 마이크를 허용한 뒤<br>다시 눌러 주세요';
+              return;
+            }
+            guestFail();
+          }
+        );
+        if (started) return;
+        if (title) title.textContent = '음성인식을 못 쓰는 브라우저예요';
+        if (sub) sub.innerHTML = '크롬에서 열거나<br>아래 칸에 주소를 적어 주세요';
+        return;
+      }
 
       setTimeout(() => {
         guestVoiceBusy = false;
