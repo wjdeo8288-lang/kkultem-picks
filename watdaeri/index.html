@@ -11,6 +11,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="왔다대리" />
   <meta name="mobile-web-app-capable" content="yes" />
+  <script src="https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
   <style>
     :root {
       --bg: #0f131a;
@@ -544,6 +545,7 @@
         <div id="guestTypeRow" style="width:100%; max-width:340px; display:flex; gap:8px; margin-top:4px;">
           <input class="input" id="guestDestInput" placeholder="또는 여기에 주소를 적어 주세요 (예: 역삼동 래미안아파트)" style="min-height:54px; font-size:16px" oninput="onGuestDestInput(this.value)" onkeydown="if(event.key==='Enter') guestTypeSubmit()" />
           <button class="send-btn" style="min-height:54px; font-size:16px" onclick="guestTypeSubmit()">확인</button>
+          <button type="button" style="background:none; border:none; padding:6px 0 0; color:var(--accent); font-size:12px; font-weight:800; text-decoration:underline; cursor:pointer;" onclick="openGuestAddrFinder()">🔍 주소 목록에서 찾기</button>
         </div>
         <div id="guestAddrSuggest" style="display:none; width:100%; max-width:340px; flex-direction:column; gap:8px; margin-top:6px;"></div>
         <div class="guest-voice-confirm" id="guestVoiceConfirm" style="display:none; flex-direction:column; align-items:center; gap:14px; width:100%; max-width:320px;">
@@ -572,6 +574,7 @@
         <div class="composer">
           <input class="input" id="pickupInput" placeholder="출발지를 말하거나 적어 주세요 (예: 역삼동 래미안아파트)" style="min-height:56px; font-size:16px" oninput="onPickupInput(this.value)" onkeydown="if(event.key==='Enter') confirmPickup()" />
           <button class="send-btn" id="pickupConfirmBtn" style="min-height:56px; font-size:16px" onclick="confirmPickup()">확인</button>
+          <button type="button" style="background:none; border:none; padding:6px 0 0; color:var(--accent); font-size:12px; font-weight:800; text-decoration:underline; cursor:pointer;" onclick="openPickupAddrFinder()">🔍 주소 목록에서 찾기</button>
         </div>
         <div class="addr-list" id="pickupSuggest"></div>
         <div style="font-size:12px; color:var(--muted); margin-top:8px;">GPS로 자동으로 채우지 않아요 — 직접 말하거나 적은 출발지만 써요.</div>
@@ -2922,6 +2925,41 @@
       if (el) el.innerHTML = qrSvgMarkup();
     }
 
+
+
+    function openAddrFinder(targetId, afterPick) {
+      if (typeof daum === 'undefined' || !daum.Postcode) {
+        toast('주소 검색을 불러오지 못했어요. 인터넷 연결을 확인해 주세요');
+        return;
+      }
+      try {
+        new daum.Postcode({
+          oncomplete: function (data) {
+            const addr = (data && data.address) || '';
+            if (!addr) return;
+            const inp = document.getElementById(targetId);
+            if (inp) inp.value = addr;
+            if (typeof afterPick === 'function') afterPick(addr, data);
+          }
+        }).open();
+      } catch (e) {
+        toast('주소 검색을 열지 못했어요');
+      }
+    }
+
+    function openGuestAddrFinder() {
+      openAddrFinder('guestDestInput', function (addr, data) {
+        state.pickupAddr = state.pickupAddr; // no-op
+        showGuestConfirm(addr + (data && data.buildingName ? ' ' + data.buildingName : ''));
+      });
+    }
+
+    function openPickupAddrFinder() {
+      openAddrFinder('pickupInput', function (addr, data) {
+        applyPickup(addr + (data && data.buildingName ? ' ' + data.buildingName : ''), null, null);
+        toast('출발지 설정 완료!');
+      });
+    }
 
     function renderPickupUI() {
       const pc = document.getElementById('pickupCard');
