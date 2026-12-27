@@ -1280,6 +1280,18 @@
     </div>
   </div>
 
+  <!-- MODAL 4B-4B: 운행 완료 요약 -->
+  <div class="overlay" id="doneOverlay">
+    <div class="sheet" style="text-align:center;">
+      <div style="font-size:40px; margin:2px auto 8px;">✅</div>
+      <h3 style="margin:0 0 6px;">운행 완료!</h3>
+      <p class="s-sub" id="doneSub" style="margin-bottom:14px;">-</p>
+      <div id="doneSummary" style="text-align:left; background:var(--surface-2); border:1px solid var(--line); border-radius:14px; padding:12px 14px; font-size:13px; line-height:1.9; margin-bottom:12px;"></div>
+      <button type="button" class="btn btn-ghost" style="margin-bottom:8px;" onclick="showReceipt(window._lastReceiptId)">🧾 거래내역서 보기</button>
+      <button class="btn btn-primary" onclick="closeOverlays(); resetToLanding();">확인 (첫 화면으로)</button>
+    </div>
+  </div>
+
   <!-- MODAL 4B-5: 거래내역서(영수증) -->
   <div class="overlay" id="receiptOverlay" onclick="if(event.target===this) this.classList.remove('show')">
     <div class="sheet" id="receiptSheet"></div>
@@ -2928,10 +2940,20 @@
       }
       localStorage.setItem(K.history, JSON.stringify(state.history.slice(0, 30)));
       closeOverlays();
+      window._lastReceiptId = (h && h.id) || '';
+      const rows = [
+        ['도착지', trip.dest],
+        ['결제', trip.pay === 'cash' ? '현금 (기사님께 직접)' : ((trip.method || '등록 카드') + ' 자동결제')],
+        ['결제 금액', won(trip.fare)],
+        ['기사님 평가', '⭐'.repeat(stars)]
+      ];
+      const ds = document.getElementById('doneSummary');
+      if (ds) ds.innerHTML = rows.map(function (r) { return '<div style="display:flex; justify-content:space-between; gap:10px;"><span style="color:var(--muted); flex-shrink:0;">' + r[0] + '</span><strong style="text-align:right;">' + r[1] + '</strong></div>'; }).join('');
+      const dsub = document.getElementById('doneSub');
+      if (dsub) dsub.textContent = '이용해 주셔서 감사해요! 이용 내역은 거래내역서로 확인할 수 있어요.';
       trip = null;
       renderWallet();
-      toast(`운행 완료! ${stars}점 평가 감사해요. 이용기록에 저장됐어요.`);
-      switchTab('wallet');
+      showOverlayNav('doneOverlay');
     }
     function showReceipt(id) {
       const h = state.history.find(function (x) { return x.id === id; });
