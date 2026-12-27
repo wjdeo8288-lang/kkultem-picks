@@ -542,12 +542,17 @@
       <section class="guest-voice-stage" id="guestVoiceStage">
         <div class="guest-voice-title" id="guestVoiceTitle">목적지를 말해주세요</div>
         <div class="guest-voice-sub" id="guestVoiceSub">가운데 마이크를 누르고<br>동과 아파트 이름만 말해 주세요</div>
-        <button class="guest-mic-btn" id="guestMicCircle" onclick="runGuestVoice('auto')" aria-label="목적지 말하기">🎤</button>
-        <div id="guestTypeRow" style="width:100%; max-width:340px; display:flex; gap:8px; margin-top:4px;">
-          <input class="input" id="guestDestInput" placeholder="또는 여기에 주소를 적어 주세요 (예: 역삼동 래미안아파트)" style="min-height:54px; font-size:16px" oninput="onGuestDestInput(this.value)" onkeydown="if(event.key==='Enter') guestTypeSubmit()" />
-          <button class="send-btn" style="min-height:54px; font-size:16px" onclick="guestTypeSubmit()">확인</button>
-          <button type="button" style="background:none; border:none; padding:6px 0 0; color:var(--accent); font-size:12px; font-weight:800; text-decoration:underline; cursor:pointer;" onclick="openGuestAddrFinder()">🔍 주소 목록에서 찾기</button>
+        <button class="guest-mic-btn" id="guestMicCircle" onclick="guestMicTap()" aria-label="목적지 말하기">🎤</button>
+        <div style="display:flex; gap:10px; width:100%; max-width:340px; margin-top:10px;">
+          <button class="btn btn-primary" style="flex:1; min-height:62px; font-size:19px; font-weight:900;" onclick="guestMicTap()">🎤 말하기</button>
+          <button class="btn btn-ghost" style="flex:1; min-height:62px; font-size:19px; font-weight:900;" onclick="openGuestAddrFinder()">🔍 주소 찾기</button>
         </div>
+        <div id="guestRecent" style="display:none; width:100%; max-width:340px; flex-wrap:wrap; gap:8px; margin-top:10px; justify-content:center;"></div>
+        <div id="guestTypeRow" style="width:100%; max-width:340px; display:flex; gap:8px; margin-top:10px;">
+          <input class="input" id="guestDestInput" placeholder="직접 적기 (예: 역삼동 래미안아파트)" style="min-height:54px; font-size:16px" oninput="onGuestDestInput(this.value)" onkeydown="if(event.key==='Enter') guestTypeSubmit()" />
+          <button class="send-btn" style="min-height:54px; font-size:16px" onclick="guestTypeSubmit()">확인</button>
+        </div>
+        <div style="font-size:12px; color:var(--muted); font-weight:700; margin-top:10px; text-align:center;">말하기 힘드시면 <b style="color:var(--accent)">사장님께 불러 달라고</b> 하세요</div>
         <div id="guestAddrSuggest" style="display:none; width:100%; max-width:340px; flex-direction:column; gap:8px; margin-top:6px;"></div>
         <div class="guest-voice-confirm" id="guestVoiceConfirm" style="display:none; flex-direction:column; align-items:center; gap:14px; width:100%; max-width:320px;">
           <div style="font-size:15px; color:var(--muted); font-weight:700;">인식된 목적지</div>
@@ -1317,6 +1322,76 @@
       } catch (e) { return false; }
     }
 
+
+    // ===== Whisper (Groq) 음성인식: 웹 전용 · 실패 시 기존 인식기로 =====
+    const GROQ_KEY = '__GROQ_API_KEY__';
+    const WHISPER_OK = !!(GROQ_KEY && GROQ_KEY.indexOf('__') !== 0 && window.MediaRecorder && typeof navigator !== 'undefined' && navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+    let _whRec = null, _whStream = null, _whChunks = [], _whTimer = null, _whBusy = false;
+
+    function guestMicTap() {
+      if (!WHISPER_OK) { runGuestVoice('auto'); return; }
+      if (_whRec && _whRec.state === 'recording') { whisperStop(); return; }
+      whisperStart();
+    }
+    function whisperStart() {
+      if (_whBusy) return;
+      const title = document.getElementById('guestVoiceTitle');
+      const sub = document.getElementById('guestVoiceSub');
+      navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+        _whStream = stream; _whChunks = [];
+        let mime = '';
+        try {
+          if (window.MediaRecorder.isTypeSupported('audio/webm;codecs=opus')) mime = 'audio/webm;codecs=opus';
+          else if (window.MediaRecorder.isTypeSupported('audio/mp4')) mime = 'audio/mp4';
+        } catch (e) {}
+        _whRec = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+        _whRec.ondataavailable = function (ev) { if (ev.data && ev.data.size) _whChunks.push(ev.data); };
+        _whRec.onstop = whisperSend;
+        _whRec.start();
+        if (title) title.textContent = '듣고 있어요…';
+        if (sub) sub.innerHTML = '말씀하시면 돼요<br><span style="font-size:13px">끝나면 한 번 더 눌러 주세요 (최대 6초)</span>';
+        const mic = document.getElementById('guestMicCircle'); if (mic) mic.classList.add('listening');
+        clearTimeout(_whTimer);
+        _whTimer = setTimeout(whisperStop, 6000);
+      }).catch(function (err) {
+        if (title) title.textContent = '마이크를 허용해 주세요';
+        if (sub) sub.innerHTML = '주소창 왼쪽 자물쇠에서 마이크를 허용한 뒤<br>다시 눌러 주세요. 아래 칸에 직접 적어도 돼요.';
+      });
+    }
+    function whisperStop() {
+      clearTimeout(_whTimer);
+      if (_whRec && _whRec.state === 'recording') { try { _whRec.stop(); } catch (e) {} }
+    }
+    function whisperSend() {
+      _whBusy = true;
+      const title = document.getElementById('guestVoiceTitle');
+      const sub = document.getElementById('guestVoiceSub');
+      const mic = document.getElementById('guestMicCircle'); if (mic) mic.classList.remove('listening');
+      try { if (_whStream) _whStream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+      const blob = new Blob(_whChunks, { type: (_whRec && _whRec.mimeType) || 'audio/webm' });
+      _whRec = null; _whStream = null; _whChunks = [];
+      if (!blob.size) { _whBusy = false; if (title) title.textContent = '다시 말씀해 주세요'; if (sub) sub.innerHTML = '잘 안 담겼어요'; return; }
+      if (title) title.textContent = '알아듣는 중…';
+      if (sub) sub.innerHTML = '잠깐만요';
+      const fd = new FormData();
+      const ext = (blob.type.indexOf('mp4') >= 0) ? 'mp4' : 'webm';
+      fd.append('file', blob, 'voice.' + ext);
+      fd.append('model', 'whisper-large-v3-turbo');
+      fd.append('language', 'ko');
+      fd.append('prompt', '왔다대리 대리운전 목적지. 서울·경기·천안 주소, 동과 아파트 이름. 예: 역삼동 래미안아파트, 잠실동 리센츠, 신방동 한라동백');
+      fetch('https://api.groq.com/openai/v1/audio/transcriptions', { method: 'POST', headers: { Authorization: 'Bearer ' + GROQ_KEY }, body: fd })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          _whBusy = false;
+          const text = String((j && j.text) || '').trim();
+          if (!text) { if (title) title.textContent = '못 알아들었어요'; if (sub) sub.innerHTML = '다시 말하거나 🔍 주소 찾기 해 주세요'; return; }
+          try { if (typeof guestDone === 'function') guestDone(); } catch (e) {}
+          if (!/(동|읍|면|리|아파트|빌딩|역|로|길)/.test(text)) { try { guestFail(); } catch (e) {} return; }
+          showGuestSuggest(text);
+        })
+        .catch(function () { _whBusy = false; if (title) title.textContent = '음성인식이 잠시 안 돼요'; if (sub) sub.innerHTML = '다시 누르거나 아래 칸에 직접 적어 주세요'; });
+    }
+
     function webBaseUrl() {
       return (location.origin + location.pathname).replace(/index\.html$/, '');
     }
@@ -1867,6 +1942,39 @@
     let guestVoiceFails = 0;
     let guestVoiceBusy = false;
 
+
+    // 최근 목적지 (최대 3개)
+    function saveRecentDest(text) {
+      const t = String(text || '').trim();
+      if (!t) return;
+      try {
+        let arr = JSON.parse(localStorage.getItem('daeri_recent') || '[]');
+        if (!Array.isArray(arr)) arr = [];
+        arr = arr.filter(x => x !== t);
+        arr.unshift(t);
+        arr = arr.slice(0, 3);
+        localStorage.setItem('daeri_recent', JSON.stringify(arr));
+      } catch (e) {}
+    }
+    function renderGuestRecent() {
+      const box = document.getElementById('guestRecent');
+      if (!box) return;
+      let arr = [];
+      try { arr = JSON.parse(localStorage.getItem('daeri_recent') || '[]'); } catch (e) {}
+      if (!Array.isArray(arr) || !arr.length) { box.style.display = 'none'; box.innerHTML = ''; return; }
+      box.style.display = 'flex';
+      box.innerHTML = arr.map(function (t, i) {
+        return '<button type="button" onclick="pickRecentDest(' + i + ')" style="background:var(--surface-2); border:1.5px solid var(--line); border-radius:999px; padding:10px 14px; font-size:14px; font-weight:800; color:var(--text); cursor:pointer;">🕘 ' + String(t).replace(/</g, '&lt;') + '</button>';
+      }).join('');
+    }
+    function pickRecentDest(i) {
+      let arr = [];
+      try { arr = JSON.parse(localStorage.getItem('daeri_recent') || '[]'); } catch (e) {}
+      const t = (arr || [])[i];
+      if (!t) return;
+      showGuestConfirm(t);
+    }
+
     function openGuestVoiceScreen() {
       guestVoiceFails = 0;
       guestVoiceBusy = false;
@@ -1881,6 +1989,7 @@
       if (sh) sh.style.display = 'none';
       if (dp) dp.style.display = 'none';
       if (gv) gv.style.display = 'flex';
+      try { renderGuestRecent(); } catch (e) {}
       if (mic) { mic.style.display = 'flex'; mic.classList.remove('listening'); }
       const confBox = document.getElementById('guestVoiceConfirm'); if (confBox) confBox.style.display = 'none';
       if (cancelBox) cancelBox.style.display = 'none';
@@ -2203,6 +2312,7 @@
       if (confBox) confBox.style.display = 'none';
       if (yes) {
         state.dest = window._pendingGuestAddr || '서울특별시 강남구 역삼동';
+        try { saveRecentDest(state.dest); } catch (e) {}
         state.distanceKm = 0;
         state.fare = 15000 + state.boost;
         const gv = document.getElementById('guestVoiceStage');
