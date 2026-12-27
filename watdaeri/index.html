@@ -1512,6 +1512,57 @@
     const won = (n) => Math.round(n).toLocaleString('ko-KR') + '원';
     const loadJSON = (k, fb) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch { return fb; } };
 
+    // ===== Supabase 서버 연결 (publishable 키 + RLS + wd_* RPC) =====
+    const SB_URL = 'https://cqbdqdhttthebbntuore.supabase.co';
+    const SB_KEY = 'sb_publishable_sLuJyjHkPmUGhZWlKQVBHg_hxJBljKK';
+    let _sbOnline = null;
+    async function wdRpc(fn, body) {
+      if (typeof fetch !== 'function') return { ok: false, offline: true };
+      let timer = null;
+      let ctrl = null;
+      try {
+        if (typeof AbortController !== 'undefined') {
+          ctrl = new AbortController();
+          timer = setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, 6000);
+        }
+        const opts = {
+          method: 'POST',
+          headers: {
+            'apikey': SB_KEY,
+            'Authorization': 'Bearer ' + SB_KEY,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(body || {})
+        };
+        if (ctrl) opts.signal = ctrl.signal;
+        const res = await fetch(`${SB_URL}/rest/v1/rpc/${fn}`, opts);
+        if (!res.ok) return { ok: false, offline: true, status: res.status };
+        const data = await res.json();
+        _sbOnline = true;
+        return data || { ok: false };
+      } catch (e) {
+        if (_sbOnline === null) _sbOnline = false;
+        return { ok: false, offline: true };
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
+    }
+    async function syncMemberFromServer() {
+      if (!state.member || !state.member.phone || typeof fetch !== 'function') return;
+      const r = await wdRpc('wd_member', { p_phone: state.member.phone });
+      if (r && r.ok) {
+        state.member.name = r.name || state.member.name;
+        state.member.home = r.home || state.member.home;
+        if (r.shop_id) state.member.shopId = r.shop_id;
+        if (typeof r.bal === 'number') {
+          state.guestBal = r.bal;
+          localStorage.setItem(K.guestBal, String(state.guestBal));
+        }
+        localStorage.setItem(K.member, JSON.stringify(state.member));
+        renderWallet();
+      }
+    }
+
     // ===== 실제 음성인식 (웹 전용 · 브라우저 Web Speech API) =====
     const WEB_SPEECH_OK = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
     let _webRecog = null;
@@ -1913,9 +1964,14 @@
       document.getElementById('quitStep1').style.display = 'none';
       document.getElementById('quitStep2').style.display = 'flex';
     }
-    function confirmQuit() {
+    async function confirmQuit() {
       if (!state.member) return;
-      const lost = state.guestBal;
+      let lost = state.guestBal;
+      const r = await wdRpc('wd_withdraw_member', { p_phone: state.member.phone, p_pw: state.member.pw || '' });
+      if (!r.offline && !r.ok && r.error !== 'not_found') {
+        return toast(r.error === 'wrong_pw' ? '비밀번호가 맞지 않아 탈퇴할 수 없어요.' : '서버 탈퇴 처리에 실패했어요.');
+      }
+      if (r && r.ok && typeof r.lost_pt === 'number') lost = r.lost_pt;
       state.member = null;
       state.loginOK = false;
       state.guestBal = 0;
@@ -1929,19 +1985,25 @@
       renderWallet();
       toast(`탈퇴 완료. 적립금 ${won(lost)}이 소멸됐어요.`);
     }
-    function changePhone() {
+    async function changePhone() {
       if (!state.member) return toast('회원만 바꿀 수 있어요.');
       const raw = String(document.getElementById('newPhone').value || '').replace(/[^0-9]/g, '');
       if (!/^01[0-9]{8,9}$/.test(raw)) return toast('새 휴대폰 번호를 정확히 넣어 주세요!');
       if (!verifySms('change', 'newCode')) return;
       const old = formatPhone(state.member.phone || '');
+      const r = await wdRpc('wd_change_phone', { p_phone: state.member.phone, p_pw: state.member.pw || '', p_new_phone: raw });
+      if (!r.offline && !r.ok) {
+        if (r.error === 'phone_taken') return toast('이미 가입된 번호예요!');
+        if (r.error === 'wrong_pw') return toast('비밀번호 확인에 실패했어요.');
+        return toast('서버 번호 변경에 실패했어요.');
+      }
       state.member.phone = raw;
       localStorage.setItem(K.member, JSON.stringify(state.member));
       closeOverlays();
       renderWallet();
-      toast(`아이디가 ${old} → ${formatPhone(raw)}로 변경됐어요. 적립금·이용기록은 그대로예요.`);
+      toast(`아이디가 ${old} → ${formatPhone(raw)}로 변경됐어요.${r.ok ? ' (서버 반영)' : ''} 적립금·이용기록은 그대로예요.`);
     }
-    function saveMember() {
+    async function saveMember() {
       const name = document.getElementById('mName').value.trim();
       const phoneRaw = String(document.getElementById('mPhone').value || '').replace(/[^0-9]/g, '');
       const pw = String(document.getElementById('mPw') ? document.getElementById('mPw').value : '').trim();
@@ -1952,12 +2014,23 @@
       if (!/^[0-9]{6}$/.test(pw)) return toast('비밀번호는 숫자 6자리로 만들어 주세요!');
       if (!verifySms('signup', 'mCode')) return;
       if (!agree || !agree.checked) return toast('약관 동의에 체크해 주세요!');
-      state.member = { name, phone: phoneRaw, pw, home, shopId: (state.member && state.member.shopId) || state.shopId, shopName: (state.member && state.member.shopName) || state.shop };
+      const shopId = (state.member && state.member.shopId) || state.shopId;
+      const shopName = (state.member && state.member.shopName) || state.shop;
+      const r = await wdRpc('wd_signup', { p_phone: phoneRaw, p_pw: pw, p_name: name, p_home: home, p_shop_id: shopId || '' });
+      if (!r.offline && !r.ok) {
+        if (r.error === 'phone_taken') { openLogin(); return toast('이미 가입된 번호예요! 로그인해 주세요.'); }
+        return toast('가입 처리에 실패했어요. 다시 시도해 주세요.');
+      }
+      state.member = { name, phone: phoneRaw, pw, home, shopId, shopName, serverId: (r && r.id) || '' };
+      if (r && r.ok && typeof r.bal === 'number') {
+        state.guestBal = r.bal;
+        localStorage.setItem(K.guestBal, String(state.guestBal));
+      }
       localStorage.setItem(K.member, JSON.stringify(state.member));
       state.loginOK = true;
       closeOverlays();
       enterAsMember();
-      toast(`${name}님 가입 완료! 아이디는 ${phoneRaw.slice(0,3)}-${phoneRaw.slice(3,7)}-${phoneRaw.slice(7)}예요.`);
+      toast(`${name}님 가입 완료!${r.ok ? ' (서버 저장)' : ''} 아이디는 ${formatPhone(phoneRaw)}예요.`);
     }
     function openLogin() {
       closeOverlays();
@@ -1973,10 +2046,36 @@
       if (d.length > 3) return d.slice(0, 3) + '-' + d.slice(3);
       return d;
     }
-    function submitLogin() {
-      if (!state.member) return toast('가입 정보가 없어요. 회원가입을 해 주세요.');
+    async function submitLogin() {
       const phoneRaw = String(document.getElementById('loginPhone').value || '').replace(/[^0-9]/g, '');
       const pw = String(document.getElementById('loginPw').value || '').trim();
+      if (!/^01[0-9]{8,9}$/.test(phoneRaw) || !/^[0-9]{6}$/.test(pw)) {
+        return toast('휴대폰 번호와 비밀번호 6자리를 입력해 주세요.');
+      }
+      const r = await wdRpc('wd_login', { p_phone: phoneRaw, p_pw: pw });
+      if (r && r.ok) {
+        state.member = {
+          name: r.name, phone: r.phone, pw, home: r.home,
+          shopId: r.shop_id || state.shopId,
+          shopName: (state.member && state.member.shopName) || state.shop,
+          serverId: r.id || ''
+        };
+        if (typeof r.bal === 'number') {
+          state.guestBal = r.bal;
+          localStorage.setItem(K.guestBal, String(state.guestBal));
+        }
+        localStorage.setItem(K.member, JSON.stringify(state.member));
+        state.loginOK = true;
+        closeOverlays();
+        enterAsMember();
+        toast(`${state.member.name}님 로그인 완료! (서버 동기화)`);
+        return;
+      }
+      if (!r.offline) {
+        return toast(r.error === 'not_found' ? '가입되지 않은 번호예요. 회원가입을 해 주세요.' : '휴대폰 번호나 비밀번호가 맞지 않아요.');
+      }
+      // 오프라인(미니앱 등) 폴백
+      if (!state.member) return toast('가입 정보가 없어요. 회원가입을 해 주세요.');
       if (phoneRaw !== String(state.member.phone || '') || pw !== String(state.member.pw || '')) {
         return toast('휴대폰 번호나 비밀번호가 맞지 않아요.');
       }
@@ -3246,10 +3345,17 @@
       const stars = ratedStars || 5;
       const h = state.history.find(function (x) { return x.id === trip.historyId; }) || state.history[0];
       if (h) {
+        const extraFare = Math.max(0, (trip.fare || 0) - (h.fare || 0));
         h.fare = trip.fare;
         h.pay = trip.pay;
         h.trip = { from: trip.from, dest: trip.dest, stops: trip.stops, fare: trip.fare, pay: trip.pay, method: trip.method, stars: stars, at: new Date().toISOString() };
         if (trip.pay === 'card' && trip.stops > 0) h.trip.stopFee = trip.stops * 3000;
+        // 서버 정산·평가 반영 (비동기)
+        if (h.serverCallId && typeof fetch === 'function') {
+          wdRpc('wd_finish_call', { p_call_id: h.serverCallId, p_extra_fare: extraFare, p_rating: stars }).then(r => {
+            if (r && r.ok && state.member) syncMemberFromServer();
+          });
+        }
       }
       localStorage.setItem(K.history, JSON.stringify(state.history.slice(0, 30)));
       closeOverlays();
@@ -3326,14 +3432,37 @@
 
       const now = new Date();
       const ts = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
-      state.history.unshift({
-        id: 'c' + Date.now(), time: '방금 ' + ts, dest, fare: f,
+      const localCallId = 'c' + Date.now();
+      const histItem = {
+        id: localCallId, time: '방금 ' + ts, dest, fare: f,
         pay: state.pay, caller: isMember ? 'member' : 'nonmember',
-        ownerPt, guestPt, net, driverNote, usedPt: used, earnBase, cardFee
-      });
+        ownerPt, guestPt, net, driverNote, usedPt: used, earnBase, cardFee,
+        serverCallId: ''
+      };
+      state.history.unshift(histItem);
       localStorage.setItem(K.guestBal, String(state.guestBal));
       localStorage.setItem(K.ownerBal, String(state.ownerBal));
       localStorage.setItem(K.history, JSON.stringify(state.history.slice(0, 30)));
+      // 서버에 호출 기록 생성 (비동기 · 실패해도 앱 흐름 막지 않음)
+      if (typeof fetch === 'function') {
+        wdRpc('wd_create_call', {
+          p_phone: isMember ? (state.member.phone || '') : '',
+          p_shop_id: state.shopId || '',
+          p_caller_type: isMember ? 'member' : 'nonmember',
+          p_from: state.gpsMode ? (state.pickupAddr || '') : (state.shop || ''),
+          p_to: dest,
+          p_fare: f,
+          p_fare_mode: state.fareMode || 'good',
+          p_pay: state.pay || 'cash',
+          p_card_label: state.cardMethod || '',
+          p_used_pt: used
+        }).then(r => {
+          if (r && r.ok && r.call_id) {
+            histItem.serverCallId = r.call_id;
+            localStorage.setItem(K.history, JSON.stringify(state.history.slice(0, 30)));
+          }
+        });
+      }
       bumpCallCount();
       document.getElementById('usePointChk').checked = false;
       renderKit();
@@ -3479,7 +3608,7 @@
       const mc = document.getElementById('memberInfoText');
       const mcb = document.getElementById('memberCardBadge');
       if (mc) mc.innerHTML = state.member
-        ? `닉네임 <b>${state.member.name}</b> · 휴대폰 뒷자리 <b>${state.member.phone}</b><br>집 주소 <b>${state.member.home}</b><br>단골 가게 <b>${state.member.shopName || state.shop}</b> (${state.member.shopId || state.shopId}) · 내 적립금 <b style="color:var(--green)">${won(state.guestBal)}</b>`
+        ? `닉네임 <b>${state.member.name}</b> · 휴대폰 <b>${formatPhone(state.member.phone || '')}</b><br>집 주소 <b>${state.member.home}</b><br>단골 가게 <b>${state.member.shopName || state.shop}</b> (${state.member.shopId || state.shopId}) · 내 적립금 <b style="color:var(--green)">${won(state.guestBal)}</b><br><span style="font-size:11px; color:var(--muted);">${_sbOnline === true ? '☁️ 서버 동기화됨' : (_sbOnline === false ? '📱 기기 임시 저장(오프라인)' : '☁️ 서버 연결 준비됨')}</span>`
         : '아직 회원이 아니에요. 한 번만 가입해 두면 평생 집 주소 자동입력 + 현금 7% · 카드 5% 적립받아요.';
       if (mcb) { mcb.textContent = state.member ? '회원' : '비회원'; mcb.className = state.member ? 'badge green' : 'badge'; }
       const msLine = document.getElementById('memberShopLine');
@@ -3947,6 +4076,7 @@
       state.msgs = [{ who: 'bot', text: `출발지는 ${state.shop}으로 고정돼 있어요. 도착지를 말하거나 적어 주세요.` }];
     }
     renderChat(); renderCallerUI(); renderSplit(); renderWallet(); renderSim(); renderKit();
+    if (state.member && state.member.phone && typeof fetch === 'function') syncMemberFromServer();
   </script>
 
     <div id="netBanner" style="display:none; position:fixed; left:0; right:0; bottom:64px; z-index:99999; background:#b91c1c; color:#fff; text-align:center; padding:10px 14px; font-size:14px; font-weight:800; border-radius:12px; margin:0 10px;">지금 연결이 안 돼요 · 잠시 후 다시 시도하거나 사장님께 문의해 주세요</div>
