@@ -1,6 +1,6 @@
-// 왔다대리 서비스 워커 — 네트워크 우선, 실패 시 캐시로 화면 열기
-const CACHE = 'watdaeri-v2';
-const ASSETS = ['./', './index.html', './icon_thumb.png', './icon_fast.png', './watdaeri-print-mockup.png'];
+// 왔다대리 서비스 워커 — 항상 네트워크에서 새 파일 받기, 실패 시 캐시로 화면 열기
+const CACHE = 'watdaeri-v4';
+const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './icon_thumb.png', './icon_fast.png', './watdaeri-print-mockup.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
@@ -17,7 +17,7 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
   e.respondWith(
-    fetch(e.request)
+    fetch(e.request, { cache: 'no-store' })
       .then((res) => {
         if (res && res.status === 200 && e.request.url.startsWith(self.location.origin)) {
           const copy = res.clone();
