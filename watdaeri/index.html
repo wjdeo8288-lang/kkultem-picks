@@ -692,6 +692,7 @@
             </div>
           </div>
           <div class="sim-note" id="splitNote" style="margin-top:-4px; margin-bottom:12px;"></div>
+          <div class="sim-note" id="companyLedgerNote" style="margin-top:-4px; margin-bottom:12px; line-height:1.6;"></div>
 
           <label id="usePointRow" style="display:flex; align-items:center; gap:8px; font-size:13px; margin-bottom:12px; cursor:pointer;">
             <input type="checkbox" id="usePointChk" onchange="renderSplit()" style="width:18px; height:18px; accent-color:var(--accent);" />
@@ -2904,7 +2905,7 @@
     }
 
     // 정산 가정 상수 (콜마너 답 오면 이 두 값만 바꾼다)
-    const PROVIDER_FEE_PER_CALL = 0;   // 콜마너 이용료(콜당) — 월요일 통화 후 입력
+    const PROVIDER_FEE_PER_CALL = 1000;   // 콜마너 이용료(콜당) 가정치 — 월요일 통화 후 실제 값 입력
     const MIN_COMPANY_MARGIN = 100;    // 회사 최소 몫(원) — 한 통에 단돈 100원이라도
     function maxPtUse(f) {
       // 사장님 3%는 할인 전 원요금 기준(사장님 손해 없음), 손님 적립만 실제 결제액 기준.
@@ -2926,7 +2927,7 @@
       const guestRate = isMember ? (state.pay === 'cash' ? 0.07 : 0.05) : 0;
       const guestPt = Math.round(earnBase * guestRate);  // 손님 적립은 실제 결제액 기준
       const cardFee = state.pay === 'card' ? Math.round(earnBase * 0.028) : 0;
-      const net = Math.round(gross - ownerPt - guestPt - cardFee);
+      const net = Math.round(gross - PROVIDER_FEE_PER_CALL - ownerPt - guestPt - cardFee);
       const limEl = document.getElementById('ptUseLimitNote');
       if (limEl) limEl.textContent = state.guestBal >= 5000 ? '5,000원 이상부터 사용 가능 · 사용한 적립금은 적립 제외' : ('5,000원 이상 모이면 사용 가능 (' + won(5000 - state.guestBal) + ' 남음)');
 
@@ -2968,6 +2969,15 @@
       document.getElementById('splitNote').textContent = isMember
         ? `회원 호출 · 직접 발주사 기준${cardFee ? ` (카드 수수료 ${won(cardFee)} 제외)` : ''}`
         : `비회원 호출! 손님 마일리지 안 나가서 내 회사 몫이 +${won(Math.round(f * (state.pay === 'cash' ? 0.07 : 0.05)))} 더 커졌어요!`;
+
+      try {
+        let bank = 0;
+        (state.history || []).forEach(function (h) {
+          bank += Math.round((h.fare || 0) * 0.2) - PROVIDER_FEE_PER_CALL - (h.ownerPt || 0) - (h.guestPt || 0) - (h.cardFee || 0) - (h.usedPt || 0);
+        });
+        const led = document.getElementById('companyLedgerNote');
+        if (led) led.innerHTML = `🏦 회사 장부(가정: 콜마너 ${won(PROVIDER_FEE_PER_CALL)}/건) · 통장 <b>${won(bank)}</b> = 손님 마일리지 예치 <b style="color:var(--accent)">${won(state.guestBal)}</b> + 순수익 <b style="color:var(--green)">${won(bank - state.guestBal)}</b>`;
+      } catch (e) {}
     }
 
     const MAP_SHOP = { lat: 37.498086, lon: 127.028001, zoom: 16 };  // 우리 가게(강남역 2호선 인근) — 가게 주소 저장 시 해당 좌표로 갱신
@@ -3310,7 +3320,7 @@
       const ownerPt = Math.round(f * 0.03);     // 사장님 3%는 할인 전 원요금 기준(사장님 손해 없음)
       const guestPt = isMember ? Math.round(earnBase * (state.pay === 'cash' ? 0.07 : 0.05)) : 0;
       const cardFee = state.pay === 'card' ? Math.round(earnBase * 0.028) : 0;
-      const net = Math.round(f * 0.2 - ownerPt - guestPt - cardFee);
+      const net = Math.round(f * 0.2 - PROVIDER_FEE_PER_CALL - ownerPt - guestPt - cardFee);
       state.guestBal = Math.max(0, state.guestBal - used) + guestPt;
       state.ownerBal += ownerPt;
 
@@ -3319,7 +3329,7 @@
       state.history.unshift({
         id: 'c' + Date.now(), time: '방금 ' + ts, dest, fare: f,
         pay: state.pay, caller: isMember ? 'member' : 'nonmember',
-        ownerPt, guestPt, net, driverNote, usedPt: used, earnBase
+        ownerPt, guestPt, net, driverNote, usedPt: used, earnBase, cardFee
       });
       localStorage.setItem(K.guestBal, String(state.guestBal));
       localStorage.setItem(K.ownerBal, String(state.ownerBal));
