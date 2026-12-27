@@ -1354,7 +1354,7 @@
     function openOwnerAuth() {
       ownerAuthMode = ownerAcct() ? 'login' : 'signup';
       renderOwnerAuth();
-      const ov = document.getElementById('ownerAuthOverlay'); if (ov) ov.classList.add('show');
+      showOverlayNav('ownerAuthOverlay');
     }
     function closeOwnerAuth() { const ov = document.getElementById('ownerAuthOverlay'); if (ov) ov.classList.remove('show'); }
     function renderOwnerAuth() {
@@ -1396,13 +1396,23 @@
     let _ownerPane = 'home';
     function pushNav(obj) {
       if (_navSilent) return;
-      try { if (typeof history !== 'undefined' && history.pushState) history.pushState(obj || {}, ''); } catch (e) {}
+      try {
+        if (typeof history === 'undefined' || !history.pushState) return;
+        const cur = history.state;
+        if (cur && cur.ov && history.replaceState) history.replaceState(obj || {}, '');
+        else history.pushState(obj || {}, '');
+      } catch (e) {}
     }
     window.addEventListener('popstate', function (e) {
+      const st0 = (e && e.state) || {};
+      if (st0.ov) {
+        try { closeOverlays(); } catch (err) {}
+        return;
+      }
       try { closeOverlays(); } catch (err) {}
       _navSilent = true;
       try {
-        const st = (e && e.state) || {};
+        const st = st0;
         if (st.ownerPane) {
           if (!document.getElementById('view-owner').classList.contains('active')) switchTab('owner');
           openOwnerScreen(st.ownerPane);
@@ -1413,6 +1423,14 @@
         }
       } finally { _navSilent = false; }
     });
+
+
+    function showOverlayNav(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.add('show');
+      pushNav({ ov: id });
+    }
 
     function closeOverlays() {
       document.querySelectorAll('.overlay').forEach(o => o.classList.remove('show'));
@@ -1425,7 +1443,7 @@
         ? `${state.member.name}님 집주소 자동입력`
         : '집 주소 자동입력';
       document.getElementById('gateMemberSub').textContent = '현금결제 7%, 카드 5% 적립';
-      document.getElementById('gateOverlay').classList.add('show');
+      showOverlayNav('gateOverlay');
     }
 
     function openSignupModal() {
@@ -1435,7 +1453,7 @@
         document.getElementById('mPhone').value = state.member.phone || '';
         document.getElementById('mHome').value = state.member.home || '';
       }
-      document.getElementById('signupOverlay').classList.add('show');
+      showOverlayNav('signupOverlay');
     }
 
     function editShopPrompt() {
@@ -1444,7 +1462,7 @@
       if (addrIn) addrIn.value = state.shopAddr || '';
       const cm = document.getElementById('shopCodeModalText');
       if (cm) cm.textContent = state.shopId;
-      document.getElementById('shopOverlay').classList.add('show');
+      showOverlayNav('shopOverlay');
     }
 
     function onStickerAddrInput(val) {
@@ -2282,7 +2300,7 @@
     function setFare(f) { state.fare = f; renderSplit(); }
     function setPay(p) {
       if (p === 'card' && !state.cardMethod) {
-        document.getElementById('cardRegOverlay').classList.add('show');
+        showOverlayNav('cardRegOverlay');
         return;
       }
       state.pay = p;
@@ -2829,7 +2847,7 @@
       const html = buildPrintSheetHTML();
       document.getElementById('printPreview').innerHTML = html;
       document.getElementById('printSheet').innerHTML = html;
-      document.getElementById('printOverlay').classList.add('show');
+      showOverlayNav('printOverlay');
     }
 
     function doPrint() {
@@ -3152,7 +3170,7 @@
           return;
         }
         var help = document.getElementById('installHelpOverlay');
-        if (help) help.classList.add('show');
+        if (help) showOverlayNav('installHelpOverlay');
       };
       window.dismissInstallForever = function () {
         try { localStorage.setItem('daeri_install_dismiss', '1'); } catch (err) {}
