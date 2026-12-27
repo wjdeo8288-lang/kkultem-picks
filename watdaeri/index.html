@@ -1282,15 +1282,33 @@
         const r = new SR();
         _webRecog = r;
         r.lang = 'ko-KR';
-        r.interimResults = false;
-        r.maxAlternatives = 1;
-        r.continuous = false;
+        r.interimResults = true;
+        r.maxAlternatives = 5;
+        r.continuous = true;
         let done = false;
+        let alts = [];
         r.onresult = (ev) => {
-          done = true;
-          let text = '';
-          try { text = ev.results[0][0].transcript || ''; } catch (e) {}
-          onText(String(text).trim());
+          let interim = '';
+          for (let i = ev.resultIndex; i < ev.results.length; i++) {
+            const res = ev.results[i];
+            if (!res.isFinal) {
+              try { interim += (res[0].transcript || ''); } catch (e) {}
+              continue;
+            }
+            for (let j = 0; j < res.length; j++) {
+              const t = String((res[j] && res[j].transcript) || '').trim();
+              if (t && alts.indexOf(t) === -1) alts.push(t);
+            }
+          }
+          const sub = document.getElementById('guestVoiceSub');
+          if (interim && sub && sub.offsetParent !== null) {
+            sub.innerHTML = '듣는 중…<br><b style="color:var(--accent)">' + interim.replace(/</g, '&lt;') + '</b>';
+          }
+          if (alts.length) {
+            done = true;
+            try { r.stop(); } catch (e) {}
+            onText(alts[0], alts);
+          }
         };
         r.onerror = (ev) => { if (!done) { done = true; onFail(ev.error || 'error'); } };
         r.onend = () => { if (!done) { done = true; onFail('no-speech'); } _webRecog = null; };
@@ -2055,8 +2073,9 @@
       }).join('');
     }
 
-    function showGuestSuggest(text) {
+    function showGuestSuggest(text, alts) {
       const said = String(text || '').trim();
+      const search = (alts && alts.length) ? alts.join(' ') : said;
       const box = document.getElementById('guestAddrSuggest');
       const title = document.getElementById('guestVoiceTitle');
       const sub = document.getElementById('guestVoiceSub');
@@ -2074,7 +2093,7 @@
           box.style.display = 'flex';
         }
       };
-      const hits = guestAddrHits(said);
+      const hits = guestAddrHits(search);
       if (hits.length) { render(hits); return; }
       if (/(특별시|광역시|도 |시 |군 |구 )/.test(said + ' ')) { showGuestConfirm(said); return; }
       if (mic) mic.style.display = 'none';
@@ -2082,7 +2101,7 @@
       if (tr) tr.style.display = 'none';
       if (title) title.textContent = '주소를 확인하고 있어요';
       if (sub) sub.innerHTML = said;
-      lookupFullAddr(said, function (fulls) {
+      lookupFullAddr(search, function (fulls) {
         if (fulls.length) {
           render(fulls.map(function (f) { return { road: f.text, sub: '지도에서 찾은 주소' }; }));
         } else {
@@ -2147,11 +2166,11 @@
           return;
         }
         const started = webListen(
-          (text) => {
+          (text, alts) => {
             guestDone();
             const said = text || '';
             if (!said || !/(동|읍|면|리)/.test(said)) { guestFail(); return; }
-            showGuestSuggest(said);
+            showGuestSuggest(said, alts);
           },
           (err) => {
             guestDone();
