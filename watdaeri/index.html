@@ -189,8 +189,8 @@
     #gateOverlay .sheet .s-sub { font-size: 17px; margin: 0 0 26px; }
     #gateOverlay .gate-btn { flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 28px 18px; border-radius: 22px; margin-bottom: 16px; gap: 4px; min-height: 110px; }
     #gateOverlay .gate-btn .gt { font-size: 28px; font-weight: 900; }
-    #gateOverlay .gate-btn .gt { display: flex; align-items: center; justify-content: center; gap: 7px; white-space: nowrap; word-break: keep-all; }
-    .gt-ico { width: 34px; height: 34px; border-radius: 10px; object-fit: cover; flex-shrink: 0; }
+    #gateOverlay .gate-btn .gt { display: flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; word-break: keep-all; }
+    .gt-ico { width: clamp(30px, 8.5vw, 38px); height: clamp(30px, 8.5vw, 38px); border-radius: 10px; object-fit: cover; flex-shrink: 0; }
     #gateOverlay .gate-role { display: inline-block; font-size: 18px; font-weight: 900; padding: 6px 18px; border-radius: 999px; background: rgba(56,211,159,0.22); color: #86efac; margin-bottom: 10px; }
     #gateOverlay .gate-role.guest { background: rgba(152,164,184,0.22); color: #dce3ee; font-size: 17px; padding: 5px 16px; margin-bottom: 8px; }
     .addr-list { display: none; flex-direction: column; gap: 6px; margin-top: 8px; max-height: 220px; overflow-y: auto; }
@@ -223,7 +223,7 @@
     #gateOverlay .gate-btn .gs { font-size: 16px; margin-top: 6px; }
     #gateOverlay .gate-arrow { display: none; }
     #gateOverlay .gate-btn.gate-big { min-height: 156px; padding: 38px 18px; }
-    #gateOverlay .gate-btn.gate-big .gt { font-size: 23px; line-height: 1.2; }
+    #gateOverlay .gate-btn.gate-big .gt { font-size: clamp(20px, 6.2vw, 29px); line-height: 1.2; letter-spacing: -0.02em; }
     #gateOverlay .gate-btn.gate-big .gs { font-size: 17px; }
     #gateOverlay .gate-btn .gs.gs-auto { font-size: 19px; font-weight: 900; color: #86efac; margin-top: 10px; }
     #gateOverlay .gate-btn.gate-small { min-height: 94px; padding: 20px 18px; }
