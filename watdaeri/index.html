@@ -2906,10 +2906,12 @@
     const PROVIDER_FEE_PER_CALL = 0;   // 콜마너 이용료(콜당) — 월요일 통화 후 입력
     const MIN_COMPANY_MARGIN = 100;    // 회사 최소 몫(원) — 한 통에 단돈 100원이라도
     function maxPtUse(f) {
+      // 사장님 3%는 할인 전 원요금 기준(사장님 손해 없음), 손님 적립만 실제 결제액 기준.
+      // company = 0.2f − 0.03f − guestRate(f−u) − cardRate(f−u) − u − 이용료 ≥ MIN_COMPANY_MARGIN
       const guestRate = state.pay === 'cash' ? 0.07 : 0.05;
       const cardRate = state.pay === 'card' ? 0.028 : 0;
-      const k = 0.03 + guestRate + cardRate;
-      const maxU = ((0.2 - k) * f - PROVIDER_FEE_PER_CALL - MIN_COMPANY_MARGIN) / (1 - k);
+      const k = guestRate + cardRate;
+      const maxU = ((0.17 - k) * f - PROVIDER_FEE_PER_CALL - MIN_COMPANY_MARGIN) / (1 - k);
       return Math.max(0, Math.floor(Math.max(0, maxU) / 100) * 100);
     }
     function renderSplit() {
@@ -2919,9 +2921,9 @@
       const disc = usePt ? Math.min(state.guestBal, Math.max(0, f - 5000), maxPtUse(f)) : 0;
       const earnBase = Math.max(0, f - disc);
       const gross = f * 0.2;
-      const ownerPt = Math.round(earnBase * 0.03);
+      const ownerPt = Math.round(f * 0.03);          // 사장님 3%는 할인 전 원요금 기준
       const guestRate = isMember ? (state.pay === 'cash' ? 0.07 : 0.05) : 0;
-      const guestPt = Math.round(earnBase * guestRate);
+      const guestPt = Math.round(earnBase * guestRate);  // 손님 적립은 실제 결제액 기준
       const cardFee = state.pay === 'card' ? Math.round(earnBase * 0.028) : 0;
       const net = Math.round(gross - ownerPt - guestPt - cardFee);
       const limEl = document.getElementById('ptUseLimitNote');
@@ -3304,7 +3306,7 @@
       const usePt = isMember && document.getElementById('usePointChk').checked;
       const used = usePt ? Math.min(state.guestBal, Math.max(0, f - 5000), maxPtUse(f)) : 0;
       const earnBase = Math.max(0, f - used);   // 적립금으로 낸 부분은 적립 제외
-      const ownerPt = Math.round(earnBase * 0.03);
+      const ownerPt = Math.round(f * 0.03);     // 사장님 3%는 할인 전 원요금 기준(사장님 손해 없음)
       const guestPt = isMember ? Math.round(earnBase * (state.pay === 'cash' ? 0.07 : 0.05)) : 0;
       const cardFee = state.pay === 'card' ? Math.round(earnBase * 0.028) : 0;
       const net = Math.round(f * 0.2 - ownerPt - guestPt - cardFee);
