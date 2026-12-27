@@ -1822,6 +1822,7 @@
       const tr = document.getElementById('guestTypeRow'); if (tr) tr.style.display = 'flex';
       const ti = document.getElementById('guestDestInput'); if (ti) ti.value = '';
       const sg = document.getElementById('guestAddrSuggest'); if (sg) { sg.style.display = 'none'; sg.innerHTML = ''; }
+      renderPickupUI();
     }
 
     function showGuestConfirm(addrText) {
@@ -2137,6 +2138,7 @@
         const sh = document.getElementById('simpleHeroCard');
         if (gv) gv.style.display = 'none';
         if (sh) sh.style.display = '';
+        renderPickupUI();
         renderSplit();
         toast(won(state.fare) + ' 입니다! 고!');
         return;
@@ -2902,7 +2904,10 @@
 
     function renderPickupUI() {
       const pc = document.getElementById('pickupCard');
-      if (pc) pc.style.display = state.gpsMode ? 'block' : 'none';
+      if (!pc) return;
+      const gv = document.getElementById('guestVoiceStage');
+      const gvShown = !!(gv && gv.style.display === 'flex');
+      pc.style.display = (state.gpsMode && !gvShown) ? 'block' : 'none';
     }
 
     function onPickupInput(val) {
