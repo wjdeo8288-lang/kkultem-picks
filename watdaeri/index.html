@@ -627,23 +627,26 @@
         </div>
 
         <button class="btn btn-primary btn-huge" onclick="submitCall()">🚕 왔다 대리 호출하기</button>
-        <button class="btn btn-ghost btn-sm" style="margin-top:10px" onclick="toggleDestPicker()">다른 곳으로</button>
+        <button class="btn btn-ghost btn-sm" style="margin-top:10px" onclick="toggleDestPicker()">다른 목적지 설정</button>
       </section>
 
-      <!-- 도착지 바꾸기 (평소엔 접혀 있음) -->
-      <section class="card" id="destPickCard" style="display:none">
+      <!-- 도착지 바꾸기 (항상 아래에 열어 둠) -->
+      <section class="card" id="destPickCard" style="display:block">
         <div class="card-title">
           <span>어디로 갈까요?</span>
           <span class="badge blue" id="destBadge">도착지 미입력</span>
         </div>
-        <button class="mic-big" id="micBtn" onclick="triggerVoiceSim()" style="display:inline-flex; align-items:center; justify-content:center; gap:6px;"><svg class="v-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor" stroke="none"/><path d="M5 11a7 7 0 0 0 14 0"/><line x1="12" y1="18" x2="12" y2="21"/><line x1="9" y1="21" x2="15" y2="21"/></svg>말로 말하기</button>
+        <div style="display:flex; gap:8px;">
+          <button class="mic-big" id="micBtn" onclick="triggerVoiceSim()" style="flex:1; display:inline-flex; align-items:center; justify-content:center; gap:6px;"><svg class="v-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor" stroke="none"/><path d="M5 11a7 7 0 0 0 14 0"/><line x1="12" y1="18" x2="12" y2="21"/><line x1="9" y1="21" x2="15" y2="21"/></svg>말하기</button>
+          <button type="button" class="btn btn-ghost" style="flex:1; min-height:56px; font-size:15px; font-weight:800;" onclick="openMemberDestAddrFinder()">🔍 주소 찾기</button>
+        </div>
         <div class="composer" style="margin-top:6px">
-          <input class="input" id="chatInput" placeholder="도착지를 적어 주세요" style="min-height:60px; font-size:18px" oninput="onDestInput(this.value)" onkeydown="if(event.key==='Enter') sendChat()" />
+          <input class="input" id="chatInput" placeholder="동·아파트 이름을 적어 주세요" style="min-height:60px; font-size:18px" oninput="onDestInput(this.value)" onkeydown="if(event.key==='Enter') sendChat()" />
           <button class="send-btn" id="destConfirmBtn" style="min-height:60px; font-size:17px" onclick="sendChat()">확인</button>
         </div>
         <div class="addr-list" id="addrSuggestList"></div>
         <div class="guest-req-pill" id="guestReqPill">📞 동 입력 후 최소 15,000원부터 · 요청 자동: 출발전 고객님께 연락후 출발</div>
-        <div class="sim-note" id="memberAddrNote" style="display:none; margin-top:6px;">회원 전용: 주소 자동완성 (실서비스에선 카카오 주소검색 연동)</div>
+        <div class="sim-note" id="memberAddrNote" style="display:none; margin-top:6px;">말하거나 적으면 카카오 주소 후보가 아래에 떠요</div>
       </section>
 
       <!-- 요금·거리·적립 상세 (접어 둠) -->
@@ -1586,9 +1589,22 @@
         let done = false;
         let parts = [];
         let timer = null;
+        const dedupeSpeech = (arr) => {
+          const out = [];
+          for (let k = 0; k < arr.length; k++) {
+            const s = String(arr[k] || '').replace(/\s+/g, ' ').trim();
+            if (!s) continue;
+            if (!out.length) { out.push(s); continue; }
+            const prev = out[out.length - 1];
+            if (s === prev || prev.includes(s)) continue;
+            if (s.includes(prev)) { out[out.length - 1] = s; continue; }
+            out.push(s);
+          }
+          return out.join(' ').replace(/\b(\S+)(\s+\1\b)+/g, '$1').trim();
+        };
         const submit = () => {
           if (done) return;
-          const text = parts.filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
+          const text = dedupeSpeech(parts);
           if (!text) return;
           done = true;
           try { r.stop(); } catch (e) {}
@@ -1606,7 +1622,7 @@
           }
           const sub = document.getElementById('guestVoiceSub');
           if ((interim || parts.length) && sub && sub.offsetParent !== null) {
-            const shown = (parts.filter(Boolean).join(' ') + ' ' + interim).trim();
+            const shown = dedupeSpeech(parts.concat([interim]));
             if (shown) sub.innerHTML = '듣는 중…<br><b style="color:var(--accent)">' + shown.replace(/</g, '&lt;') + '</b>';
           }
           clearTimeout(timer);
@@ -2921,10 +2937,11 @@
       }
       const c = document.getElementById('destPickCard');
       if (!c) return;
-      const open = c.style.display === 'none';
-      c.style.display = open ? 'block' : 'none';
+      c.style.display = 'block';
       syncDestModeUI();
-      if (open) c.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      c.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const ci = document.getElementById('chatInput');
+      if (ci) setTimeout(() => { try { ci.focus(); } catch (e) {} }, 250);
     }
 
     function sendChat() {
@@ -2958,7 +2975,14 @@
           btn.classList.remove('listening');
           const dest = (text || '').trim();
           if (!dest) { toast('잘 못 들었어요. 한 번 더 말해 주세요!'); return; }
-          sendPreset('🎤 ' + dest, guessFare(dest));
+          const inp = document.getElementById('chatInput');
+          if (inp) {
+            inp.value = dest;
+            onDestInput(dest);
+            toast('아래 목록에서 정확한 주소를 골라 주세요!');
+          } else {
+            sendPreset('🎤 ' + dest, guessFare(dest));
+          }
         },
         () => { btn.classList.remove('listening'); toast('잘 못 들었어요. 한 번 더 말해 주세요!'); }
       )) { toast('듣고 있어요... 도착지를 말해 주세요'); return; }
@@ -3047,9 +3071,9 @@
       const cashPtShow = isMember ? Math.round(earnBase * GUEST_CASH_RATE) : 0;
       const cardPtShow = isMember ? Math.round(earnBase * GUEST_CARD_RATE) : 0;
       document.getElementById('payCashSub').textContent = isMember ? `${won(cashPtShow)} 적립예정` : '적립 없음';
-      document.getElementById('payCardSub').textContent = state.cardMethod
-        ? (isMember ? `${state.cardMethod} · ${won(cardPtShow)} 적립예정` : `${state.cardMethod} · 적립 없음`)
-        : (isMember ? `${won(cardPtShow)} 적립예정 · 등록필요` : '적립 없음 · 등록필요');
+      document.getElementById('payCardSub').innerHTML = state.cardMethod
+        ? (isMember ? `${state.cardMethod}<br>${won(cardPtShow)} 적립예정` : `${state.cardMethod}<br>적립 없음`)
+        : (isMember ? `${won(cardPtShow)} 적립예정<br>등록필요` : '적립 없음<br>등록필요');
 
       document.getElementById('fareText').textContent = won(f - disc);
       const sft = document.getElementById('simpleFareText');
@@ -4033,6 +4057,14 @@
       openAddrFinder('proxyDest', function (addr, data) {
         const full = addr + (data && data.buildingName ? ' ' + data.buildingName : '');
         setProxyPreset(full, 0);
+        toast('도착지 설정 완료!');
+      });
+    }
+    function openMemberDestAddrFinder() {
+      openAddrFinder('chatInput', function (addr, data) {
+        const full = addr + (data && data.buildingName ? ' ' + data.buildingName : '');
+        const sl = document.getElementById('addrSuggestList'); if (sl) { sl.innerHTML = ''; sl.classList.remove('show'); }
+        sendPreset(full, guessFare(full));
         toast('도착지 설정 완료!');
       });
     }
