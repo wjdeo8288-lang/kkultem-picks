@@ -534,9 +534,10 @@
         <div class="guest-voice-sub" id="guestVoiceSub">가운데 마이크를 누르고<br>동과 아파트 이름만 말해 주세요</div>
         <button class="guest-mic-btn" id="guestMicCircle" onclick="runGuestVoice('auto')" aria-label="목적지 말하기">🎤</button>
         <div id="guestTypeRow" style="width:100%; max-width:340px; display:flex; gap:8px; margin-top:4px;">
-          <input class="input" id="guestDestInput" placeholder="또는 여기에 주소를 적어 주세요 (예: 역삼동 래미안아파트)" style="min-height:54px; font-size:16px" onkeydown="if(event.key==='Enter') guestTypeSubmit()" />
+          <input class="input" id="guestDestInput" placeholder="또는 여기에 주소를 적어 주세요 (예: 역삼동 래미안아파트)" style="min-height:54px; font-size:16px" oninput="onGuestDestInput(this.value)" onkeydown="if(event.key==='Enter') guestTypeSubmit()" />
           <button class="send-btn" style="min-height:54px; font-size:16px" onclick="guestTypeSubmit()">확인</button>
         </div>
+        <div id="guestAddrSuggest" style="display:none; width:100%; max-width:340px; flex-direction:column; gap:8px; margin-top:6px;"></div>
         <div class="guest-voice-confirm" id="guestVoiceConfirm" style="display:none; flex-direction:column; align-items:center; gap:14px; width:100%; max-width:320px;">
           <div style="font-size:15px; color:var(--muted); font-weight:700;">인식된 목적지</div>
           <div id="guestConfirmAddr" style="font-size:21px; font-weight:900; line-height:1.35; color:var(--accent); background:var(--surface-2); border:2px solid rgba(245,183,39,0.5); border-radius:18px; padding:18px 16px; width:100%; word-break:keep-all;">서울특별시 강남구 역삼동</div>
@@ -1685,6 +1686,7 @@
       if (sub) sub.innerHTML = '가운데 마이크를 누르고<br>동과 아파트 이름만 말해 주세요';
       const tr = document.getElementById('guestTypeRow'); if (tr) tr.style.display = 'flex';
       const ti = document.getElementById('guestDestInput'); if (ti) ti.value = '';
+      const sg = document.getElementById('guestAddrSuggest'); if (sg) { sg.style.display = 'none'; sg.innerHTML = ''; }
     }
 
     function showGuestConfirm(addrText) {
@@ -1702,7 +1704,79 @@
       if (mic) mic.style.display = 'none';
       if (tr) tr.style.display = 'none';
       if (simBar) simBar.style.display = 'none';
+      const sug = document.getElementById('guestAddrSuggest'); if (sug) sug.style.display = 'none';
       if (confBox) confBox.style.display = 'flex';
+    }
+
+
+
+    function guestSuggestButtons(hits) {
+      return hits.map(function (h) {
+        var road = String(h.road).replace(/'/g, "\\'");
+        return '<button type="button" class="btn btn-ghost" style="text-align:left; padding:12px 14px; font-size:15px; line-height:1.35;" onclick="pickGuestSuggest(\'' + road + '\')"><b>' + h.road + '</b><br><span style="font-size:12px; color:var(--muted); font-weight:600;">' + h.sub + '</span></button>';
+      }).join('');
+    }
+
+    function onGuestDestInput(val) {
+      const box = document.getElementById('guestAddrSuggest');
+      if (!box) return;
+      const q = String(val || '').trim();
+      if (q.length < 1) { box.style.display = 'none'; box.innerHTML = ''; return; }
+      const hits = guestAddrHits(q);
+      if (!hits.length) { box.style.display = 'none'; box.innerHTML = ''; return; }
+      box.innerHTML = guestSuggestButtons(hits);
+      box.style.display = 'flex';
+    }
+
+    function guestAddrHits(text) {
+      const t = String(text || '').replace(/\s+/g, ' ').trim().toLowerCase();
+      if (!t) return [];
+      const tokens = t.split(' ').filter(x => x.length >= 2);
+      const scored = ADDR_DB.map(a => {
+        const hay = (a.road + ' ' + a.sub).toLowerCase();
+        let score = 0;
+        tokens.forEach(tok => { if (hay.includes(tok)) score += 2; });
+        if (hay.includes(t)) score += 3;
+        return { a: a, score: score };
+      }).filter(x => x.score > 0).sort((x, y) => y.score - x.score).slice(0, 5);
+      return scored.map(x => x.a);
+    }
+
+    function showGuestSuggest(text) {
+      const said = String(text || '').trim();
+      const box = document.getElementById('guestAddrSuggest');
+      const title = document.getElementById('guestVoiceTitle');
+      const sub = document.getElementById('guestVoiceSub');
+      const mic = document.getElementById('guestMicCircle');
+      const simBar = document.getElementById('guestSimBar');
+      const tr = document.getElementById('guestTypeRow');
+      const hits = guestAddrHits(said);
+      if (!hits.length) {
+        const full = /(특별시|광역시|시|군|구)/.test(said) ? said : '서울특별시 강남구 ' + said;
+        showGuestConfirm(full);
+        return;
+      }
+      if (title) title.textContent = '이 중에 어디인가요?';
+      if (sub) sub.innerHTML = '말씀하신 주소와 비슷한 곳이에요<br>맞는 곳을 눌러 주세요';
+      if (mic) mic.style.display = 'none';
+      if (simBar) simBar.style.display = 'none';
+      if (tr) tr.style.display = 'none';
+      if (box) {
+        box.innerHTML = guestSuggestButtons(hits) + '<button type="button" class="btn btn-ghost btn-sm" onclick="backToGuestVoice()">🎤 다시 말하기</button>';
+        box.style.display = 'flex';
+      }
+    }
+
+    function pickGuestSuggest(road) {
+      const box = document.getElementById('guestAddrSuggest');
+      if (box) { box.style.display = 'none'; box.innerHTML = ''; }
+      showGuestConfirm(road);
+    }
+
+    function backToGuestVoice() {
+      const box = document.getElementById('guestAddrSuggest');
+      if (box) { box.style.display = 'none'; box.innerHTML = ''; }
+      openGuestVoiceScreen();
     }
 
     function guestTypeSubmit() {
@@ -1710,8 +1784,7 @@
       const v = (el && el.value || '').trim();
       if (!v) return toast('주소를 적어 주세요 (예: 역삼동 래미안아파트)');
       if (!/(동|읍|면|리)/.test(v)) return toast('동·읍·면이 들어간 주소를 적어 주세요!');
-      const full = /(특별시|광역시|시|군|구)/.test(v) ? v : '서울특별시 강남구 ' + v;
-      showGuestConfirm(full);
+      showGuestSuggest(v);
     }
 
     function runGuestVoice(mode) {
@@ -1747,8 +1820,7 @@
           guestDone();
           const said = text || '';
           if (!said || !/(동|읍|면|리)/.test(said)) { guestFail(); return; }
-          const full = /(특별시|광역시|시|군|구)/.test(said) ? said : '서울특별시 강남구 ' + said;
-          showGuestConfirm(full);
+          showGuestSuggest(said);
         },
         () => { guestDone(); guestFail(); }
       )) { return; }
