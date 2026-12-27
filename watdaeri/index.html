@@ -618,7 +618,7 @@
             <span id="boostAmtText" style="font-size:16px; font-weight:900; color:var(--accent); min-width:74px; text-align:center;">+0원</span>
             <button type="button" class="btn btn-ghost" style="padding:10px 14px; min-height:44px; font-size:15px; font-weight:900; border:1.5px solid var(--accent); color:var(--accent); background:rgba(245,183,39,0.12);" onclick="adjustBoost(1000)">+1,000원</button>
           </div>
-          <div style="font-size:11px; color:var(--muted); margin-top:6px;">−1,000원씩 내리면 배정이 늦어질 수 있어요</div>
+          <div style="font-size:11px; color:var(--muted); margin-top:6px;">최대 20%까지 내릴 수 있으며, 내리면 배정이 늦어질 수 있어요</div>
         </div>
 
         <div class="pay-row">
@@ -2197,17 +2197,29 @@
       return b === 12000 ? '기본 12,000원 (대전)' : (b === 10000 ? '기본 10,000원 (지역)' : '기본 15,000원 (서울·경기·인천)');
     }
     // 요금 방식: 착한요금(기본) / 빠른배정(+2,000) / 직접입력(최소~최대 범위)
+    function minFareFor(base) {
+      return Math.max(10000, Math.ceil((base * 0.8) / 1000) * 1000);
+    }
     function recalcFare() {
       const base = calcFareFromKm(state.distanceKm);
+      const minF = minFareFor(base);
       const adj = Math.round(Number(state.boost || 0) / 1000) * 1000;
-      state.fare = Math.max(10000, base + adj);
+      state.fare = Math.max(minF, base + adj);
     }
     function adjustBoost(delta) {
       const base = calcFareFromKm(state.distanceKm);
-      const minBoost = Math.min(0, 10000 - base);
-      const next = Math.max(minBoost, Math.min(50000, Math.round(((state.boost || 0) + delta) / 1000) * 1000));
-      state.boost = next;
-      state.fareMode = next > 0 ? 'fast' : 'cheap';
+      const minF = minFareFor(base);
+      const minBoost = Math.min(0, minF - base);
+      const rawNext = Math.round(((state.boost || 0) + delta) / 1000) * 1000;
+      if (rawNext < minBoost) {
+        state.boost = minBoost;
+        recalcFare();
+        renderSplit();
+        toast(`기본요금의 20% 아래로는 내릴 수 없어요 (최소 ${won(minF)})`);
+        return;
+      }
+      state.boost = Math.min(50000, rawNext);
+      state.fareMode = state.boost > 0 ? 'fast' : 'cheap';
       recalcFare();
       renderSplit();
     }
