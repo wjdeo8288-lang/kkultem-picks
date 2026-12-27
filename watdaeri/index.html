@@ -531,15 +531,15 @@
       <!-- 비회원(갔다 멤버) 전용: 왕 마이크 하나만 -->
       <section class="guest-voice-stage" id="guestVoiceStage">
         <div class="guest-voice-title" id="guestVoiceTitle">목적지를 말해주세요</div>
-        <div class="guest-voice-sub" id="guestVoiceSub">가운데 마이크를 누르고<br>동까지 말씀해 주세요</div>
+        <div class="guest-voice-sub" id="guestVoiceSub">가운데 마이크를 누르고<br>동·아파트 이름·동 번호까지 말씀해 주세요</div>
         <button class="guest-mic-btn" id="guestMicCircle" onclick="runGuestVoice('auto')" aria-label="목적지 말하기">🎤</button>
         <div id="guestTypeRow" style="width:100%; max-width:340px; display:flex; gap:8px; margin-top:4px;">
-          <input class="input" id="guestDestInput" placeholder="또는 여기에 동을 적어 주세요 (예: 역삼동)" style="min-height:54px; font-size:16px" onkeydown="if(event.key==='Enter') guestTypeSubmit()" />
+          <input class="input" id="guestDestInput" placeholder="또는 여기에 주소를 적어 주세요 (예: 역삼동 래미안아파트 102동)" style="min-height:54px; font-size:16px" onkeydown="if(event.key==='Enter') guestTypeSubmit()" />
           <button class="send-btn" style="min-height:54px; font-size:16px" onclick="guestTypeSubmit()">확인</button>
         </div>
         <div class="guest-voice-confirm" id="guestVoiceConfirm" style="display:none; flex-direction:column; align-items:center; gap:14px; width:100%; max-width:320px;">
           <div style="font-size:15px; color:var(--muted); font-weight:700;">인식된 목적지</div>
-          <div id="guestConfirmAddr" style="font-size:26px; font-weight:900; line-height:1.35; color:var(--accent); background:var(--surface-2); border:2px solid rgba(245,183,39,0.5); border-radius:18px; padding:18px 16px; width:100%; word-break:keep-all;">서울특별시 강남구 역삼동</div>
+          <div id="guestConfirmAddr" style="font-size:21px; font-weight:900; line-height:1.35; color:var(--accent); background:var(--surface-2); border:2px solid rgba(245,183,39,0.5); border-radius:18px; padding:18px 16px; width:100%; word-break:keep-all;">서울특별시 강남구 역삼동</div>
           <button class="btn btn-primary" style="min-height:66px; font-size:22px; font-weight:900; width:100%;" onclick="confirmGuestAddr(true)">✅ 네, 맞아요!</button>
           <button class="btn btn-ghost" style="min-height:54px; font-size:17px; width:100%;" onclick="confirmGuestAddr(false)">다시 말하기</button>
         </div>
@@ -1538,11 +1538,11 @@
         if (note) note.style.display = 'block';
         if (badge) { badge.textContent = '회원 주소검색'; badge.className = 'badge green'; }
       } else {
-        inp.placeholder = '동까지 적어 주세요 (예: 역삼동)';
+        inp.placeholder = '도착지 주소를 적어 주세요 (예: 역삼동 래미안아파트 102동)';
         if (list) { list.innerHTML = ''; list.classList.remove('show'); }
         if (pill) pill.style.display = 'block';
         if (note) note.style.display = 'none';
-        if (badge) { badge.textContent = '비회원 · 동까지 입력'; badge.className = 'badge'; }
+        if (badge) { badge.textContent = '비회원 · 주소 입력'; badge.className = 'badge'; }
       }
     }
 
@@ -1682,7 +1682,7 @@
       if (cancelBox) cancelBox.style.display = 'none';
       if (simBar) simBar.style.display = 'flex';
       if (title) title.textContent = '목적지를 말해주세요';
-      if (sub) sub.innerHTML = '가운데 마이크를 누르고<br>동까지 말씀해 주세요';
+      if (sub) sub.innerHTML = '가운데 마이크를 누르고<br>동·아파트 이름·동 번호까지 말씀해 주세요';
       const tr = document.getElementById('guestTypeRow'); if (tr) tr.style.display = 'flex';
       const ti = document.getElementById('guestDestInput'); if (ti) ti.value = '';
     }
@@ -1698,7 +1698,7 @@
       const tr = document.getElementById('guestTypeRow');
       if (confAddr) confAddr.textContent = addrText;
       if (title) title.textContent = '여기가 맞습니까?';
-      if (sub) sub.innerHTML = '도 · 시 · 읍·면·동을<br>꼭 확인해 주세요';
+      if (sub) sub.innerHTML = '주소 전체가 맞는지<br>꼭 확인해 주세요';
       if (mic) mic.style.display = 'none';
       if (tr) tr.style.display = 'none';
       if (simBar) simBar.style.display = 'none';
@@ -1708,8 +1708,8 @@
     function guestTypeSubmit() {
       const el = document.getElementById('guestDestInput');
       const v = (el && el.value || '').trim();
-      if (!v) return toast('동을 적어 주세요 (예: 역삼동)');
-      if (!/(동|읍|면|리)/.test(v)) return toast('동·읍·면까지 적어 주세요!');
+      if (!v) return toast('주소를 적어 주세요 (예: 역삼동 래미안아파트 102동)');
+      if (!/(동|읍|면|리)/.test(v)) return toast('동·읍·면이 들어간 주소를 적어 주세요!');
       const full = /(특별시|광역시|시|군|구)/.test(v) ? v : '서울특별시 강남구 ' + v;
       showGuestConfirm(full);
     }
@@ -1758,7 +1758,7 @@
         if (mic) mic.classList.remove('listening');
         const outcome = (mode === 'auto') ? 'ok' : mode;
         if (outcome === 'ok') {
-          const sampleFull = '서울특별시 강남구 역삼동';
+          const sampleFull = '서울특별시 강남구 역삼동 래미안아파트 102동';
           showGuestConfirm(sampleFull);
           return;
         }
@@ -1807,7 +1807,7 @@
         if (cancelBox) cancelBox.style.display = 'flex';
       } else {
         if (title) title.textContent = '한 번 더 말씀해 주세요';
-        if (sub) sub.innerHTML = '가운데 마이크를 누르고<br>도·시·동까지 다시 말해 주세요';
+        if (sub) sub.innerHTML = '가운데 마이크를 누르고<br>주소 전체를 다시 말해 주세요';
         if (mic) mic.style.display = 'flex';
         if (simBar) simBar.style.display = 'flex';
         const tr2 = document.getElementById('guestTypeRow'); if (tr2) tr2.style.display = 'flex';
@@ -1840,7 +1840,7 @@
       const isMember = state.callerType === 'member' && !!state.member;
       if (!isMember) {
         if (!/(동|읍|면|리)(\s|$|\d)/.test(t)) {
-          toast('동까지 적어 주세요! (예: 역삼동)');
+          toast('주소를 적어 주세요! (예: 역삼동 래미안아파트 102동)');
           inp.focus();
           return;
         }
