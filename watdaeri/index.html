@@ -1572,10 +1572,70 @@
       }
     }
 
-    // ===== 실제 음성인식 (웹 전용 · 브라우저 Web Speech API) =====
-    const WEB_SPEECH_OK = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+    // ===== Whisper (Groq) 음성인식 프록시 (Supabase Edge Function · 키 노출 없음) =====
+    const WD_STT_URL = 'https://cqbdqdhttthebbntuore.supabase.co/functions/v1/wd-stt';
+    const WHISPER_OK = !!(typeof window !== 'undefined' && window.MediaRecorder && typeof navigator !== 'undefined' && navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+    let _whRec = null, _whStream = null, _whChunks = [], _whTimer = null, _whBusy = false;
+
+    function whisperRecord(onText, onFail, opts) {
+      opts = opts || {};
+      if (!WHISPER_OK) return false;
+      if (_whRec && _whRec.state === 'recording') { try { clearTimeout(_whTimer); _whRec.stop(); } catch (e) {} return true; }
+      if (_whBusy) return true;
+      navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+        _whStream = stream; _whChunks = [];
+        let mime = '';
+        try {
+          if (window.MediaRecorder.isTypeSupported('audio/webm;codecs=opus')) mime = 'audio/webm;codecs=opus';
+          else if (window.MediaRecorder.isTypeSupported('audio/mp4')) mime = 'audio/mp4';
+        } catch (e) {}
+        _whRec = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+        _whRec.ondataavailable = function (ev) { if (ev.data && ev.data.size) _whChunks.push(ev.data); };
+        _whRec.onstop = function () {
+          _whBusy = true;
+          try { if (_whStream) _whStream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+          const blob = new Blob(_whChunks, { type: (_whRec && _whRec.mimeType) || 'audio/webm' });
+          _whRec = null; _whStream = null; _whChunks = [];
+          if (!blob.size) { _whBusy = false; if (onFail) onFail('empty'); return; }
+          if (opts.onStatus) opts.onStatus('processing');
+          const fd = new FormData();
+          const ext = (blob.type.indexOf('mp4') >= 0) ? 'mp4' : 'webm';
+          fd.append('file', blob, 'voice.' + ext);
+          fetch(WD_STT_URL, { method: 'POST', body: fd })
+            .then(function (r) { return r.json(); })
+            .then(function (j) {
+              _whBusy = false;
+              const text = String((j && j.text) || '').trim();
+              if (!text) { if (onFail) onFail('no_text'); return; }
+              onText(text);
+            })
+            .catch(function () { _whBusy = false; if (onFail) onFail('net'); });
+        };
+        _whRec.start();
+        if (opts.onStatus) opts.onStatus('listening');
+        clearTimeout(_whTimer);
+        _whTimer = setTimeout(function () {
+          if (_whRec && _whRec.state === 'recording') { try { _whRec.stop(); } catch (e) {} }
+        }, opts.maxMs || 5000);
+      }).catch(function () {
+        if (onFail) onFail('perm');
+      });
+      return true;
+    }
+
+    // ===== 실제 음성인식 (전 마이크 공통: Whisper 우선 → 없으면 브라우저 인식기) =====
+    const WEB_SPEECH_OK = WHISPER_OK || !!(window.SpeechRecognition || window.webkitSpeechRecognition);
     let _webRecog = null;
     function webListen(onText, onFail) {
+      if (WHISPER_OK) {
+        return whisperRecord(onText, onFail, {
+          maxMs: 5000,
+          onStatus: function (st) {
+            if (st === 'listening') toast('Whisper 듣는 중… (다 말하면 한 번 더 누르거나 5초 대기)');
+            else if (st === 'processing') toast('Whisper 알아듣는 중…');
+          }
+        });
+      }
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SR) { return false; }
       try {
@@ -1642,73 +1702,43 @@
       } catch (e) { return false; }
     }
 
-    // ===== Whisper (Groq) 음성인식: 웹 전용 · 실패 시 기존 인식기로 =====
-    const GROQ_KEY = '__GROQ_API_KEY__';
-    const WHISPER_OK = !!(GROQ_KEY && GROQ_KEY.indexOf('__') !== 0 && window.MediaRecorder && typeof navigator !== 'undefined' && navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
-    let _whRec = null, _whStream = null, _whChunks = [], _whTimer = null, _whBusy = false;
-
+    // ===== 비회원 왕 마이크: Whisper (Supabase wd-stt 프록시) =====
     function guestMicTap() {
       if (!WHISPER_OK) { runGuestVoice('auto'); return; }
-      if (_whRec && _whRec.state === 'recording') { whisperStop(); return; }
-      whisperStart();
-    }
-    function whisperStart() {
-      if (_whBusy) return;
       const title = document.getElementById('guestVoiceTitle');
       const sub = document.getElementById('guestVoiceSub');
-      navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
-        _whStream = stream; _whChunks = [];
-        let mime = '';
-        try {
-          if (window.MediaRecorder.isTypeSupported('audio/webm;codecs=opus')) mime = 'audio/webm;codecs=opus';
-          else if (window.MediaRecorder.isTypeSupported('audio/mp4')) mime = 'audio/mp4';
-        } catch (e) {}
-        _whRec = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
-        _whRec.ondataavailable = function (ev) { if (ev.data && ev.data.size) _whChunks.push(ev.data); };
-        _whRec.onstop = whisperSend;
-        _whRec.start();
-        if (title) title.textContent = '듣고 있어요…';
-        if (sub) sub.innerHTML = '말씀하시면 돼요<br><span style="font-size:13px">끝나면 한 번 더 눌러 주세요 (최대 6초)</span>';
-        const mic = document.getElementById('guestMicCircle'); if (mic) mic.classList.add('listening');
-        clearTimeout(_whTimer);
-        _whTimer = setTimeout(whisperStop, 6000);
-      }).catch(function (err) {
-        if (title) title.textContent = '마이크를 허용해 주세요';
-        if (sub) sub.innerHTML = '주소창 왼쪽 자물쇠에서 마이크를 허용한 뒤<br>다시 눌러 주세요. 아래 칸에 직접 적어도 돼요.';
-      });
-    }
-    function whisperStop() {
-      clearTimeout(_whTimer);
-      if (_whRec && _whRec.state === 'recording') { try { _whRec.stop(); } catch (e) {} }
-    }
-    function whisperSend() {
-      _whBusy = true;
-      const title = document.getElementById('guestVoiceTitle');
-      const sub = document.getElementById('guestVoiceSub');
-      const mic = document.getElementById('guestMicCircle'); if (mic) mic.classList.remove('listening');
-      try { if (_whStream) _whStream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
-      const blob = new Blob(_whChunks, { type: (_whRec && _whRec.mimeType) || 'audio/webm' });
-      _whRec = null; _whStream = null; _whChunks = [];
-      if (!blob.size) { _whBusy = false; if (title) title.textContent = '다시 말씀해 주세요'; if (sub) sub.innerHTML = '잘 안 담겼어요'; return; }
-      if (title) title.textContent = '알아듣는 중…';
-      if (sub) sub.innerHTML = '잠깐만요';
-      const fd = new FormData();
-      const ext = (blob.type.indexOf('mp4') >= 0) ? 'mp4' : 'webm';
-      fd.append('file', blob, 'voice.' + ext);
-      fd.append('model', 'whisper-large-v3-turbo');
-      fd.append('language', 'ko');
-      fd.append('prompt', '왔다대리 대리운전 목적지. 서울·경기·천안 주소, 동과 아파트 이름. 예: 역삼동 래미안아파트, 잠실동 리센츠, 신방동 한라동백');
-      fetch('https://api.groq.com/openai/v1/audio/transcriptions', { method: 'POST', headers: { Authorization: 'Bearer ' + GROQ_KEY }, body: fd })
-        .then(function (r) { return r.json(); })
-        .then(function (j) {
-          _whBusy = false;
-          const text = String((j && j.text) || '').trim();
-          if (!text) { if (title) title.textContent = '못 알아들었어요'; if (sub) sub.innerHTML = '다시 말하거나 🔍 주소 찾기 해 주세요'; return; }
+      const mic = document.getElementById('guestMicCircle');
+      whisperRecord(
+        function (text) {
+          if (mic) mic.classList.remove('listening');
           try { if (typeof guestDone === 'function') guestDone(); } catch (e) {}
-          if (!/(동|읍|면|리|아파트|빌딩|역|로|길)/.test(text)) { try { guestFail(); } catch (e) {} return; }
           showGuestSuggest(text);
-        })
-        .catch(function () { _whBusy = false; if (title) title.textContent = '음성인식이 잠시 안 돼요'; if (sub) sub.innerHTML = '다시 누르거나 아래 칸에 직접 적어 주세요'; });
+        },
+        function (reason) {
+          if (mic) mic.classList.remove('listening');
+          if (reason === 'perm') {
+            if (title) title.textContent = '마이크를 허용해 주세요';
+            if (sub) sub.innerHTML = '주소창 왼쪽 자물쇠에서 마이크를 허용한 뒤<br>다시 눌러 주세요. 아래 칸에 직접 적어도 돼요.';
+          } else {
+            if (title) title.textContent = '못 알아들었어요';
+            if (sub) sub.innerHTML = '다시 말하거나 🔍 주소 찾기 해 주세요';
+          }
+        },
+        {
+          maxMs: 6000,
+          onStatus: function (st) {
+            if (st === 'listening') {
+              if (title) title.textContent = '듣고 있어요…';
+              if (sub) sub.innerHTML = '말씀하시면 돼요<br><span style="font-size:13px">끝나면 한 번 더 눌러 주세요 (최대 6초)</span>';
+              if (mic) mic.classList.add('listening');
+            } else if (st === 'processing') {
+              if (mic) mic.classList.remove('listening');
+              if (title) title.textContent = 'Whisper로 알아듣는 중…';
+              if (sub) sub.innerHTML = '잠깐만요';
+            }
+          }
+        }
+      );
     }
 
     function webBaseUrl() {
@@ -2968,7 +2998,10 @@
 
     function triggerVoiceSim() {
       const btn = document.getElementById('micBtn');
-      if (btn.classList.contains('listening')) return;
+      if (btn.classList.contains('listening')) {
+        if (_whRec && _whRec.state === 'recording') { try { clearTimeout(_whTimer); _whRec.stop(); } catch (e) {} }
+        return;
+      }
       btn.classList.add('listening');
       if (webListen(
         (text) => {
