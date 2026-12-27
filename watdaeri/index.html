@@ -1241,10 +1241,36 @@
       </div>
       <div style="display:flex; gap:8px; margin-bottom:10px;">
         <button type="button" class="btn btn-ghost" style="flex:1; padding:12px 6px; font-size:13px;" onclick="shareTrip()">📍 안심 공유</button>
-        <button type="button" class="btn btn-ghost" style="flex:1; padding:12px 6px; font-size:13px;" onclick="addStop()">➕ 경유지 (+3,000)</button>
+        <button type="button" class="btn btn-ghost" style="flex:1; padding:12px 6px; font-size:13px;" onclick="openExtra()">➕ 경유지 · 금액 추가</button>
       </div>
       <div style="font-size:11px; color:var(--muted); margin-bottom:12px; text-align:center;">톨게이트·주차비는 고객 부담 (현장 별도)이에요</div>
       <button class="btn btn-primary" onclick="endTrip()">운행 종료 및 결제</button>
+    </div>
+  </div>
+
+  <!-- MODAL 4B-2B: 경유지·금액 추가 -->
+  <div class="overlay" id="extraOverlay">
+    <div class="sheet" style="text-align:center;">
+      <div id="extraAsk">
+        <h3 style="margin:0 0 8px;">대리기사님과 추가 요금을<br>주기로 합의하셨나요?</h3>
+        <p class="s-sub" style="margin-bottom:16px;">경유지 추가·도착지 변경 때 기사님과 합의한 금액을 더해요</p>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn btn-ghost" style="flex:1;" onclick="closeExtra()">아니오</button>
+          <button type="button" class="btn btn-primary" style="flex:1;" onclick="extraYes()">예</button>
+        </div>
+      </div>
+      <div id="extraInputWrap" style="display:none;">
+        <h3 style="margin:0 0 8px;">기사님과 합의한 금액을<br>적어 주세요</h3>
+        <p class="s-sub" style="margin-bottom:12px;">입력한 금액이 현재 요금에 더해져요</p>
+        <div class="in-mic-row" style="margin-bottom:12px;">
+          <input id="extraInput" type="number" inputmode="numeric" step="1000" class="input" style="min-height:56px; font-size:24px; text-align:right; font-weight:900;" placeholder="0" />
+          <button type="button" class="mini-mic" title="음성 입력" onclick="voiceFill('extraInput','5000')">🎤</button>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn btn-ghost" style="flex:1;" onclick="closeExtra()">취소</button>
+          <button type="button" class="btn btn-primary" style="flex:1;" onclick="applyExtra()">추가하기</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -2875,6 +2901,33 @@
       const txt = `[왔다대리 안심 공유] 박지훈 기사님(경기 12가 3456)이 ${trip.from}에서 ${trip.dest}까지 운행 중이에요. 요금 ${won(trip.fare)}.`;
       try { if (navigator.share) { navigator.share({ title: '왔다대리 안심 공유', text: txt }).catch(function () {}); return; } } catch (e) {}
       try { navigator.clipboard.writeText(txt); toast('안심 공유 문구를 복사했어요!'); } catch (e) { toast('안심 공유: ' + txt); }
+    }
+    function openExtra() {
+      if (!trip) return;
+      document.getElementById('extraAsk').style.display = 'block';
+      document.getElementById('extraInputWrap').style.display = 'none';
+      document.getElementById('extraInput').value = '';
+      showOverlayNav('extraOverlay');
+    }
+    function closeExtra() {
+      document.getElementById('extraOverlay').classList.remove('show');
+    }
+    function extraYes() {
+      document.getElementById('extraAsk').style.display = 'none';
+      document.getElementById('extraInputWrap').style.display = 'block';
+      try { document.getElementById('extraInput').focus(); } catch (e) {}
+    }
+    function applyExtra() {
+      if (!trip) return;
+      const inp = document.getElementById('extraInput');
+      let v = Math.round(Number(inp && inp.value || 0) / 100) * 100;
+      if (!(v > 0)) { toast('금액을 입력해 주세요!'); return; }
+      if (v > 200000) { v = 200000; toast('최대 200,000원까지 추가할 수 있어요'); }
+      trip.fare += v;
+      trip.extra = (trip.extra || 0) + v;
+      document.getElementById('tripFareText').textContent = won(trip.fare);
+      closeExtra();
+      toast(`+${won(v)} 추가! 현재 요금 ${won(trip.fare)}`);
     }
     function addStop() {
       if (!trip) return;
