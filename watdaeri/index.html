@@ -1292,7 +1292,16 @@
         r.maxAlternatives = 5;
         r.continuous = true;
         let done = false;
-        let alts = [];
+        let parts = [];
+        let timer = null;
+        const submit = () => {
+          if (done) return;
+          const text = parts.filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
+          if (!text) return;
+          done = true;
+          try { r.stop(); } catch (e) {}
+          onText(text);
+        };
         r.onresult = (ev) => {
           let interim = '';
           for (let i = ev.resultIndex; i < ev.results.length; i++) {
@@ -1301,28 +1310,29 @@
               try { interim += (res[0].transcript || ''); } catch (e) {}
               continue;
             }
-            for (let j = 0; j < res.length; j++) {
-              const t = String((res[j] && res[j].transcript) || '').trim();
-              if (t && alts.indexOf(t) === -1) alts.push(t);
-            }
+            try { parts[i] = String(res[0].transcript || '').trim(); } catch (e) {}
           }
           const sub = document.getElementById('guestVoiceSub');
-          if (interim && sub && sub.offsetParent !== null) {
-            sub.innerHTML = '듣는 중…<br><b style="color:var(--accent)">' + interim.replace(/</g, '&lt;') + '</b>';
+          if ((interim || parts.length) && sub && sub.offsetParent !== null) {
+            const shown = (parts.filter(Boolean).join(' ') + ' ' + interim).trim();
+            if (shown) sub.innerHTML = '듣는 중…<br><b style="color:var(--accent)">' + shown.replace(/</g, '&lt;') + '</b>';
           }
-          if (alts.length) {
-            done = true;
-            try { r.stop(); } catch (e) {}
-            onText(alts[0], alts);
-          }
+          clearTimeout(timer);
+          timer = setTimeout(submit, 900);
         };
-        r.onerror = (ev) => { if (!done) { done = true; onFail(ev.error || 'error'); } };
-        r.onend = () => { if (!done) { done = true; onFail('no-speech'); } _webRecog = null; };
+        r.onerror = (ev) => { clearTimeout(timer); if (!done) { done = true; onFail(ev.error || 'error'); } };
+        r.onend = () => {
+          clearTimeout(timer);
+          if (!done) {
+            const text = parts.filter(Boolean).join(' ').trim();
+            if (text) { submit(); } else { done = true; onFail('no-speech'); }
+          }
+          _webRecog = null;
+        };
         r.start();
         return true;
       } catch (e) { return false; }
     }
-
 
     // ===== Whisper (Groq) 음성인식: 웹 전용 · 실패 시 기존 인식기로 =====
     const GROQ_KEY = '__GROQ_API_KEY__';
@@ -2198,7 +2208,6 @@
 
     function showGuestSuggest(text, alts) {
       const said = String(text || '').trim();
-      const search = (alts && alts.length) ? alts.join(' ') : said;
       const box = document.getElementById('guestAddrSuggest');
       const title = document.getElementById('guestVoiceTitle');
       const sub = document.getElementById('guestVoiceSub');
@@ -2216,9 +2225,30 @@
           box.style.display = 'flex';
         }
       };
-      const hits = guestAddrHits(search);
-      if (hits.length) { render(hits); return; }
-      showGuestConfirm(said);
+      const items = guestAddrHits(said).slice();
+      const finish = function () {
+        if (items.length) render(items); else showGuestConfirm(said);
+      };
+      if (items.length) render(items);
+      try {
+        if (window.kakao && kakao.maps && kakao.maps.services) {
+          const ps = new kakao.maps.services.Places();
+          ps.keywordSearch(said, function (data, status) {
+            try {
+              if (status === kakao.maps.services.Status.OK && data && data.length) {
+                data.slice(0, 5).forEach(function (p) {
+                  const addr = p.road_address_name || p.address_name || '';
+                  const road = addr + (p.place_name ? ' (' + p.place_name + ')' : '');
+                  if (road && !items.some(x => x.road === road)) items.push({ road: road, sub: '카카오 주소', lat: Number(p.y), lon: Number(p.x) });
+                });
+              }
+            } catch (e) {}
+            finish();
+          }, { size: 5 });
+          return;
+        }
+      } catch (e) {}
+      finish();
     }
 
     function pickGuestSuggest(road) {
