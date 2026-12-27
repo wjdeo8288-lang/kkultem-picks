@@ -1248,27 +1248,32 @@
     </div>
   </div>
 
-  <!-- MODAL 4B-2B: 경유지·금액 추가 -->
+  <!-- MODAL 4B-2B: 경유지·금액 추가 (금액 먼저 → 합의 확인) -->
   <div class="overlay" id="extraOverlay">
     <div class="sheet" style="text-align:center;">
-      <div id="extraAsk">
-        <h3 style="margin:0 0 8px;">대리기사님과 추가 요금을<br>주기로 합의하셨나요?</h3>
-        <p class="s-sub" style="margin-bottom:16px;">경유지 추가·도착지 변경 때 기사님과 합의한 금액을 더해요</p>
-        <div style="display:flex; gap:8px;">
-          <button type="button" class="btn btn-ghost" style="flex:1;" onclick="closeExtra()">아니오</button>
-          <button type="button" class="btn btn-primary" style="flex:1;" onclick="extraYes()">예</button>
+      <div id="extraInputWrap">
+        <h3 style="margin:0 0 8px;">추가할 금액을<br>적어 주세요</h3>
+        <p class="s-sub" style="margin-bottom:12px;">경유지 추가·도착지 변경 때 기사님과 합의한 금액을 더해요</p>
+        <div style="display:flex; gap:8px; margin-bottom:10px;">
+          <button type="button" class="btn btn-ghost" style="flex:1; padding:12px 4px; font-size:15px;" onclick="extraPick(3000)">3,000</button>
+          <button type="button" class="btn btn-ghost" style="flex:1; padding:12px 4px; font-size:15px;" onclick="extraPick(5000)">5,000</button>
+          <button type="button" class="btn btn-ghost" style="flex:1; padding:12px 4px; font-size:15px;" onclick="extraPick(10000)">10,000</button>
         </div>
-      </div>
-      <div id="extraInputWrap" style="display:none;">
-        <h3 style="margin:0 0 8px;">기사님과 합의한 금액을<br>적어 주세요</h3>
-        <p class="s-sub" style="margin-bottom:12px;">입력한 금액이 현재 요금에 더해져요</p>
         <div class="in-mic-row" style="margin-bottom:12px;">
-          <input id="extraInput" type="number" inputmode="numeric" step="1000" class="input" style="min-height:56px; font-size:24px; text-align:right; font-weight:900;" placeholder="0" />
-          <button type="button" class="mini-mic" title="음성 입력" onclick="voiceFill('extraInput','5000')">🎤</button>
+          <input id="extraInput" type="text" inputmode="numeric" class="input" style="min-height:56px; font-size:24px; text-align:right; font-weight:900;" placeholder="0" oninput="fmtExtraInput(this)" />
+          <button type="button" class="mini-mic" title="음성 입력" onclick="extraVoice()">🎤</button>
         </div>
         <div style="display:flex; gap:8px;">
           <button type="button" class="btn btn-ghost" style="flex:1;" onclick="closeExtra()">취소</button>
-          <button type="button" class="btn btn-primary" style="flex:1;" onclick="applyExtra()">추가하기</button>
+          <button type="button" class="btn btn-primary" style="flex:1;" onclick="extraNext()">다음</button>
+        </div>
+      </div>
+      <div id="extraAsk" style="display:none;">
+        <h3 id="extraAskTitle" style="margin:0 0 8px;">기사님과 5,000원<br>합의하셨나요?</h3>
+        <p class="s-sub" style="margin-bottom:16px;">합의하신 금액이 현재 요금에 더해져요</p>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn btn-ghost" style="flex:1;" onclick="extraNo()">아니오</button>
+          <button type="button" class="btn btn-primary" style="flex:1;" onclick="applyExtra()">예</button>
         </div>
       </div>
     </div>
@@ -2902,32 +2907,58 @@
       try { if (navigator.share) { navigator.share({ title: '왔다대리 안심 공유', text: txt }).catch(function () {}); return; } } catch (e) {}
       try { navigator.clipboard.writeText(txt); toast('안심 공유 문구를 복사했어요!'); } catch (e) { toast('안심 공유: ' + txt); }
     }
+    let _extraAmt = 0;
     function openExtra() {
       if (!trip) return;
-      document.getElementById('extraAsk').style.display = 'block';
-      document.getElementById('extraInputWrap').style.display = 'none';
+      _extraAmt = 0;
+      document.getElementById('extraInputWrap').style.display = 'block';
+      document.getElementById('extraAsk').style.display = 'none';
       document.getElementById('extraInput').value = '';
       showOverlayNav('extraOverlay');
     }
     function closeExtra() {
       document.getElementById('extraOverlay').classList.remove('show');
     }
-    function extraYes() {
+    function fmtExtraInput(el) {
+      const d = String(el.value || '').replace(/[^\d]/g, '').slice(0, 7);
+      el.value = d ? Number(d).toLocaleString('ko-KR') : '';
+    }
+    function extraVoice() {
+      const el = document.getElementById('extraInput');
+      if (el) { el.value = '5,000'; try { el.focus(); } catch (e) {} }
+      toast('금액 예시 입력 (시제품)');
+    }
+    function parseExtra() {
+      const raw = String((document.getElementById('extraInput') || {}).value || '').replace(/[^\d]/g, '');
+      return Math.min(200000, Math.round(Number(raw || 0) / 100) * 100);
+    }
+    function extraNext() {
+      const v = parseExtra();
+      if (!(v > 0)) { toast('금액을 입력해 주세요!'); return; }
+      extraAsk(v);
+    }
+    function extraPick(v) {
+      const el = document.getElementById('extraInput');
+      if (el) el.value = Number(v).toLocaleString('ko-KR');
+      extraAsk(v);
+    }
+    function extraAsk(v) {
+      _extraAmt = v;
+      document.getElementById('extraAskTitle').innerHTML = `기사님과 ${won(v)}<br>합의하셨나요?`;
+      document.getElementById('extraInputWrap').style.display = 'none';
+      document.getElementById('extraAsk').style.display = 'block';
+    }
+    function extraNo() {
       document.getElementById('extraAsk').style.display = 'none';
       document.getElementById('extraInputWrap').style.display = 'block';
-      try { document.getElementById('extraInput').focus(); } catch (e) {}
     }
     function applyExtra() {
-      if (!trip) return;
-      const inp = document.getElementById('extraInput');
-      let v = Math.round(Number(inp && inp.value || 0) / 100) * 100;
-      if (!(v > 0)) { toast('금액을 입력해 주세요!'); return; }
-      if (v > 200000) { v = 200000; toast('최대 200,000원까지 추가할 수 있어요'); }
-      trip.fare += v;
-      trip.extra = (trip.extra || 0) + v;
+      if (!trip || !(_extraAmt > 0)) return;
+      trip.fare += _extraAmt;
+      trip.extra = (trip.extra || 0) + _extraAmt;
       document.getElementById('tripFareText').textContent = won(trip.fare);
       closeExtra();
-      toast(`+${won(v)} 추가! 현재 요금 ${won(trip.fare)}`);
+      toast(`+${won(_extraAmt)} 추가! 현재 요금 ${won(trip.fare)}`);
     }
     function addStop() {
       if (!trip) return;
