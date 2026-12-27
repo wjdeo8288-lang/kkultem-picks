@@ -1076,8 +1076,9 @@
       </div>
       <div class="field">
         <label>비밀번호 (숫자 4자리)</label>
-        <div class="in-mic-row">
-          <input class="input" id="mPw" type="password" placeholder="숫자 4자리" inputmode="numeric" maxlength="4" />
+        <div style="display:flex; gap:8px;">
+          <input class="input" id="mPw" type="password" placeholder="숫자 4자리" inputmode="numeric" maxlength="4" style="flex:1;" />
+          <input class="input" id="mPw2" type="password" placeholder="비밀번호 확인" inputmode="numeric" maxlength="4" style="flex:1;" />
         </div>
       </div>
       <div class="field">
@@ -2012,11 +2013,13 @@
       const name = document.getElementById('mName').value.trim();
       const phoneRaw = String(document.getElementById('mPhone').value || '').replace(/[^0-9]/g, '');
       const pw = String(document.getElementById('mPw') ? document.getElementById('mPw').value : '').trim();
+      const pw2 = String(document.getElementById('mPw2') ? document.getElementById('mPw2').value : '').trim();
       const home = document.getElementById('mHome').value.trim();
       const agree = document.getElementById('agreeChk');
       if (!name || !home) return toast('닉네임과 집 주소를 입력해 주세요!');
       if (!/^01[0-9]{8,9}$/.test(phoneRaw)) return toast('휴대폰 번호를 정확히 넣어 주세요! (예: 010-1234-5678)');
       if (!/^[0-9]{4}$/.test(pw)) return toast('비밀번호는 숫자 4자리로 만들어 주세요!');
+      if (pw !== pw2) return toast('비밀번호 확인이 일치하지 않아요!');
       if (!verifySms('signup', 'mCode')) return;
       if (!agree || !agree.checked) return toast('약관 동의에 체크해 주세요!');
       const shopId = (state.member && state.member.shopId) || state.shopId;
