@@ -928,6 +928,7 @@
         <div id="memberInfoText" style="font-size:13px; color:var(--text); line-height:1.7;"></div>
         <button class="btn btn-ghost btn-sm" style="margin-top:10px" onclick="openSignupModal()">✏️ 내 정보 수정 / 회원가입</button>
         <button class="btn btn-ghost btn-sm" style="margin-top:10px" onclick="openChangePhone()">📱 아이디(휴대폰 번호) 변경</button>
+        <button class="btn btn-ghost btn-sm" style="margin-top:10px; color:#ff8787;" onclick="openQuit()">🚪 회원 탈퇴</button>
       </section>
       <div class="kpi-grid">
         <div class="kpi">
@@ -1131,6 +1132,24 @@
         </div>
       </div>
       <button class="btn btn-primary" onclick="changePhone()">이 번호로 변경하기</button>
+    </div>
+  </div>
+
+  <!-- MODAL 2D: 회원 탈퇴 -->
+  <div class="overlay" id="quitOverlay">
+    <div class="sheet" style="text-align:center;">
+      <div style="font-size:34px; margin:2px auto 8px;">🚪</div>
+      <h3 style="margin:0 0 6px;">정말 탈퇴할까요?</h3>
+      <p class="s-sub" id="quitWarn" style="margin-bottom:14px;">-</p>
+      <div id="quitStep1" style="display:flex; gap:8px;">
+        <button type="button" class="btn btn-ghost" style="flex:1;" onclick="closeOverlays()">취소</button>
+        <button type="button" class="btn" style="flex:1; background:#e03131; color:#fff;" onclick="quitNext()">탈퇴할게요</button>
+      </div>
+      <div id="quitStep2" style="display:none; flex-direction:column; gap:8px;">
+        <div style="font-size:12px; color:#ff8787; font-weight:800;">한 번 더 확인해 주세요 — 되돌릴 수 없어요</div>
+        <button type="button" class="btn btn-ghost" onclick="closeOverlays()">안 할게요</button>
+        <button type="button" class="btn" style="background:#e03131; color:#fff;" onclick="confirmQuit()">적립금 소멸 확인 · 탈퇴</button>
+      </div>
     </div>
   </div>
 
@@ -1878,6 +1897,35 @@
       const np = document.getElementById('newPhone'); if (np) np.value = '';
       const nc = document.getElementById('newCode'); if (nc) nc.value = '';
       showOverlayNav('changeIdOverlay');
+    }
+    function openQuit() {
+      if (!state.member) { openSignupModal(); return toast('회원만 탈퇴할 수 있어요!'); }
+      closeOverlays();
+      const w = document.getElementById('quitWarn');
+      if (w) w.innerHTML = `남은 적립금 <b style="color:var(--accent); font-size:16px;">${won(state.guestBal)}</b>은 탈퇴하면 <b style="color:#ff8787;">사라져요</b>.<br>이용기록과 단골 가게 정보도 함께 삭제돼요.`;
+      document.getElementById('quitStep1').style.display = 'flex';
+      document.getElementById('quitStep2').style.display = 'none';
+      showOverlayNav('quitOverlay');
+    }
+    function quitNext() {
+      document.getElementById('quitStep1').style.display = 'none';
+      document.getElementById('quitStep2').style.display = 'flex';
+    }
+    function confirmQuit() {
+      if (!state.member) return;
+      const lost = state.guestBal;
+      state.member = null;
+      state.loginOK = false;
+      state.guestBal = 0;
+      state.callerType = 'nonmember';
+      try {
+        localStorage.removeItem(K.member);
+        localStorage.setItem(K.guestBal, '0');
+        localStorage.setItem(K.callerType, 'nonmember');
+      } catch (e) {}
+      closeOverlays();
+      renderWallet();
+      toast(`탈퇴 완료. 적립금 ${won(lost)}이 소멸됐어요.`);
     }
     function changePhone() {
       if (!state.member) return toast('회원만 바꿀 수 있어요.');
