@@ -2026,14 +2026,7 @@
       const text = String(q || '').trim();
       if (!text) { onList([], true); return; }
       const local = guestAddrHits(text).map(a => ({ main: a.road, sub: a.sub, km: a.km, lat: a.lat, lon: a.lon }));
-      if (local.length) onList(local, false);
-      if (_addrCache[text]) { onList(_addrCache[text], true); return; }
-      lookupFullAddr(text, function (fulls) {
-        const merged = local.slice();
-        fulls.forEach(function (f) { if (!merged.some(m => m.main === f.text)) merged.push({ main: f.text, sub: '실제 주소', lat: f.lat, lon: f.lon }); });
-        if (merged.length) _addrCache[text] = merged;
-        if (merged.length) onList(merged, true); else onList([], true);
-      });
+      onList(local, true);
     }
 
     function pickAddrFrom(name, i) {
@@ -2095,19 +2088,7 @@
       };
       const hits = guestAddrHits(search);
       if (hits.length) { render(hits); return; }
-      if (/(특별시|광역시|도 |시 |군 |구 )/.test(said + ' ')) { showGuestConfirm(said); return; }
-      if (mic) mic.style.display = 'none';
-      if (simBar) simBar.style.display = 'none';
-      if (tr) tr.style.display = 'none';
-      if (title) title.textContent = '주소를 확인하고 있어요';
-      if (sub) sub.innerHTML = said;
-      lookupFullAddr(search, function (fulls) {
-        if (fulls.length) {
-          render(fulls.map(function (f) { return { road: f.text, sub: '지도에서 찾은 주소' }; }));
-        } else {
-          showGuestConfirm(said);
-        }
-      });
+      showGuestConfirm(said);
     }
 
     function pickGuestSuggest(road) {
