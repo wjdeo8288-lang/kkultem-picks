@@ -1732,11 +1732,21 @@
       const box = document.getElementById('guestAddrSuggest');
       if (!box) return;
       const q = String(val || '').trim();
-      if (q.length < 1) { box.style.display = 'none'; box.innerHTML = ''; return; }
-      const hits = guestAddrHits(q);
-      if (!hits.length) { box.style.display = 'none'; box.innerHTML = ''; return; }
-      box.innerHTML = guestSuggestButtons(hits);
-      box.style.display = 'flex';
+      if (!q) { box.style.display = 'none'; box.innerHTML = ''; return; }
+      addrAutocomplete(q, function (items, final) {
+        if (!items.length) {
+          if (!final) return;
+          box.innerHTML = '<div class="addr-item" style="opacity:.75"><div class="a-main">일치하는 주소가 없어요</div><div class="a-sub">확인을 누르면 적은 주소 그대로 설정돼요</div></div>';
+          box.style.display = 'flex';
+          return;
+        }
+        box.innerHTML = items.map(function (h, i) {
+          const road = String(h.main).replace(/'/g, "\\'");
+          const sub = h.sub + (h.km ? ' · 약 ' + Number(h.km).toFixed(1) + 'km' : '');
+          return '<button type="button" class="btn btn-ghost" style="text-align:left; padding:12px 14px; font-size:15px; line-height:1.35;" onclick="pickGuestSuggest(\'' + road + '\')"><b>' + h.main + '</b><br><span style="font-size:12px; color:var(--muted); font-weight:600;">' + sub + '</span></button>';
+        }).join('');
+        box.style.display = 'flex';
+      });
     }
 
     function guestAddrHits(text) {
