@@ -283,8 +283,8 @@
     }
     .pay-opt.active { border-color: var(--accent); background: rgba(245,183,39,0.1); }
     .pay-opt .t { font-size: 14px; font-weight: 800; display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: nowrap; }
-    .pay-confirm-pill { display: none; font-size: 11px; font-weight: 900; padding: 3px 8px; border-radius: 999px; border: 1.5px solid var(--green); color: var(--green); background: rgba(56,211,159,0.14); white-space: nowrap; flex-shrink: 0; }
-    .pay-confirm-pill.card { border-color: var(--blue); color: var(--blue); background: rgba(110,168,255,0.14); }
+    .pay-confirm-pill { display: none; font-size: 11px; font-weight: 900; padding: 3px 9px; border-radius: 999px; border: 1.5px solid var(--green); color: #071611; background: var(--green); white-space: nowrap; flex-shrink: 0; }
+    .pay-confirm-pill.card { border-color: var(--blue); color: #07101f; background: var(--blue); }
     .pay-opt.active .pay-confirm-pill { display: inline-flex; align-items: center; }
     .pay-opt .s { font-size: 12px; color: var(--green); font-weight: 700; margin-top: 2px; }
     .pay-opt.card-opt .s { color: var(--blue); }
@@ -614,11 +614,10 @@
         <div style="background:var(--surface-2); border:1px solid var(--line); border-radius:14px; padding:10px 12px; margin-bottom:12px;">
           <div id="boostHintText" style="font-size:12px; font-weight:700; color:var(--muted); margin-bottom:8px;">빠른 배정을 원하시면 금액을 추가해 보세요</div>
           <div style="display:flex; align-items:center; justify-content:center; gap:8px;">
-            <button type="button" class="btn btn-ghost" style="padding:10px 14px; min-height:44px; font-size:15px; font-weight:900; border:1.5px solid var(--line); color:var(--text);" onclick="adjustBoost(-1000)">−1,000원</button>
-            <span id="boostAmtText" style="font-size:16px; font-weight:900; color:var(--accent); min-width:74px; text-align:center;">+0원</span>
-            <button type="button" class="btn btn-ghost" style="padding:10px 14px; min-height:44px; font-size:15px; font-weight:900; border:1.5px solid var(--accent); color:var(--accent); background:rgba(245,183,39,0.12);" onclick="adjustBoost(1000)">+1,000원</button>
+            <span id="boostAmtText" style="font-size:17px; font-weight:900; color:var(--accent); min-width:66px; text-align:right;">+0원</span>
+            <button type="button" class="btn btn-ghost" style="padding:10px 20px; min-height:44px; font-size:16px; font-weight:900; border:1.5px solid var(--accent); color:var(--accent); background:rgba(245,183,39,0.12);" onclick="adjustBoost(1000)">+1,000원</button>
+            <button type="button" id="boostResetBtn" class="btn btn-ghost btn-sm" style="display:none; padding:8px 10px; min-height:44px; font-size:12px; color:var(--muted);" onclick="resetBoost()">초기화</button>
           </div>
-          <div style="font-size:11px; color:var(--muted); margin-top:6px;">최대 20%까지 내릴 수 있으며, 내리면 배정이 늦어질 수 있어요</div>
         </div>
 
         <div class="pay-row">
@@ -2197,29 +2196,14 @@
       return b === 12000 ? '기본 12,000원 (대전)' : (b === 10000 ? '기본 10,000원 (지역)' : '기본 15,000원 (서울·경기·인천)');
     }
     // 요금 방식: 착한요금(기본) / 빠른배정(+2,000) / 직접입력(최소~최대 범위)
-    function minFareFor(base) {
-      return Math.max(10000, Math.ceil((base * 0.8) / 1000) * 1000);
-    }
     function recalcFare() {
       const base = calcFareFromKm(state.distanceKm);
-      const minF = minFareFor(base);
-      const adj = Math.round(Number(state.boost || 0) / 1000) * 1000;
-      state.fare = Math.max(minF, base + adj);
+      state.fare = base + Math.max(0, Math.round(Number(state.boost || 0) / 1000) * 1000);
     }
     function adjustBoost(delta) {
-      const base = calcFareFromKm(state.distanceKm);
-      const minF = minFareFor(base);
-      const minBoost = Math.min(0, minF - base);
-      const rawNext = Math.round(((state.boost || 0) + delta) / 1000) * 1000;
-      if (rawNext < minBoost) {
-        state.boost = minBoost;
-        recalcFare();
-        renderSplit();
-        toast(`기본요금의 20% 아래로는 내릴 수 없어요 (최소 ${won(minF)})`);
-        return;
-      }
-      state.boost = Math.min(50000, rawNext);
-      state.fareMode = state.boost > 0 ? 'fast' : 'cheap';
+      const next = Math.max(0, Math.min(50000, Math.round(((state.boost || 0) + delta) / 1000) * 1000));
+      state.boost = next;
+      state.fareMode = next > 0 ? 'fast' : 'cheap';
       recalcFare();
       renderSplit();
     }
@@ -3149,16 +3133,13 @@
       document.getElementById('fareBoostTag').textContent = state.boost > 0 ? `(빠른배차 +${won(state.boost)})` : '';
       try {
         const bat = document.getElementById('boostAmtText');
-        const bht = document.getElementById('boostHintText');
-        const b = Number(state.boost || 0);
+        const brb = document.getElementById('boostResetBtn');
+        const b = Math.max(0, Number(state.boost || 0));
         if (bat) {
-          bat.textContent = (b > 0 ? '+' : (b < 0 ? '−' : '+')) + won(Math.abs(b));
-          bat.style.color = b < 0 ? 'var(--red, #ff6b6b)' : 'var(--accent)';
+          bat.textContent = '+' + won(b);
+          bat.style.color = 'var(--accent)';
         }
-        if (bht) {
-          bht.textContent = b < 0 ? '⚠️ 금액을 내리면 배정이 늦어질 수 있어요' : '빠른 배정을 원하시면 금액을 추가해 보세요';
-          bht.style.color = b < 0 ? 'var(--red, #ff6b6b)' : 'var(--muted)';
-        }
+        if (brb) brb.style.display = b > 0 ? 'inline-flex' : 'none';
         const mode = state.fareMode || 'cheap';
         ['cheap', 'fast', 'direct'].forEach(function (m) {
           const el = document.getElementById('fo-' + m);
