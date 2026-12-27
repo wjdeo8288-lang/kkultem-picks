@@ -368,12 +368,13 @@
     .land-brand { display: flex; align-items: center; gap: 8px; font-size: 24px; font-weight: 900; letter-spacing: -0.02em; color: var(--accent); padding: 4px 2px 10px; }
     .brand-ico { width: 42px; height: 42px; border-radius: 12px; object-fit: cover; flex-shrink: 0; }
     .brand-ico.ico-fast { width: 60px; height: 60px; border-radius: 16px; }
-    .land-bottom { display: flex; flex-direction: column; gap: 10px; }
+    .land-bottom { display: flex; flex-direction: column; gap: 14px; }
     .signup-row { display: flex; align-items: center; gap: 10px; }
     .signup-col { flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-    .land-signup { width: 100%; background: var(--surface); border: 1.5px solid rgba(56,211,159,0.55); color: var(--text); font-size: 25px; font-weight: 900; border-radius: 16px; min-height: 72px; cursor: pointer; white-space: nowrap; padding: 0 6px; }
+    .land-signup { flex: 1; min-width: 0; background: var(--surface); border: 1.5px solid rgba(56,211,159,0.55); color: var(--text); font-size: 20px; font-weight: 900; border-radius: 16px; min-height: 70px; cursor: pointer; white-space: nowrap; padding: 0 10px; }
+    .land-sub-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; margin-top: 18px; }
     .signup-basis { font-size: 12px; color: var(--muted); text-align: center; font-weight: 700; }
-    .signup-note { flex-shrink: 0; width: 100px; font-size: 12px; font-weight: 800; color: var(--green); line-height: 1.25; }
+    .signup-note { flex-shrink: 0; width: auto; white-space: nowrap; word-break: keep-all; font-size: 12px; font-weight: 800; color: var(--green); line-height: 1.35; text-align: left; }
     .land-signup:active { transform: scale(0.98); }
     .owner-round { align-self: flex-end; width: 84px; height: 84px; border-radius: 50%; background: var(--surface-2); border: 1.5px solid var(--line); color: var(--muted); font-size: 13px; font-weight: 800; cursor: pointer; line-height: 1.2; }
     .owner-round:active { transform: scale(0.96); }
@@ -527,16 +528,16 @@
       </section>
       <div class="land-bottom">
         <div class="signup-row">
-          <div class="signup-col">
-            <button class="land-signup" onclick="openSignupModal()" style="display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; line-height:1.25;">
-              <span>초간편 회원가입 <span style="color:var(--accent)">5초컷</span></span>
-              <span style="font-size:11px; font-weight:600; color:var(--muted);">* 술 안 취하신 분 기준</span>
-            </button>
-            <button type="button" onclick="enterWithGPS()" style="background:none; border:none; padding:10px 0 0; margin:0; color:var(--muted); font-size:12px; font-weight:700; text-decoration:underline; cursor:pointer; text-align:left;">🏠 매장 밖(집·야외)에서 부르기</button>
-          </div>
-          <div class="signup-note">한 번만 해두면<br>평생 현금 7% · 카드 5%<br>적립!</div>
+          <button class="land-signup" onclick="openSignupModal()" style="display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; line-height:1.25;">
+            <span>간편 회원가입 <span style="color:var(--accent)">30초컷</span></span>
+            <span style="font-size:11px; font-weight:600; color:var(--muted);">* 술 안 취하신 분 기준</span>
+          </button>
+          <div class="signup-note">한 번만 해두면<br>평생 현금 7%<br>카드 5% 적립!</div>
         </div>
-        <button class="owner-round" onclick="switchTab('owner')">사장님모드</button>
+        <div class="land-sub-row">
+          <button type="button" onclick="enterWithGPS()" style="background:none; border:none; padding:0 0 10px 2px; margin:0; color:var(--muted); font-size:13px; font-weight:700; text-decoration:underline; cursor:pointer; text-align:left;">🏠 매장 밖(집·야외)에서 부르기</button>
+          <button class="owner-round" onclick="switchTab('owner')" style="align-self:flex-end;">사장님모드</button>
+        </div>
       </div>
     </main>
 
@@ -3650,7 +3651,7 @@
       if (msLine) {
         msLine.innerHTML = state.member
           ? `🙋 <b>${state.member.name}</b> 님 단골 가게 🏪 <b>${state.member.shopName || state.shop}</b> (${state.member.shopId || state.shopId}) · 집: ${state.member.home}`
-          : '🙋 아직 회원이 아니에요 — 첫 화면에서 <b>초간편 회원가입 5초컷</b>으로 가입하면 단골 가게가 묶여요.';
+          : '🙋 아직 회원이 아니에요 — 첫 화면에서 <b>간편 회원가입 30초컷</b>으로 가입하면 단골 가게가 묶여요.';
       }
       const mi = document.getElementById('manageShopInfo');
       if (mi) mi.innerHTML = `🔑 고유번호 <b style="color:var(--accent)">${state.shopId}</b><br>📍 ${state.shopAddr || '주소 미입력 — 가게명 수정에서 주소를 넣으면 지도·거리 계산에 연결돼요.'}<br>🗺️ 지도 기준 좌표: ${MAP_SHOP.lat.toFixed(5)}, ${MAP_SHOP.lon.toFixed(5)}`;
