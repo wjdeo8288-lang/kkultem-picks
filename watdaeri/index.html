@@ -590,10 +590,25 @@
       <section class="simple-hero" id="simpleHeroCard">
         <div id="originLabel" style="display:none">강남 포차밤 · 출발지 자동 고정</div>
         <div class="sh-where" id="simpleWhere" style="font-size:15px; opacity:.8">어디로 갈까요?</div>
-        <div class="sh-dest" id="simpleDestText" style="margin:6px 0 12px">우리 집</div>
+        <div class="sh-dest" id="simpleDestText" style="margin:6px 0 8px">우리 집</div>
         <div id="callerTypeSub" style="display:none">회원 접속 · 마일리지 적립 적용</div>
 
-        <div class="sh-fare-line" style="margin:6px 0 18px"><strong id="simpleFareText" style="font-size:44px; font-weight:900; color:var(--accent); letter-spacing:-0.02em; display:block; line-height:1.15;">20,000원</strong></div>
+        <div style="background:var(--surface-2); border:1px solid var(--line); border-radius:14px; padding:9px 12px; margin-bottom:10px; text-align:left; font-size:13px;">
+          <div style="display:flex; gap:8px; margin-bottom:5px;"><span style="color:var(--muted); flex-shrink:0;">출발</span><strong id="heroFromText" style="font-weight:700;">-</strong></div>
+          <div style="display:flex; gap:8px;"><span style="color:var(--muted); flex-shrink:0;">도착</span><strong id="heroDestText" style="font-weight:700;">-</strong></div>
+        </div>
+
+        <div style="display:flex; gap:6px; margin-bottom:8px;">
+          <button type="button" class="chip" id="fo-cheap" onclick="setFareMode('cheap')">착한요금</button>
+          <button type="button" class="chip" id="fo-fast" onclick="setFareMode('fast')">빠른배정 +2,000</button>
+          <button type="button" class="chip" id="fo-direct" onclick="setFareMode('direct')">직접입력</button>
+        </div>
+        <div id="directFareRow" style="display:none; gap:6px; align-items:center; margin-bottom:8px;">
+          <input id="directFareInput" type="number" inputmode="numeric" step="1000" class="input" style="flex:1; min-height:42px; font-size:16px; text-align:right;" placeholder="금액 입력" />
+          <button type="button" class="btn btn-ghost btn-sm" style="padding:10px 14px;" onclick="applyDirectFare()">적용</button>
+        </div>
+
+        <div class="sh-fare-line" style="margin:6px 0 12px"><strong id="simpleFareText" style="font-size:44px; font-weight:900; color:var(--accent); letter-spacing:-0.02em; display:block; line-height:1.15;">20,000원</strong></div>
 
         <div class="pay-row">
           <button class="pay-opt active big-pay" id="payCashBtn" onclick="setPay('cash')">
@@ -1148,6 +1163,7 @@
         <button type="button" class="btn btn-primary" style="flex:1; padding:14px 8px; font-size:15px; background:#ffd43b; color:#111;" onclick="boostWaitingFare(5000)">+5,000원 올리기</button>
       </div>
       <div style="font-size:11px; color:var(--muted); margin-bottom:18px;">금액을 올리면 기존 호출은 자동 취소되고 새 금액으로 바로 다시 올라가요.</div>
+      <div style="font-size:11px; color:var(--muted); margin:-10px 0 14px;">배정 후 5분 내 취소 무료 · 5분 후 5,000원 · 20분 후 10,000원</div>
 
       <div style="border-top:1px dashed var(--line); padding-top:12px; display:flex; flex-direction:column; align-items:center; gap:8px;">
         <button type="button" class="btn btn-ghost" style="width:auto; padding:6px 14px; font-size:11px; color:var(--muted); border:0; background:transparent;" onclick="connectWaitingNow()">시뮬: 지금 기사 연결하기</button>
@@ -1274,18 +1290,23 @@
     <div class="sheet">
       <h3 style="margin:0 0 10px;">📋 요금 · 결제 · 취소 규정</h3>
       <div style="font-size:13px; line-height:1.7; color:var(--text);">
-        <b>요금</b><br>
-        · 기본요금 15,000원 (서울·경기·인천) + 거리·시간 추가 요금<br>
-        · 경유지 추가·도착지 변경 시 재계산 (경유지 1곳 +3,000원)<br>
-        · 대기요금: 일반 호출 없음<br>
-        · 톨게이트·주차비·주유비는 고객 부담 (현장 별도)<br><br>
+        <b>기본요금 (지역별)</b><br>
+        · 서울·경기·인천: 15,000원<br>
+        · 대전: 12,000원<br>
+        · 그 외 지역: 10,000원<br>
+        · 기본요금 구간을 넘으면 실제 거리·시간에 따라 요금이 붙어요 (1,000원 단위)<br><br>
+        <b>요금 방식</b><br>
+        · 확정 요금(추천/직접입력): 출발 전에 정해진 금액 그대로<br>
+        · 경유지 추가·도착지 변경 시 추가된 거리·시간만큼 다시 계산 (경유지 1곳 +3,000원)<br>
+        · 대기요금: 기본 대기 15분 초과 시 10분당 3,000원<br>
+        · 톨게이트·주차비·주유비: 고객 부담 (현장 별도)<br><br>
         <b>결제</b><br>
         · 카드: 앱에 등록한 카드로 자동결제 (기사님은 카드 단말기를 쓰지 않아요)<br>
         · 현금: 기사님께 현장 지급<br>
         · 결제 실패 시 다시 결제해야 하며, 끝내지 않으면 다음 호출이 제한돼요<br><br>
         <b>취소 수수료</b><br>
-        · 호출 중(배정 전) 취소: 무료<br>
-        · 배정 후 5분 이내: 무료 · 5분 이후: 5,000원<br>
+        · 배정 완료 5분 후 취소: 5,000원<br>
+        · 배정 완료 20분 후 취소: 10,000원<br>
         · 기사님 도착 후 15분간 연락두절: 10,000원<br><br>
         <b>안전</b><br>
         · 고객님 번호는 기사님께 안심번호로만 보여요<br>
@@ -1505,6 +1526,8 @@
       callerType: localStorage.getItem(K.callerType) || 'member',
       distanceKm: 5.0,
       boost: 0,
+      fareMode: 'cheap',
+      directFare: 0,
       fare: 20000,
       pay: 'cash',
       gpsMode: false,
@@ -1753,7 +1776,7 @@
       localStorage.setItem(K.callerType, 'nonmember');
       state.dest = '';
       state.distanceKm = 0;
-      state.fare = 15000 + state.boost;
+      recalcFare();
       closeOverlays();
       switchTab('call');
       openGuestVoiceScreen();
@@ -1761,8 +1784,58 @@
       renderSplit();
     }
 
+    // 카카오 T 대리 기준 지역별 기본요금: 서울·경기·인천 15,000 / 대전 12,000 / 그 외 10,000
+    function baseFareFor(addr) {
+      const t = String(addr || '');
+      if (/대전/.test(t)) return 12000;
+      if (/(서울|경기|인천)/.test(t)) return 15000;
+      if (!t.trim()) return 15000;
+      return 10000;
+    }
+    function curBaseFare() {
+      return baseFareFor(state.shopAddr || state.pickupAddr || state.dest || '');
+    }
+    function baseLabel() {
+      const b = curBaseFare();
+      return b === 12000 ? '기본 12,000원 (대전)' : (b === 10000 ? '기본 10,000원 (지역)' : '기본 15,000원 (서울·경기·인천)');
+    }
+    // 요금 방식: 착한요금(기본) / 빠른배정(+2,000) / 직접입력(최소~최대 범위)
+    function recalcFare() {
+      const base = calcFareFromKm(state.distanceKm);
+      if (state.fareMode === 'direct') { state.boost = 0; state.fare = state.directFare || base; return; }
+      if (state.fareMode === 'fast') { state.boost = 2000; state.fare = base + 2000; return; }
+      state.boost = 0; state.fare = base;
+    }
+    function setFareMode(m) {
+      state.fareMode = m;
+      const row = document.getElementById('directFareRow');
+      if (row) row.style.display = m === 'direct' ? 'flex' : 'none';
+      if (m === 'direct') {
+        const inp = document.getElementById('directFareInput');
+        if (inp && !inp.value) inp.value = String(calcFareFromKm(state.distanceKm) + 2000);
+        if (!state.directFare) state.directFare = calcFareFromKm(state.distanceKm) + 2000;
+      }
+      recalcFare();
+      renderSplit();
+    }
+    function applyDirectFare() {
+      const inp = document.getElementById('directFareInput');
+      if (!inp) return;
+      const base = calcFareFromKm(state.distanceKm);
+      const min = Math.max(10000, Math.round(base * 0.7 / 1000) * 1000);
+      const max = 100000;
+      let v = Math.round(Number(inp.value || 0) / 1000) * 1000;
+      if (v < min) { v = min; toast(`직접입력은 최소 ${won(min)} 이상이에요`); }
+      if (v > max) { v = max; toast(`최대 ${won(max)}까지 입력할 수 있어요`); }
+      state.directFare = v;
+      inp.value = String(v);
+      recalcFare();
+      renderSplit();
+    }
+
     function calcFareFromKm(km) {
-      return Math.max(15000, Math.round((15000 + Math.max(0, km) * 1000) / 1000) * 1000);
+      const base = curBaseFare();
+      return Math.max(base, Math.round((base + Math.max(0, km) * 1000) / 1000) * 1000);
     }
 
     function guessKm(text) {
@@ -1785,29 +1858,32 @@
 
     function setDistanceKm(km) {
       state.distanceKm = km;
-      state.fare = calcFareFromKm(km) + state.boost;
+      if (state.fareMode === 'direct') state.directFare = 0;
+      recalcFare();
       const sl = document.getElementById('callKmSlider');
       if (sl) sl.value = String(km);
       renderSplit();
     }
 
     function boostFare(delta) {
-      state.boost += delta;
+      state.fareMode = 'fast';
+      state.boost = Math.max(2000, state.boost) + (state.boost >= 2000 ? delta : 0);
       state.fare = calcFareFromKm(state.distanceKm) + state.boost;
       renderSplit();
       toast(`빠른 배차 +${won(delta)} 반영! (총 +${won(state.boost)})`);
     }
 
     function resetBoost() {
-      state.boost = 0;
-      state.fare = calcFareFromKm(state.distanceKm);
+      state.fareMode = 'cheap';
+      recalcFare();
       renderSplit();
     }
 
     function applyHomeDest(resetChat = false) {
       if (!state.member) return;
       state.dest = state.member.home;
-      state.fare = guessFare(state.member.home);
+      state.distanceKm = kmForDestText(state.member.home);
+      recalcFare();
       const intro = `반가워요 ${state.member.name}님! 도착지를 저장된 집('${state.member.home}')으로 자동 설정했어요. 바로 부르시거나 다른 곳을 말씀해 주세요.`;
       if (resetChat) state.msgs = [{ who: 'bot', text: intro }];
       else state.msgs.push({ who: 'bot', text: `도착지를 우리 집('${state.member.home}')으로 다시 맞췄어요.` });
@@ -1883,8 +1959,9 @@
       state.msgs.push({ who: 'me', text });
       state.dest = text;
       state.distanceKm = kmForDestText(text);
-      state.boost = 0;
-      state.fare = fare ? Math.max(calcFareFromKm(state.distanceKm), fare) : calcFareFromKm(state.distanceKm);
+      if (state.fareMode === 'direct') state.directFare = 0;
+      recalcFare();
+      if (fare) state.fare = Math.max(state.fare, fare);
       const sl = document.getElementById('callKmSlider');
       if (sl) sl.value = String(state.distanceKm);
       state.msgs.push({ who: 'bot', text: `'${text}' 확인했어요! (약 ${state.distanceKm.toFixed(1)}km · 기본 추천 ${won(state.fare)})` });
@@ -2455,7 +2532,7 @@
         state.dest = window._pendingGuestAddr || '서울특별시 강남구 역삼동';
         try { saveRecentDest(state.dest); } catch (e) {}
         state.distanceKm = 0;
-        state.fare = 15000 + state.boost;
+        recalcFare();
         const gv = document.getElementById('guestVoiceStage');
         const sh = document.getElementById('simpleHeroCard');
         if (gv) gv.style.display = 'none';
@@ -2518,8 +2595,8 @@
         }
         inp.value = '';
         state.distanceKm = 0;
-        sendPreset(t, 15000);
-        toast('동 확인! 최소 요금 15,000원으로 잡았어요.');
+        sendPreset(t, curBaseFare());
+        toast(`동 확인! 최소 요금 ${won(curBaseFare())}으로 잡았어요.`);
         return;
       }
       inp.value = '';
@@ -2602,13 +2679,24 @@
 
       document.getElementById('fareText').textContent = won(f - disc);
       const sft = document.getElementById('simpleFareText');
-      if (sft) sft.textContent = (!isMember && f <= 15000 + state.boost) ? ('최소 ' + won(f - disc)) : won(f - disc);
+      if (sft) sft.textContent = (!isMember && f <= curBaseFare() + state.boost) ? ('최소 ' + won(f - disc)) : won(f - disc);
       const sdt = document.getElementById('simpleDestText');
       if (sdt) sdt.textContent = (state.dest || (isMember ? state.member.home : '도착지를 알려주세요')).replace('🎤 ', '');
       document.getElementById('fareBoostTag').textContent = state.boost > 0 ? `(빠른배차 +${won(state.boost)})` : '';
+      try {
+        const mode = state.fareMode || 'cheap';
+        ['cheap', 'fast', 'direct'].forEach(function (m) {
+          const el = document.getElementById('fo-' + m);
+          if (el) el.classList.toggle('active', m === mode);
+        });
+        const hf = document.getElementById('heroFromText');
+        const hd = document.getElementById('heroDestText');
+        if (hf) hf.textContent = state.gpsMode ? (state.pickupAddr || '내 위치') : state.shop;
+        if (hd) hd.textContent = (state.dest || (isMember && state.member ? state.member.home : '도착지를 알려주세요')).replace('🎤 ', '');
+      } catch (e) {}
       document.getElementById('callKmText').textContent = `${state.distanceKm.toFixed(1)} km`;
       const baseFromKm = calcFareFromKm(state.distanceKm);
-      document.getElementById('callFormulaLine').textContent = `기본 15,000원 + ${state.distanceKm.toFixed(1)}km × 1,000원 = ${won(baseFromKm)}${state.boost > 0 ? ` + 할증 ${won(state.boost)}` : ''} (천 원 반올림)`;
+      document.getElementById('callFormulaLine').textContent = `${baseLabel()} + ${state.distanceKm.toFixed(1)}km × 1,000원 = ${won(baseFromKm)}${state.boost > 0 ? ` + 할증 ${won(state.boost)}` : ''} (천 원 반올림)`;
       document.getElementById('grossFeeText').textContent = won(gross);
       document.getElementById('splitOwner').textContent = won(ownerPt);
       document.getElementById('splitGuestLabel').textContent = isMember
@@ -2999,7 +3087,7 @@
       document.getElementById('proxyBoostTag').textContent = state.proxyBoost > 0 ? `(빠른배차 +${won(state.proxyBoost)})` : '';
       document.getElementById('proxyKmText').textContent = `${state.proxyKm.toFixed(1)} km`;
       const base = calcFareFromKm(state.proxyKm);
-      document.getElementById('proxyFormulaLine').textContent = `기본 15,000원 + ${state.proxyKm.toFixed(1)}km × 1,000원 = ${won(base)}${state.proxyBoost > 0 ? ` + 할증 ${won(state.proxyBoost)}` : ''}`;
+      document.getElementById('proxyFormulaLine').textContent = `${baseLabel()} + ${state.proxyKm.toFixed(1)}km × 1,000원 = ${won(base)}${state.proxyBoost > 0 ? ` + 할증 ${won(state.proxyBoost)}` : ''}`;
     }
 
     function triggerProxyVoice() {
@@ -3513,7 +3601,8 @@
     renderShop();
     if (state.callerType === 'member' && state.member) {
       state.dest = state.member.home;
-      state.fare = guessFare(state.member.home);
+      state.distanceKm = kmForDestText(state.member.home);
+      recalcFare();
       state.msgs = [{ who: 'bot', text: `반가워요 ${state.member.name}님! 도착지를 저장된 집('${state.member.home}')으로 자동 설정했어요.` }];
       document.getElementById('destBadge').textContent = '집 자동 설정';
       document.getElementById('destBadge').className = 'badge green';
