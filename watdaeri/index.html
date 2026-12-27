@@ -508,7 +508,7 @@
         <div class="brand-mark">왔</div>
         <div style="min-width:0">
           <h1>왔다대리</h1>
-          <p id="headerShopLine">강남 포차밤 · 테이블 QR</p>
+          <p id="headerShopLine">아산 탕정포차 · 테이블 QR</p>
         </div>
       </div>
       <span class="mode-badge" id="callerBadge">사장님 QR 화면</span>
@@ -596,7 +596,7 @@
       </section>
 
       <section class="simple-hero" id="simpleHeroCard">
-        <div id="originLabel" style="display:none">강남 포차밤 · 출발지 자동 고정</div>
+        <div id="originLabel" style="display:none">아산 탕정포차 · 출발지 자동 고정</div>
         <div class="sh-where" id="simpleWhere" style="font-size:15px; opacity:.8">어디로 갈까요?</div>
         <div class="sh-dest" id="simpleDestText" style="margin:6px 0 8px">우리 집</div>
         <div id="callerTypeSub" style="display:none">회원 접속 · 마일리지 적립 적용</div>
@@ -1024,7 +1024,7 @@
   <div class="overlay" id="gateOverlay" onclick="if(event.target===this) closeOverlays()">
     <div class="sheet">
       <h3>어떻게 호출할까요?</h3>
-      <p class="s-sub" id="gateShopSub">강남 포차밤 QR 스캔됨 · 원하시는 쪽을 눌러 주세요.</p>
+      <p class="s-sub" id="gateShopSub">아산 탕정포차 QR 스캔됨 · 원하시는 쪽을 눌러 주세요.</p>
 
       <button class="gate-btn member-btn gate-big" onclick="enterAsMember()">
         <span class="gate-role">회원</span>
@@ -1178,8 +1178,8 @@
       <div class="field">
         <label>가게 이름</label>
         <div class="in-mic-row">
-          <input class="input" id="shopNameInput" placeholder="예: 강남 포차밤" />
-          <button type="button" class="mini-mic" title="음성 입력" onclick="voiceFill('shopNameInput','강남 포차밤')"><svg class="v-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor" stroke="none"/><path d="M5 11a7 7 0 0 0 14 0"/><line x1="12" y1="18" x2="12" y2="21"/><line x1="9" y1="21" x2="15" y2="21"/></svg></button>
+          <input class="input" id="shopNameInput" placeholder="예: 아산 탕정포차" />
+          <button type="button" class="mini-mic" title="음성 입력" onclick="voiceFill('shopNameInput','아산 탕정포차')"><svg class="v-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor" stroke="none"/><path d="M5 11a7 7 0 0 0 14 0"/><line x1="12" y1="18" x2="12" y2="21"/><line x1="9" y1="21" x2="15" y2="21"/></svg></button>
         </div>
       </div>
       <div class="field">
@@ -1297,7 +1297,7 @@
       </div>
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin:0 2px 12px; font-size:12px; color:var(--muted);">
         <span id="dispatchMapCaption">📍 우리 가게(출발지) 주변 실제 지도</span>
-        <a id="dispatchMapLink" href="https://www.google.com/maps/search/?api=1&amp;query=37.498086,127.028001" target="_blank" rel="noopener" style="color:var(--accent); font-weight:800; text-decoration:none;">지도에서 크게 보기</a>
+        <a id="dispatchMapLink" href="https://www.google.com/maps/search/?api=1&amp;query=36.7945,127.1045" target="_blank" rel="noopener" style="color:var(--accent); font-weight:800; text-decoration:none;">지도에서 크게 보기</a>
       </div>
 
       <div style="background:var(--surface-2); border:1px solid var(--line); border-radius:12px; padding:10px 12px; font-size:13px; margin-bottom:12px;">
@@ -1753,7 +1753,7 @@
     }
 
     let state = {
-      shop: localStorage.getItem(K.shop) || '강남 포차밤',
+      shop: (function(){ const s = localStorage.getItem(K.shop); return (!s || s === '강남 포차밤') ? '아산 탕정포차' : s; })(),
       shopId: localStorage.getItem(K.shopId) || genShopCode(),
       shopAddr: localStorage.getItem(K.shopAddr) || '',
       member: loadJSON(K.member, null),
@@ -1962,7 +1962,7 @@
     }
 
     function saveShopName() {
-      const v = document.getElementById('shopNameInput').value.trim() || '강남 포차밤';
+      const v = document.getElementById('shopNameInput').value.trim() || '아산 탕정포차';
       state.shop = v;
       localStorage.setItem(K.shop, v);
       const addrIn = document.getElementById('shopAddrInput');
@@ -3194,7 +3194,7 @@
       } catch (e) {}
     }
 
-    const MAP_SHOP = { lat: 37.498086, lon: 127.028001, zoom: 16 };  // 우리 가게(강남역 2호선 인근) — 가게 주소 저장 시 해당 좌표로 갱신
+    const MAP_SHOP = { lat: 36.7945, lon: 127.1045, zoom: 16 };  // 우리 가게(아산 탕정·천안아산역 인근) — 가게 주소 저장 시 해당 좌표로 갱신
     function distKm(a, b) {
       const R = 6371, toRad = d => d * Math.PI / 180;
       const dLat = toRad(b.lat - a.lat), dLon = toRad(b.lon - a.lon);
