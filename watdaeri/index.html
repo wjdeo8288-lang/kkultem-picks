@@ -693,6 +693,11 @@
         </div>
       </div>
 
+        <div style="display:flex; justify-content:flex-end; align-items:center; gap:8px; margin-top:12px; font-size:12px; color:var(--muted);">
+          <span id="ownerAcctLine"></span>
+          <button type="button" onclick="logoutOwner()" style="background:none; border:none; color:var(--muted); text-decoration:underline; font-size:12px; padding:4px;">로그아웃</button>
+        </div>
+
       <!-- 공통 뒤로가기 바 (하위 화면에서만 표시) -->
       <div id="ownerBackBar" style="display:none; margin-bottom:12px;">
         <button type="button" class="btn btn-ghost btn-sm" onclick="openOwnerScreen('home')" style="width:auto; padding:10px 14px; font-size:14px; font-weight:800;">← 뒤로가기</button>
@@ -1048,6 +1053,27 @@
     </div>
   </div>
 
+
+  <!-- 사장님 모드 가입 / 로그인 -->
+  <div class="overlay" id="ownerAuthOverlay" onclick="if(event.target===this) closeOwnerAuth()">
+    <div class="sheet">
+      <h3 id="ownerAuthTitle">사장님 모드 가입</h3>
+      <p class="s-sub" id="ownerAuthSub">가게 전화번호가 아이디가 돼요. 비밀번호는 숫자 6자리로 정해 주세요.</p>
+      <div class="field">
+        <label>가게 전화번호 (아이디)</label>
+        <input class="input" id="ownerPhoneInput" inputmode="tel" placeholder="예: 010-1234-5678 · 02-123-4567" />
+      </div>
+      <div class="field">
+        <label>비밀번호 (숫자 6자리)</label>
+        <input class="input" id="ownerPinInput" type="password" inputmode="numeric" maxlength="6" placeholder="숫자 6자리" onkeydown="if(event.key==='Enter') submitOwnerAuth()" />
+      </div>
+      <div id="ownerAuthErr" style="display:none; font-size:12px; color:#ff8a8a; margin-bottom:10px;"></div>
+      <button class="btn btn-primary" id="ownerAuthSubmit" onclick="submitOwnerAuth()">가입하고 시작하기</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="ownerAuthToggle" style="margin-top:8px; font-size:13px;" onclick="toggleOwnerAuthMode()">이미 계정이 있어요 · 로그인</button>
+      <button type="button" class="btn btn-ghost btn-sm" style="margin-top:6px; font-size:13px; color:var(--muted); border-color:transparent; background:transparent;" onclick="closeOwnerAuth()">닫기</button>
+    </div>
+  </div>
+
   <!-- MODAL 4A: 기사 찾는 중 (대기 · 금액 올리기 · 작은 호출취소) -->
   <div class="overlay" id="waitingOverlay">
     <div class="sheet" style="text-align:center;">
@@ -1190,7 +1216,9 @@
       stickerClaimed: 'daeri_sticker_claimed',
       cardMethod: 'daeri_card_method',
       shopId: 'daeri_shop_code',
-      shopAddr: 'daeri_shop_addr'
+      shopAddr: 'daeri_shop_addr',
+      ownerAcct: 'daeri_owner_acct',
+      ownerLogin: 'daeri_owner_login'
     };
     const won = (n) => Math.round(n).toLocaleString('ko-KR') + '원';
     const loadJSON = (k, fb) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch { return fb; } };
@@ -1262,6 +1290,52 @@
       el.classList.add('show');
       clearTimeout(window.__tt);
       window.__tt = setTimeout(() => el.classList.remove('show'), 2300);
+    }
+
+
+    // ===== 사장님 모드 가입 / 로그인 (가게 전화번호 = 아이디, 비번 숫자 6자리) =====
+    let ownerAuthMode = 'signup';
+    function ownerAcct() { return loadJSON(K.ownerAcct, null); }
+    function ownerAuthOK() { return localStorage.getItem(K.ownerLogin) === '1' && !!ownerAcct(); }
+    function normPhone(v) { return String(v || '').replace(/[^0-9]/g, ''); }
+    function validPhone(v) { const n = normPhone(v); return /^0\d{8,10}$/.test(n); }
+    function ownerAuthError(msg) { const e = document.getElementById('ownerAuthErr'); if (e) { e.textContent = msg; e.style.display = 'block'; } }
+    function openOwnerAuth() {
+      ownerAuthMode = ownerAcct() ? 'login' : 'signup';
+      renderOwnerAuth();
+      const ov = document.getElementById('ownerAuthOverlay'); if (ov) ov.classList.add('show');
+    }
+    function closeOwnerAuth() { const ov = document.getElementById('ownerAuthOverlay'); if (ov) ov.classList.remove('show'); }
+    function renderOwnerAuth() {
+      const isLogin = ownerAuthMode === 'login';
+      const t = document.getElementById('ownerAuthTitle'); if (t) t.textContent = isLogin ? '사장님 로그인' : '사장님 모드 가입';
+      const sb = document.getElementById('ownerAuthSub'); if (sb) sb.textContent = isLogin ? '가게 전화번호와 비밀번호 6자리로 로그인해 주세요.' : '가게 전화번호가 아이디가 돼요. 비밀번호는 숫자 6자리로 정해 주세요.';
+      const btn = document.getElementById('ownerAuthSubmit'); if (btn) btn.textContent = isLogin ? '로그인' : '가입하고 시작하기';
+      const tg = document.getElementById('ownerAuthToggle'); if (tg) tg.textContent = isLogin ? '처음이세요? 가입하기' : '이미 계정이 있어요 · 로그인';
+      const err = document.getElementById('ownerAuthErr'); if (err) { err.style.display = 'none'; err.textContent = ''; }
+    }
+    function toggleOwnerAuthMode() { ownerAuthMode = (ownerAuthMode === 'login') ? 'signup' : 'login'; renderOwnerAuth(); }
+    function submitOwnerAuth() {
+      const pv = normPhone(document.getElementById('ownerPhoneInput').value);
+      const pin = (document.getElementById('ownerPinInput').value || '').trim();
+      if (!validPhone(pv)) return ownerAuthError('가게 전화번호를 다시 확인해 주세요 (예: 010-1234-5678, 02-123-4567)');
+      if (!/^\d{6}$/.test(pin)) return ownerAuthError('비밀번호는 숫자 6자리로 입력해 주세요');
+      const acct = ownerAcct();
+      if (ownerAuthMode === 'signup') {
+        if (acct && acct.phone === pv) return ownerAuthError('이미 가입된 번호예요. 로그인으로 들어가 주세요.');
+        localStorage.setItem(K.ownerAcct, JSON.stringify({ phone: pv, pin: pin, shop: state.shop, at: Date.now() }));
+      } else {
+        if (!acct || acct.phone !== pv || acct.pin !== pin) return ownerAuthError('전화번호 또는 비밀번호가 맞지 않아요');
+      }
+      localStorage.setItem(K.ownerLogin, '1');
+      closeOwnerAuth();
+      switchTab('owner');
+      toast(ownerAuthMode === 'signup' ? '사장님 모드 가입 완료!' : '사장님 모드 로그인 완료!');
+    }
+    function logoutOwner() {
+      localStorage.removeItem(K.ownerLogin);
+      toast('로그아웃했어요');
+      switchTab('qr');
     }
 
     function closeOverlays() {
@@ -1458,11 +1532,13 @@
     }
 
     function switchTab(id) {
+      if (id === 'owner' && !ownerAuthOK()) { openOwnerAuth(); return; }
       document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
       document.getElementById('view-' + id).classList.add('active');
       document.body.classList.toggle('landing', id === 'qr');
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
       document.getElementById('nav-' + id).classList.add('active');
+      if (id === 'owner') { const ol = document.getElementById('ownerAcctLine'); const ac = ownerAcct(); if (ol && ac) ol.textContent = '가게 번호 ' + ac.phone; }
       renderCallerUI();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
