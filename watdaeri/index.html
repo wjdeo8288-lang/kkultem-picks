@@ -695,7 +695,7 @@
 
           <label id="usePointRow" style="display:flex; align-items:center; gap:8px; font-size:13px; margin-bottom:12px; cursor:pointer;">
             <input type="checkbox" id="usePointChk" onchange="renderSplit()" style="width:18px; height:18px; accent-color:var(--accent);" />
-            <span>보유 손님 마일리지 사용 (<strong id="availGuestPt">0원</strong>)</span>
+            <span>보유 손님 마일리지 사용 (<strong id="availGuestPt">0원</strong>) · <span style="color:var(--muted); font-size:11px;">사용한 적립금은 적립 제외</span></span>
           </label>
         </section>
       </details>
@@ -2857,18 +2857,18 @@
     function renderSplit() {
       const f = state.fare;
       const isMember = state.callerType === 'member' && !!state.member;
-      const gross = f * 0.2;
-      const ownerPt = Math.round(f * 0.03);
-      const guestRate = isMember ? (state.pay === 'cash' ? 0.07 : 0.05) : 0;
-      const guestPt = Math.round(f * guestRate);
-      const cardFee = state.pay === 'card' ? Math.round(f * 0.028) : 0;
-      const net = Math.round(gross - ownerPt - guestPt - cardFee);
-
       const usePt = isMember && document.getElementById('usePointChk').checked;
       const disc = usePt ? Math.min(state.guestBal, Math.max(0, f - 5000)) : 0;
+      const earnBase = Math.max(0, f - disc);
+      const gross = f * 0.2;
+      const ownerPt = Math.round(earnBase * 0.03);
+      const guestRate = isMember ? (state.pay === 'cash' ? 0.07 : 0.05) : 0;
+      const guestPt = Math.round(earnBase * guestRate);
+      const cardFee = state.pay === 'card' ? Math.round(earnBase * 0.028) : 0;
+      const net = Math.round(gross - ownerPt - guestPt - cardFee);
 
-      const cashPtShow = isMember ? Math.round(f * 0.07) : 0;
-      const cardPtShow = isMember ? Math.round(f * 0.05) : 0;
+      const cashPtShow = isMember ? Math.round(earnBase * 0.07) : 0;
+      const cardPtShow = isMember ? Math.round(earnBase * 0.05) : 0;
       document.getElementById('payCashSub').textContent = isMember ? `${won(cashPtShow)} 적립예정` : '적립 없음';
       document.getElementById('payCardSub').textContent = state.cardMethod
         ? (isMember ? `${state.cardMethod} · ${won(cardPtShow)} 적립예정` : `${state.cardMethod} · 적립 없음`)
@@ -3241,13 +3241,13 @@
       const isMember = state.callerType === 'member' && !!state.member;
       const dest = (state.dest || (isMember ? state.member.home : '강남역 예시')).replace('🎤 ', '');
       const driverNote = isMember ? '' : '출발전 고객님께 연락후 출발';
-      const ownerPt = Math.round(f * 0.03);
-      const guestPt = isMember ? Math.round(f * (state.pay === 'cash' ? 0.07 : 0.05)) : 0;
-      const cardFee = state.pay === 'card' ? Math.round(f * 0.028) : 0;
-      const net = Math.round(f * 0.2 - ownerPt - guestPt - cardFee);
-
       const usePt = isMember && document.getElementById('usePointChk').checked;
       const used = usePt ? Math.min(state.guestBal, Math.max(0, f - 5000)) : 0;
+      const earnBase = Math.max(0, f - used);   // 적립금으로 낸 부분은 적립 제외
+      const ownerPt = Math.round(earnBase * 0.03);
+      const guestPt = isMember ? Math.round(earnBase * (state.pay === 'cash' ? 0.07 : 0.05)) : 0;
+      const cardFee = state.pay === 'card' ? Math.round(earnBase * 0.028) : 0;
+      const net = Math.round(f * 0.2 - ownerPt - guestPt - cardFee);
       state.guestBal = Math.max(0, state.guestBal - used) + guestPt;
       state.ownerBal += ownerPt;
 
@@ -3256,7 +3256,7 @@
       state.history.unshift({
         id: 'c' + Date.now(), time: '방금 ' + ts, dest, fare: f,
         pay: state.pay, caller: isMember ? 'member' : 'nonmember',
-        ownerPt, guestPt, net, driverNote
+        ownerPt, guestPt, net, driverNote, usedPt: used, earnBase
       });
       localStorage.setItem(K.guestBal, String(state.guestBal));
       localStorage.setItem(K.ownerBal, String(state.ownerBal));
