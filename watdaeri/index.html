@@ -1052,10 +1052,17 @@
         </div>
       </div>
       <div class="field">
-        <label>휴대폰 뒷자리 (간편 확인용)</label>
+        <label>휴대폰 번호 (로그인 아이디)</label>
         <div class="in-mic-row">
-          <input class="input" id="mPhone" placeholder="예: 0258" inputmode="numeric" maxlength="4" />
-          <button type="button" class="mini-mic" title="음성 입력" onclick="voiceFill('mPhone','0258')">🎤</button>
+          <input class="input" id="mPhone" placeholder="예: 010-1234-5678" inputmode="tel" maxlength="13" oninput="fmtPhoneInput(this)" />
+          <button type="button" class="mini-mic" title="음성 입력" onclick="voiceFill('mPhone','01012345678')">🎤</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>비밀번호 (숫자 6자리)</label>
+        <div class="in-mic-row">
+          <input class="input" id="mPw" type="password" placeholder="숫자 6자리" inputmode="numeric" maxlength="6" />
+          <button type="button" class="mini-mic" title="음성 입력" onclick="voiceFill('mPw','123456')">🎤</button>
         </div>
       </div>
       <div class="field">
@@ -1066,11 +1073,33 @@
         </div>
         <div class="addr-suggest" id="mHomeSuggest"></div>
       </div>
-      <div style="font-size:11px; color:var(--muted); line-height:1.5; margin:-6px 0 12px;">
-        가입하시면 <b>이용약관</b> · <b>개인정보처리방침</b>에 동의하시는 것으로 봅니다.
-      </div>
-      <button class="btn btn-green" onclick="saveMember()">가입하고 마일리지 적립 받기</button>
+      <label style="display:flex; gap:8px; align-items:flex-start; font-size:12px; color:var(--text); line-height:1.5; margin:-6px 0 12px; text-align:left;">
+        <input type="checkbox" id="agreeChk" style="width:18px; height:18px; margin-top:2px; flex-shrink:0;" />
+        <span><b>(필수)</b> 만 19세 이상이며 <b>이용약관</b> · <b>개인정보 수집·이용</b>(휴대폰 번호, 집 주소, 이용기록)에 동의합니다.</span>
+      </label>
+      <button class="btn btn-green" onclick="saveMember()">가입하기 (아이디 만들기)</button>
       <button class="btn btn-ghost" style="margin-top:8px" onclick="closeOverlays()">닫기</button>
+    </div>
+  </div>
+
+  <!-- MODAL 2B: 회원 로그인 -->
+  <div class="overlay" id="loginOverlay" onclick="if(event.target===this) closeOverlays()">
+    <div class="sheet" style="text-align:center;">
+      <div style="font-size:34px; margin:2px auto 8px;">🔐</div>
+      <h3 style="margin:0 0 6px;">회원 로그인</h3>
+      <p class="s-sub" style="margin-bottom:14px;">휴대폰 번호와 비밀번호 6자리를 넣어 주세요</p>
+      <div class="field" style="text-align:left;">
+        <label>휴대폰 번호 (아이디)</label>
+        <div class="in-mic-row">
+          <input class="input" id="loginPhone" placeholder="예: 010-1234-5678" inputmode="tel" maxlength="13" oninput="fmtPhoneInput(this)" />
+        </div>
+      </div>
+      <div class="field" style="text-align:left;">
+        <label>비밀번호 (숫자 6자리)</label>
+        <input class="input" id="loginPw" type="password" placeholder="숫자 6자리" inputmode="numeric" maxlength="6" />
+      </div>
+      <button class="btn btn-primary" onclick="submitLogin()">로그인</button>
+      <button class="btn btn-ghost" style="margin-top:8px" onclick="openSignupModal()">비밀번호를 잊었어요 / 다시 가입</button>
     </div>
   </div>
 
@@ -1569,6 +1598,7 @@
       callerType: localStorage.getItem(K.callerType) || 'member',
       distanceKm: 5.0,
       boost: 0,
+      loginOK: false,
       fareMode: 'cheap',
       directFare: 0,
       fare: 20000,
@@ -1710,9 +1740,10 @@
       closeOverlays();
       if (state.member) {
         document.getElementById('mName').value = state.member.name || '';
-        document.getElementById('mPhone').value = state.member.phone || '';
+        document.getElementById('mPhone').value = state.member.phone ? formatPhone(state.member.phone) : '';
         document.getElementById('mHome').value = state.member.home || '';
       }
+      const ac = document.getElementById('agreeChk'); if (ac) ac.checked = false;
       showOverlayNav('signupOverlay');
     }
 
@@ -1785,23 +1816,67 @@
       toast(`저장 완료! 고유번호 ${state.shopId}${addr ? ' · 주소 연동' : ''}`);
     }
 
+    function fmtPhoneInput(el) {
+      const d = String(el.value || '').replace(/[^0-9]/g, '').slice(0, 11);
+      let out = d;
+      if (d.length > 3 && d.length <= 7) out = d.slice(0, 3) + '-' + d.slice(3);
+      else if (d.length > 7) out = d.slice(0, 3) + '-' + d.slice(3, 7) + '-' + d.slice(7);
+      el.value = out;
+    }
     function saveMember() {
       const name = document.getElementById('mName').value.trim();
-      const phone = document.getElementById('mPhone').value.trim();
+      const phoneRaw = String(document.getElementById('mPhone').value || '').replace(/[^0-9]/g, '');
+      const pw = String(document.getElementById('mPw') ? document.getElementById('mPw').value : '').trim();
       const home = document.getElementById('mHome').value.trim();
+      const agree = document.getElementById('agreeChk');
       if (!name || !home) return toast('닉네임과 집 주소를 입력해 주세요!');
-      state.member = { name, phone: phone || '0000', home, shopId: (state.member && state.member.shopId) || state.shopId, shopName: (state.member && state.member.shopName) || state.shop };
+      if (!/^01[0-9]{8,9}$/.test(phoneRaw)) return toast('휴대폰 번호를 정확히 넣어 주세요! (예: 010-1234-5678)');
+      if (!/^[0-9]{6}$/.test(pw)) return toast('비밀번호는 숫자 6자리로 만들어 주세요!');
+      if (!agree || !agree.checked) return toast('약관 동의에 체크해 주세요!');
+      state.member = { name, phone: phoneRaw, pw, home, shopId: (state.member && state.member.shopId) || state.shopId, shopName: (state.member && state.member.shopName) || state.shop };
       localStorage.setItem(K.member, JSON.stringify(state.member));
+      state.loginOK = true;
       closeOverlays();
       enterAsMember();
-      toast(`${name}님 가입 완료! 집 주소가 자동 설정됐어요.`);
+      toast(`${name}님 가입 완료! 아이디는 ${phoneRaw.slice(0,3)}-${phoneRaw.slice(3,7)}-${phoneRaw.slice(7)}예요.`);
+    }
+    function openLogin() {
+      closeOverlays();
+      const lp = document.getElementById('loginPhone');
+      const lw = document.getElementById('loginPw');
+      if (lp && state.member) lp.value = formatPhone(state.member.phone || '');
+      if (lw) lw.value = '';
+      showOverlayNav('loginOverlay');
+    }
+    function formatPhone(d) {
+      d = String(d || '').replace(/[^0-9]/g, '');
+      if (d.length > 7) return d.slice(0, 3) + '-' + d.slice(3, 7) + '-' + d.slice(7);
+      if (d.length > 3) return d.slice(0, 3) + '-' + d.slice(3);
+      return d;
+    }
+    function submitLogin() {
+      if (!state.member) return toast('가입 정보가 없어요. 회원가입을 해 주세요.');
+      const phoneRaw = String(document.getElementById('loginPhone').value || '').replace(/[^0-9]/g, '');
+      const pw = String(document.getElementById('loginPw').value || '').trim();
+      if (phoneRaw !== String(state.member.phone || '') || pw !== String(state.member.pw || '')) {
+        return toast('휴대폰 번호나 비밀번호가 맞지 않아요.');
+      }
+      state.loginOK = true;
+      closeOverlays();
+      enterAsMember();
+      toast(`${state.member.name}님 로그인 완료!`);
     }
 
     function enterAsMember() {
       if (!state.member) {
         openSignupModal();
-        return toast('먼저 3초 회원가입으로 집 주소를 저장해 주세요!');
+        return toast('먼저 회원가입을 해 주세요!');
       }
+      if (!state.member.pw) {
+        openSignupModal();
+        return toast('아이디(휴대폰 번호)와 비밀번호 6자리를 만들어 주세요!');
+      }
+      if (!state.loginOK) { openLogin(); return; }
       state.callerType = 'member';
       localStorage.setItem(K.callerType, 'member');
       closeOverlays();
@@ -2688,6 +2763,16 @@
       document.getElementById('payCashBtn').classList.toggle('active', false);
       document.getElementById('payCardBtn').classList.toggle('active', true);
       renderSplit();
+      if (trip && trip.pay === 'card') {
+        trip.method = label;
+        const tp = document.getElementById('tripPayText'); if (tp) tp.textContent = label + ' 자동결제';
+        const pc = document.getElementById('payCardName'); if (pc) pc.textContent = label;
+        const po = document.getElementById('payOverlay');
+        if (po && po.classList.contains('show')) {
+          document.getElementById('payGoBtn').textContent = '카드로 자동결제하기';
+          document.getElementById('payGoBtn').onclick = completePayment;
+        }
+      }
       toast(`${label} 등록 완료! 다음부턴 자동 결제돼요.`);
     }
 
@@ -2898,7 +2983,7 @@
       document.getElementById('tripFareText').textContent = won(trip.fare);
       document.getElementById('tripDestText').textContent = trip.dest;
       document.getElementById('tripMeta').textContent = `${trip.from} 출발 → ${trip.dest}`;
-      document.getElementById('tripPayText').textContent = trip.pay === 'cash' ? '현금 (기사님께 직접)' : ((trip.method || '등록 카드') + ' 자동결제');
+      document.getElementById('tripPayText').textContent = trip.pay === 'cash' ? '현금 (기사님께 직접)' : (trip.method ? (trip.method + ' 자동결제') : '카드 등록 필요');
       showOverlayNav('tripOverlay');
     }
     function shareTrip() {
@@ -2974,13 +3059,14 @@
       document.getElementById('paySummary').textContent = `도착지 ${trip.dest} · 최종 요금 ${won(trip.fare)}`;
       document.getElementById('payCashBox').style.display = isCash ? 'block' : 'none';
       document.getElementById('payCardBox').style.display = isCash ? 'none' : 'block';
-      document.getElementById('payCardName').textContent = trip.method || '등록 카드';
+      document.getElementById('payCardName').textContent = trip.method || '등록된 카드 없음';
       document.getElementById('payCashGot').checked = false;
       document.getElementById('payFailBox').style.display = 'none';
       document.getElementById('payRetryBtn').style.display = 'none';
       document.getElementById('paySimFailBtn').style.display = 'block';
       document.getElementById('payGoBtn').style.display = 'block';
-      document.getElementById('payGoBtn').textContent = isCash ? '현금 결제 완료' : '카드로 자동결제하기';
+      document.getElementById('payGoBtn').textContent = isCash ? '현금 결제 완료' : (trip.method ? '카드로 자동결제하기' : '💳 카드 등록하기');
+      document.getElementById('payGoBtn').onclick = (isCash || trip.method) ? completePayment : function () { showOverlayNav('cardRegOverlay'); };
       showOverlayNav('payOverlay');
     }
     function simulatePaymentFail() {
@@ -2998,6 +3084,7 @@
     }
     function completePayment() {
       if (!trip) return;
+      if (trip.pay === 'card' && !trip.method) { toast('카드를 먼저 등록해 주세요!'); showOverlayNav('cardRegOverlay'); return; }
       if (trip.pay === 'cash' && !document.getElementById('payCashGot').checked) { toast('기사님께 현금으로 냈다는 체크를 해 주세요!'); return; }
       document.getElementById('payOverlay').classList.remove('show');
       ratedStars = 0;
