@@ -530,7 +530,7 @@
             </button>
             <button type="button" onclick="enterWithGPS()" style="background:none; border:none; padding:10px 0 0; margin:0; color:var(--muted); font-size:12px; font-weight:700; text-decoration:underline; cursor:pointer; text-align:left;">🏠 매장 밖(집·야외)에서 부르기</button>
           </div>
-          <div class="signup-note">가입하면<br>최대 현금 7%<br>마일리지 적립!</div>
+          <div class="signup-note">한 번만 해두면<br>평생 현금 7% · 카드 5%<br>적립!</div>
         </div>
         <button class="owner-round" onclick="switchTab('owner')">사장님모드</button>
       </div>
@@ -1043,7 +1043,7 @@
   <div class="overlay" id="signupOverlay" onclick="if(event.target===this) closeOverlays()">
     <div class="sheet">
       <h3>🙋 손님 전용 회원가입</h3>
-      <p class="s-sub">집 주소를 한 번만 적어 두면, 다음부턴 QR 찍자마자 집으로 바로 부를 수 있어요!</p>
+      <p class="s-sub">한 번만 가입해 두면 <b>평생 적립</b>(현금 7% · 카드 5%)받아요!<br>집 주소는 자동 도착지로 저장돼요.</p>
       <div class="field">
         <label>닉네임</label>
         <div class="in-mic-row">
@@ -3338,7 +3338,7 @@
       const mcb = document.getElementById('memberCardBadge');
       if (mc) mc.innerHTML = state.member
         ? `닉네임 <b>${state.member.name}</b> · 휴대폰 뒷자리 <b>${state.member.phone}</b><br>집 주소 <b>${state.member.home}</b><br>단골 가게 <b>${state.member.shopName || state.shop}</b> (${state.member.shopId || state.shopId}) · 내 적립금 <b style="color:var(--green)">${won(state.guestBal)}</b>`
-        : '아직 회원이 아니에요. 간편 회원가입 하시면 집 주소 자동입력 + 현금 7% · 카드 5% 적립이 켜져요.';
+        : '아직 회원이 아니에요. 한 번만 가입해 두면 평생 집 주소 자동입력 + 현금 7% · 카드 5% 적립받아요.';
       if (mcb) { mcb.textContent = state.member ? '회원' : '비회원'; mcb.className = state.member ? 'badge green' : 'badge'; }
       const msLine = document.getElementById('memberShopLine');
       if (msLine) {
