@@ -1752,8 +1752,7 @@
       const tr = document.getElementById('guestTypeRow');
       const hits = guestAddrHits(said);
       if (!hits.length) {
-        const full = /(특별시|광역시|시|군|구)/.test(said) ? said : '서울특별시 강남구 ' + said;
-        showGuestConfirm(full);
+        showGuestConfirm(said);
         return;
       }
       if (title) title.textContent = '이 중에 어디인가요?';

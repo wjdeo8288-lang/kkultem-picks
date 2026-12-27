@@ -1,5 +1,5 @@
 // 왔다대리 서비스 워커 — 네트워크 우선, 실패 시 캐시로 화면 열기
-const CACHE = 'watdaeri-v1';
+const CACHE = 'watdaeri-v2';
 const ASSETS = ['./', './index.html', './icon_thumb.png', './icon_fast.png', './watdaeri-print-mockup.png'];
 
 self.addEventListener('install', (e) => {
@@ -9,7 +9,9 @@ self.addEventListener('install', (e) => {
 });
 
 self.addEventListener('activate', (e) => {
-  e.waitUntil(self.clients.claim());
+  e.waitUntil(
+    caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())
+  );
 });
 
 self.addEventListener('fetch', (e) => {
