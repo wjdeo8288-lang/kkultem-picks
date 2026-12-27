@@ -1,0 +1,2628 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>왔다대리</title>
+  <style>
+    :root {
+      --bg: #0f131a;
+      --surface: #171d27;
+      --surface-2: #1f2735;
+      --line: rgba(255,255,255,0.09);
+      --text: #f3f6fb;
+      --muted: #98a4b8;
+      --accent: #f5b727;
+      --accent-ink: #16181e;
+      --green: #38d39f;
+      --blue: #58a6ff;
+      --red: #ff6b6b;
+      --radius: 18px;
+      --shadow: 0 14px 36px rgba(0,0,0,0.36);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+      font-size: 15px;
+      line-height: 1.45;
+    }
+    body {
+      min-height: 100vh;
+      padding: 14px 16px calc(92px + env(safe-area-inset-bottom));
+    }
+    .app { max-width: 760px; margin: 0 auto; }
+    button, input, select { font: inherit; color: inherit; }
+
+    /* Header */
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin-bottom: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-mark {
+      width: 38px; height: 38px; border-radius: 12px;
+      background: var(--accent); color: var(--accent-ink);
+      display: grid; place-items: center; font-weight: 900; font-size: 18px; flex-shrink: 0;
+    }
+    .brand h1 { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: -0.02em; }
+    .brand p { margin: 1px 0 0; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mode-badge {
+      padding: 6px 11px; border-radius: 999px; font-size: 12px; font-weight: 800;
+      background: var(--surface); border: 1px solid var(--line); color: var(--accent);
+      flex-shrink: 0;
+    }
+    .mode-badge.guest-non { color: var(--muted); }
+    .mode-badge.member { color: var(--green); border-color: rgba(56,211,159,0.35); }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: var(--radius); padding: 16px; margin-bottom: 12px;
+    }
+    .card-title {
+      margin: 0 0 10px; font-size: 15px; font-weight: 800;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      background: rgba(245,183,39,0.14); color: var(--accent);
+    }
+    .badge.green { background: rgba(56,211,159,0.15); color: var(--green); }
+    .badge.blue { background: rgba(88,166,255,0.15); color: var(--blue); }
+    .badge.gray { background: rgba(255,255,255,0.08); color: var(--muted); }
+
+    .btn {
+      width: 100%; min-height: 48px; border: 0; border-radius: 14px;
+      font-size: 15px; font-weight: 800; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      transition: transform 0.08s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--accent); color: var(--accent-ink); }
+    .btn-green { background: var(--green); color: #081c15; }
+    .btn-ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--line); }
+    .btn-sm { min-height: 38px; padding: 0 12px; width: auto; font-size: 13px; border-radius: 10px; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
+    .input {
+      width: 100%; min-height: 46px; padding: 11px 14px;
+      border-radius: 12px; border: 1px solid var(--line);
+      background: var(--surface-2); color: var(--text); outline: none;
+    }
+    .input:focus { border-color: var(--accent); }
+
+    /* LANDING HUGE QR */
+    .qr-hero {
+      background: #ffffff; color: #11151e;
+      border-radius: 26px; padding: 24px 20px 20px;
+      text-align: center; box-shadow: var(--shadow);
+      cursor: pointer; user-select: none;
+      margin-bottom: 14px;
+    }
+    .qr-hero:active { transform: scale(0.99); }
+    .qr-hero .top-tag {
+      display: inline-block; background: #11151e; color: #f5b727;
+      font-size: 12px; font-weight: 800; padding: 5px 13px; border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .qr-hero h2 {
+      margin: 0 0 4px; font-size: 24px; font-weight: 900; letter-spacing: -0.03em;
+    }
+    .qr-hero .sub {
+      margin: 0 0 16px; font-size: 14px; color: #475569; font-weight: 600;
+    }
+    .qr-big-box {
+      width: 244px; height: 244px; max-width: 72vw; max-height: 72vw;
+      margin: 0 auto 14px; padding: 14px;
+      border-radius: 20px; border: 3px solid #11151e;
+      background: #fff; display: grid; place-items: center;
+    }
+    .qr-big-box svg { width: 100%; height: 100%; }
+    .qr-hero .shop-line { font-size: 17px; font-weight: 900; margin-bottom: 6px; }
+    .qr-hero .perk-bar {
+      display: inline-block; background: #fef3c7; color: #92400e;
+      font-size: 13px; font-weight: 800; padding: 7px 14px; border-radius: 12px;
+    }
+    .qr-tap-hint {
+      margin-top: 12px; font-size: 13px; color: #64748b; font-weight: 700;
+    }
+
+    .bottom-cta-box {
+      background: var(--surface); border: 1.5px solid rgba(56,211,159,0.35);
+      border-radius: 18px; padding: 14px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      margin-bottom: 12px;
+    }
+    .bottom-cta-box .t { font-size: 14px; font-weight: 800; }
+    .bottom-cta-box .s { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    /* Modal / Sheet */
+    .overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(5,8,14,0.72); backdrop-filter: blur(6px);
+      z-index: 80; align-items: flex-end; justify-content: center;
+      padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
+    }
+    .overlay.show { display: flex; }
+    .sheet {
+      width: 100%; max-width: 500px;
+      background: var(--surface); border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 24px; padding: 20px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.55);
+      max-height: 88vh; overflow-y: auto;
+    }
+    .sheet h3 { margin: 0 0 6px; font-size: 20px; font-weight: 900; letter-spacing: -0.02em; }
+    .sheet .s-sub { margin: 0 0 16px; font-size: 13px; color: var(--muted); }
+    .gate-btn {
+      width: 100%; text-align: left; padding: 15px 16px;
+      border-radius: 16px; border: 1.5px solid var(--line);
+      background: var(--surface-2); margin-bottom: 10px;
+      cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .gate-btn.member-btn { border-color: rgba(56,211,159,0.5); background: rgba(56,211,159,0.08); }
+    .gate-btn .gt { font-size: 16px; font-weight: 800; }
+    .gate-btn .gs { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .gate-btn.member-btn .gs { color: #86efac; }
+    .gate-arrow { font-size: 20px; font-weight: 800; color: var(--muted); }
+
+    /* 회원/비회원 선택 화면: 술취한 손님도 크게 보이도록 전체 화면 */
+    #gateOverlay { align-items: stretch; justify-content: center; padding: 0; background: var(--bg); backdrop-filter: none; }
+    #gateOverlay .sheet { max-width: 760px; width: 100%; height: 100%; max-height: none; border-radius: 0; border: 0; padding: 28px 22px calc(28px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; justify-content: center; text-align: center; box-shadow: none; overflow-y: auto; }
+    #gateOverlay .sheet h3 { font-size: 34px; margin: 0 0 10px; }
+    #gateOverlay .sheet .s-sub { font-size: 17px; margin: 0 0 26px; }
+    #gateOverlay .gate-btn { flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 28px 18px; border-radius: 22px; margin-bottom: 16px; gap: 4px; min-height: 110px; }
+    #gateOverlay .gate-btn .gt { font-size: 28px; font-weight: 900; }
+    #gateOverlay .gate-btn .gt { display: flex; align-items: center; justify-content: center; gap: 8px; }
+    .gt-ico { width: 40px; height: 40px; border-radius: 12px; object-fit: cover; flex-shrink: 0; }
+    #gateOverlay .gate-role { display: inline-block; font-size: 18px; font-weight: 900; padding: 6px 18px; border-radius: 999px; background: rgba(56,211,159,0.22); color: #86efac; margin-bottom: 10px; }
+    #gateOverlay .gate-role.guest { background: rgba(152,164,184,0.22); color: #dce3ee; font-size: 17px; padding: 5px 16px; margin-bottom: 8px; }
+    .addr-list { display: none; flex-direction: column; gap: 6px; margin-top: 8px; max-height: 220px; overflow-y: auto; }
+    .addr-list.show { display: flex; }
+    .addr-item { width: 100%; text-align: left; padding: 13px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-2); color: var(--text); cursor: pointer; }
+    .addr-item:active { border-color: var(--accent); background: rgba(245,183,39,0.12); }
+    .addr-item .a-main { font-size: 16px; font-weight: 800; }
+    .addr-item .a-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .guest-req-pill { display: none; margin-top: 8px; padding: 9px 12px; border-radius: 12px; border: 1px solid rgba(245,183,39,0.45); background: rgba(245,183,39,0.10); color: var(--accent); font-size: 12px; font-weight: 700; }
+    .guest-voice-stage { display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; min-height: 70vh; padding: 28px 18px 20px; }
+    .guest-voice-title { font-size: 28px; font-weight: 900; letter-spacing: -0.02em; margin: 0 0 10px; line-height: 1.25; }
+    .guest-voice-sub { font-size: 16px; color: var(--muted); min-height: 44px; line-height: 1.45; margin-bottom: 28px; max-width: 280px; }
+    .guest-mic-btn { width: 196px; height: 196px; border-radius: 50%; border: 4px solid var(--accent); background: radial-gradient(circle at 35% 30%, rgba(245,183,39,0.28), rgba(245,183,39,0.08)); color: var(--accent); font-size: 72px; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 0 0 0 rgba(245,183,39,0.35), 0 14px 40px rgba(0,0,0,0.45); transition: transform .15s ease; }
+    .guest-mic-btn:active { transform: scale(0.95); }
+    .guest-mic-btn.listening { animation: pulseBigMic 1s ease-in-out infinite; }
+    @keyframes pulseBigMic { 0%,100% { box-shadow: 0 0 0 0 rgba(245,183,39,0.55), 0 14px 40px rgba(0,0,0,0.45); } 50% { box-shadow: 0 0 0 24px rgba(245,183,39,0), 0 14px 40px rgba(0,0,0,0.45); } }
+    .guest-voice-cancel { display: none; flex-direction: column; align-items: center; gap: 14px; }
+    .guest-cancel-mark { width: 88px; height: 88px; border-radius: 50%; border: 3px solid rgba(255,107,107,0.7); background: rgba(255,107,107,0.12); color: #ff8b8b; font-size: 40px; display: flex; align-items: center; justify-content: center; }
+    .guest-sim-bar { display: flex; gap: 8px; margin-top: 34px; opacity: 0.72; }
+    .guest-sim-btn { font-size: 11px; padding: 7px 11px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface-2); color: var(--muted); cursor: pointer; }
+    .mic-big { width: 100%; min-height: 76px; border-radius: 18px; border: 1.5px solid rgba(245,183,39,0.55); background: rgba(245,183,39,0.12); color: var(--accent); font-size: 22px; font-weight: 900; cursor: pointer; margin-bottom: 8px; }
+    .mic-big.listening { animation: pulseMic 0.9s ease-in-out infinite; }
+    @keyframes pulseMic { 0%,100% { box-shadow: 0 0 0 0 rgba(245,183,39,0.45); } 50% { box-shadow: 0 0 0 12px rgba(245,183,39,0); } }
+    .dizzy { display: inline-block; width: 52px; height: 52px; flex-shrink: 0; }
+    .dizzy svg { width: 100%; height: 100%; display: block; overflow: visible; }
+    .dizzy .orbit { transform-origin: 32px 16px; animation: orbitSpin 2.4s linear infinite; }
+    @keyframes orbitSpin { to { transform: rotate(360deg); } }
+    .dizzy .headgrp { transform-origin: 32px 50px; animation: swayHead 1.8s ease-in-out infinite; }
+    @keyframes swayHead { 0%,100% { transform: rotate(-7deg); } 50% { transform: rotate(7deg); } }
+    #gateOverlay .gate-btn .gs { font-size: 16px; margin-top: 6px; }
+    #gateOverlay .gate-arrow { display: none; }
+    #gateOverlay .gate-btn.gate-big { min-height: 156px; padding: 38px 18px; }
+    #gateOverlay .gate-btn.gate-big .gt { font-size: 32px; }
+    #gateOverlay .gate-btn.gate-big .gs { font-size: 17px; }
+    #gateOverlay .gate-btn .gs.gs-auto { font-size: 19px; font-weight: 900; color: #86efac; margin-top: 10px; }
+    #gateOverlay .gate-btn.gate-small { min-height: 94px; padding: 20px 18px; }
+    #gateOverlay .gate-btn.gate-small .gt { font-size: 24px; }
+    #gateOverlay .gate-btn.gate-small .gs { font-size: 14px; }
+    #gateOverlay .gate-btn.gate-small .dizzy { width: 68px; height: 68px; }
+    #gateOverlay .btn-ghost.gate-signup { min-height: 46px; font-size: 14px; font-weight: 700; margin-top: 8px; color: var(--muted); }
+
+    /* Call View */
+    .origin-card {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 12px 14px; border-radius: 14px;
+      background: linear-gradient(135deg, #1d2636, #171d27);
+      border: 1px solid rgba(245,183,39,0.28); margin-bottom: 10px;
+    }
+    .home-pill {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 11px 14px; border-radius: 14px;
+      background: rgba(56,211,159,0.1); border: 1px solid rgba(56,211,159,0.35);
+      margin-bottom: 12px; font-size: 13px;
+    }
+    .chat-box {
+      display: flex; flex-direction: column; gap: 9px;
+      max-height: 220px; overflow-y: auto; padding: 4px 0 8px;
+    }
+    .msg {
+      max-width: 86%; padding: 10px 13px; border-radius: 15px;
+      font-size: 14px; line-height: 1.45; word-break: keep-all;
+    }
+    .msg.bot { align-self: flex-start; background: var(--surface-2); border-bottom-left-radius: 5px; }
+    .msg.me { align-self: flex-end; background: var(--accent); color: var(--accent-ink); font-weight: 700; border-bottom-right-radius: 5px; }
+    .chips { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0 10px; min-width: 0; }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip {
+      flex-shrink: 0; border: 1px solid var(--line); background: var(--surface-2);
+      color: var(--text); padding: 7px 12px; min-height: 36px; border-radius: 999px;
+      font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .composer { display: flex; gap: 8px; align-items: center; }
+    .mic-btn {
+      width: 48px; height: 48px; border-radius: 14px;
+      border: 1px solid rgba(245,183,39,0.45); background: rgba(245,183,39,0.12);
+      color: var(--accent); display: grid; place-items: center; flex-shrink: 0;
+      cursor: pointer; font-size: 20px;
+    }
+    .mic-btn.listening { background: var(--red); border-color: var(--red); color: #fff; }
+    .send-btn {
+      width: 58px; height: 48px; border-radius: 14px; border: 0;
+      background: var(--accent); color: var(--accent-ink); font-weight: 800; cursor: pointer; flex-shrink: 0;
+    }
+    .sim-note { font-size: 11px; color: var(--muted); margin-top: 6px; }
+
+    .pay-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0 12px; }
+    .pay-opt {
+      border: 1.5px solid var(--line); background: var(--surface-2);
+      border-radius: 14px; padding: 12px; text-align: left; cursor: pointer; min-height: 64px;
+    }
+    .pay-opt.active { border-color: var(--accent); background: rgba(245,183,39,0.1); }
+    .pay-opt .t { font-size: 14px; font-weight: 800; }
+    .pay-opt .s { font-size: 12px; color: var(--green); font-weight: 700; margin-top: 2px; }
+    .pay-opt.card-opt .s { color: var(--blue); }
+
+    .split-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 8px 0 12px; }
+    .split-box {
+      background: var(--surface-2); border: 1px solid var(--line);
+      border-radius: 12px; padding: 10px 6px; text-align: center;
+    }
+    .split-box .k { font-size: 11px; color: var(--muted); }
+    .split-box .v { font-size: 15px; font-weight: 900; margin-top: 3px; }
+    .split-box.owner .v { color: var(--accent); }
+    .split-box.guest .v { color: var(--green); }
+    .split-box.net .v { color: var(--blue); }
+
+    /* Wallet */
+    .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .kpi { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px; }
+    .kpi .k { font-size: 12px; color: var(--muted); }
+    .kpi .v { font-size: 22px; font-weight: 900; margin-top: 4px; }
+    .progress-wrap { height: 10px; border-radius: 999px; background: var(--surface-2); overflow: hidden; margin: 8px 0 6px; }
+    .progress-bar { height: 100%; background: var(--green); border-radius: 999px; transition: width 0.25s ease; }
+    .list-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 11px 0; border-bottom: 1px solid var(--line);
+    }
+    .list-item:last-child { border-bottom: 0; }
+    .list-item .main { font-size: 14px; font-weight: 700; }
+    .list-item .meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .list-item .amt { font-size: 14px; font-weight: 800; text-align: right; white-space: nowrap; }
+
+    /* Slider */
+    input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; }
+
+    .toast {
+      position: fixed; left: 50%; bottom: calc(82px + env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(20px);
+      background: #232c3d; color: #fff; border: 1px solid rgba(255,255,255,0.14);
+      padding: 11px 16px; border-radius: 12px; font-size: 13px; font-weight: 700;
+      opacity: 0; pointer-events: none; transition: all 0.2s ease; z-index: 95;
+      max-width: 90vw; text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Bottom nav */
+    .bottom-nav {
+      position: fixed; left: 0; right: 0; bottom: 0;
+      background: rgba(15,19,26,0.96); backdrop-filter: blur(12px);
+      border-top: 1px solid var(--line);
+      padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); z-index: 40;
+    }
+    .bottom-nav-inner { max-width: 760px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .nav-btn {
+      border: 0; background: transparent; color: var(--muted);
+      min-height: 48px; border-radius: 12px; font-size: 12px; font-weight: 700;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      cursor: pointer;
+    }
+    .nav-btn .ico { font-size: 18px; line-height: 1; }
+    .nav-btn.active { color: var(--accent); background: rgba(245,183,39,0.1); }
+
+    /* 술취한 손님도 한눈에 보는 초간단 호출 화면 */
+    .simple-hero { background: linear-gradient(160deg, #1b2433, #151b26); border: 1px solid rgba(245,183,39,0.4); border-radius: 22px; padding: 20px 18px 18px; margin-bottom: 14px; text-align: center; }
+    .sh-origin { font-size: 12px; color: var(--muted); font-weight: 700; margin-bottom: 10px; }
+    .sh-where { font-size: 20px; font-weight: 900; margin-bottom: 6px; }
+    .sh-dest { font-size: 30px; font-weight: 900; line-height: 1.2; color: var(--accent); word-break: keep-all; margin-bottom: 4px; }
+    .sh-sub { font-size: 12px; color: var(--muted); margin-bottom: 12px; }
+    .sh-fare-line { font-size: 15px; color: var(--muted); font-weight: 700; margin-bottom: 12px; }
+    .sh-fare-line strong { font-size: 28px; color: var(--text); font-weight: 900; margin-left: 4px; }
+    .big-pay { min-height: 78px; }
+    .big-pay .t { font-size: 20px; font-weight: 900; }
+    .big-pay .s { font-size: 12px; }
+    .btn-huge { width: 100%; min-height: 82px; font-size: 23px; font-weight: 900; border-radius: 18px; margin-top: 12px; background: var(--accent); color: var(--accent-ink); }
+    .more-details { margin-top: 14px; }
+    .more-details summary { cursor: pointer; font-size: 13px; color: var(--muted); padding: 10px 4px; font-weight: 700; }
+
+    /* 첫 화면: QR 스캔 스테이지 + 하단 간편가입 + 우하단 사장님 모드 */
+    body.landing { padding-bottom: calc(14px + env(safe-area-inset-bottom)); }
+    body.landing .bottom-nav { display: none; }
+    body.landing .topbar { display: none; }
+    .land-brand { display: flex; align-items: center; gap: 8px; font-size: 24px; font-weight: 900; letter-spacing: -0.02em; color: var(--accent); padding: 4px 2px 10px; }
+    .brand-ico { width: 42px; height: 42px; border-radius: 12px; object-fit: cover; flex-shrink: 0; }
+    .brand-ico.ico-fast { width: 60px; height: 60px; border-radius: 16px; }
+    .land-bottom { display: flex; flex-direction: column; gap: 10px; }
+    .signup-row { display: flex; align-items: center; gap: 10px; }
+    .signup-col { flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .land-signup { width: 100%; background: var(--surface); border: 1.5px solid rgba(56,211,159,0.55); color: var(--text); font-size: 25px; font-weight: 900; border-radius: 16px; min-height: 72px; cursor: pointer; }
+    .signup-basis { font-size: 12px; color: var(--muted); text-align: center; font-weight: 700; }
+    .signup-note { flex-shrink: 0; width: 100px; font-size: 12px; font-weight: 800; color: var(--green); line-height: 1.25; }
+    .land-signup:active { transform: scale(0.98); }
+    .owner-round { align-self: flex-end; width: 84px; height: 84px; border-radius: 50%; background: var(--surface-2); border: 1.5px solid var(--line); color: var(--muted); font-size: 13px; font-weight: 800; cursor: pointer; line-height: 1.2; }
+    .owner-round:active { transform: scale(0.96); }
+    .scan-corners { position: relative; width: 280px; max-width: 78vw; height: 280px; max-height: 78vw; display: flex; align-items: center; justify-content: center; }
+    .scan-corners .corner { position: absolute; width: 34px; height: 34px; border: 4px solid var(--accent); }
+    .scan-corners .corner.tl { top: 0; left: 0; border-right: 0; border-bottom: 0; border-radius: 10px 0 0 0; }
+    .scan-corners .corner.tr { top: 0; right: 0; border-left: 0; border-bottom: 0; border-radius: 0 10px 0 0; }
+    .scan-corners .corner.bl { bottom: 0; left: 0; border-right: 0; border-top: 0; border-radius: 0 0 0 10px; }
+    .scan-corners .corner.br { bottom: 0; right: 0; border-left: 0; border-top: 0; border-radius: 0 0 10px 0; }
+    .scan-circle { width: 76%; aspect-ratio: 1; border-radius: 50%; border: 2.5px solid var(--accent); background: rgba(245,183,39,0.08); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer; animation: pulseCircle 2.2s ease-in-out infinite; }
+    .scan-circle span { font-size: 24px; font-weight: 800; color: var(--text); }
+    .scan-circle strong { font-size: 26px; font-weight: 900; color: var(--accent); line-height: 1.15; word-break: keep-all; }
+    .circle-joke { font-style: normal; font-size: 11px; font-weight: 700; color: var(--muted); margin-top: 4px; }
+    @keyframes pulseCircle { 0%,100% { box-shadow: 0 0 0 0 rgba(245,183,39,0.35); } 50% { box-shadow: 0 0 0 14px rgba(245,183,39,0); } }
+    .scan-stage { flex: 1; min-height: 56vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; cursor: pointer; user-select: none; margin-bottom: 10px; }
+    .scan-stage:active { transform: scale(0.995); }
+    .scan-frame { position: relative; padding: 14px; border-radius: 22px; background: #fff; display: inline-block; }
+    .scan-frame .corner { position: absolute; width: 26px; height: 26px; border: 4px solid var(--accent); border-radius: 6px; }
+    .corner.tl { top: -6px; left: -6px; border-right: 0; border-bottom: 0; }
+    .corner.tr { top: -6px; right: -6px; border-left: 0; border-bottom: 0; }
+    .corner.bl { bottom: -6px; left: -6px; border-right: 0; border-top: 0; }
+    .corner.br { bottom: -6px; right: -6px; border-left: 0; border-top: 0; }
+    .scan-line { position: absolute; left: 8px; right: 8px; height: 3px; background: linear-gradient(90deg, transparent, var(--accent), transparent); top: 14%; animation: scanmove 2.4s linear infinite; }
+    @keyframes scanmove { 0% { top: 12%; } 50% { top: 84%; } 100% { top: 12%; } }
+    .scan-shop { font-size: 24px; font-weight: 900; margin-top: 18px; }
+    .scan-joke { font-size: 14px; font-weight: 800; color: var(--muted); margin-top: 6px; }
+    .scan-hint { font-size: 12px; color: var(--muted); margin-top: 6px; font-weight: 700; }
+    .signup-quarter { background: var(--surface); border: 1.5px solid rgba(56,211,159,0.4); border-radius: 18px; padding: 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 19vh; margin-bottom: 10px; }
+    .signup-quarter .t { font-size: 17px; font-weight: 900; }
+    .signup-quarter .s { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .owner-corner { display: block; margin-left: auto; background: var(--surface-2); border: 1px solid var(--line); color: var(--muted); font-size: 12px; font-weight: 800; border-radius: 999px; padding: 9px 14px; min-height: 44px; cursor: pointer; }
+    .owner-corner:active { transform: scale(0.97); }
+
+    /* 0원 배포 키트 */
+    .kit-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+    a.btn { display: flex; align-items: center; justify-content: center; text-decoration: none; }
+    .print-preview { background: #fff; color: #111; border-radius: 14px; padding: 10px; margin-bottom: 12px; max-height: 44vh; overflow: auto; }
+    .print-sheet { border: 1.5px dashed #111; background: #fff; }
+    .print-grid { display: grid; grid-template-columns: 1fr 1fr; }
+    .print-mini-grid { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1.5px dashed #111; }
+    .print-card { border-left: 1.5px dashed #111; padding: 12px 8px; text-align: center; color: #111; background: #fff; }
+    .print-grid .print-card:first-child { border-left: 0; }
+    .print-card.mini { border-top: 1.5px dashed #111; padding: 8px 4px; }
+    .print-mini-grid .print-card:nth-child(-n+3) { border-top: 0; }
+    .print-mini-grid .print-card:nth-child(3n+1) { border-left: 0; }
+    .print-card .pc-tag { display: inline-block; background: #ffd43b; color: #111; font-size: 9px; font-weight: 900; padding: 2px 7px; border-radius: 999px; margin-bottom: 4px; }
+    .print-card .pc-title { font-size: 14px; font-weight: 900; margin: 2px 0 2px; }
+    .print-card.mini .pc-title { font-size: 11px; }
+    .print-card .pc-sub { font-size: 10px; color: #444; margin-bottom: 6px; }
+    .print-card.mini .pc-sub { font-size: 9px; margin-bottom: 4px; }
+    .print-card svg { width: 78%; height: auto; max-width: 170px; }
+    .print-card.mini svg { width: 82%; max-width: 96px; }
+    .print-card .pc-foot { font-size: 10px; font-weight: 800; margin-top: 6px; }
+    .print-card.mini .pc-foot { font-size: 8px; margin-top: 3px; }
+    .print-card .pc-rate { display: inline-block; margin-top: 6px; background: #ffd43b; color: #111; border: 1.5px solid #111; border-radius: 999px; padding: 3px 10px; font-size: 10px; font-weight: 800; line-height: 1.1; }
+    .print-card .pc-rate .pc-pct { font-size: 18px; font-weight: 900; margin-left: 3px; }
+    .print-card.mini .pc-rate { padding: 2px 6px; font-size: 8px; margin-top: 4px; }
+    .print-card.mini .pc-rate .pc-pct { font-size: 12px; }
+    .print-card .pc-rate-sub { font-size: 9px; font-weight: 700; color: #333; margin-top: 3px; }
+    .print-card.mini .pc-rate-sub { font-size: 7.5px; margin-top: 2px; }
+    .mini-mic { flex: 0 0 auto; width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-2); color: var(--text); font-size: 16px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+    .mini-mic:active { transform: scale(0.94); }
+    .in-mic-row { display: flex; align-items: center; gap: 6px; }
+    .in-mic-row .input { flex: 1; min-width: 0; }
+    #printSheet { display: none; }
+    #splashOverlay {
+      position: fixed; inset: 0; z-index: 9999;
+      background: radial-gradient(circle at 50% 35%, #1e283b 0%, #0f131b 75%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 32px 24px; text-align: center;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+    #splashOverlay.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+    #splashOverlay .sp-icons { display: flex; align-items: center; justify-content: center; gap: 14px; margin-bottom: 22px; }
+    #splashOverlay .sp-icons img { width: 52px; height: 52px; object-fit: contain; border-radius: 14px; }
+    #splashOverlay .sp-icons img.fast { width: 68px; height: 68px; }
+    #splashOverlay .sp-copy { font-size: 23px; font-weight: 800; line-height: 1.55; color: #f3f6fb; word-break: keep-all; letter-spacing: -0.3px; }
+    #splashOverlay .sp-brand-line { margin: 8px 0 12px; font-size: 32px; font-weight: 900; line-height: 1.3; }
+    #splashOverlay .wat-hl {
+      display: inline-block; background: #ffd43b; color: #111318;
+      padding: 2px 12px; border-radius: 12px; margin-right: 4px;
+      font-weight: 900; font-size: 36px;
+      box-shadow: 0 6px 20px rgba(255,212,59,0.35);
+      transform: rotate(-2deg);
+    }
+    #splashOverlay .daeri-txt { color: #f3f6fb; font-size: 34px; font-weight: 900; }
+    #splashOverlay .sp-sub { font-size: 18px; font-weight: 700; color: #c7d2e5; margin-top: 8px; word-break: keep-all; }
+    #splashOverlay .sp-bar-wrap { position: fixed; left: 32px; right: 32px; bottom: calc(44px + env(safe-area-inset-bottom)); height: 5px; border-radius: 999px; background: rgba(255,255,255,0.12); overflow: hidden; }
+    #splashOverlay .sp-bar { height: 100%; width: 0%; background: #ffd43b; border-radius: 999px; animation: splashFill 5s linear forwards; }
+    #splashOverlay .sp-skip { position: fixed; left: 0; right: 0; bottom: calc(18px + env(safe-area-inset-bottom)); font-size: 12px; color: #8c98ae; }
+    @keyframes splashFill { from { width: 0%; } to { width: 100%; } }
+    @media print {
+      body { background: #fff !important; color: #000 !important; padding: 0 !important; min-height: 0 !important; }
+      body > *:not(#printSheet) { display: none !important; }
+      #printSheet { display: block !important; }
+      #printSheet .print-sheet { border: 1.5px dashed #111; }
+      #printSheet .print-grid { display: grid; grid-template-columns: 1fr 1fr; }
+      #printSheet .print-mini-grid { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1.5px dashed #111; }
+      #printSheet .print-card { border-left: 1.5px dashed #111; padding: 6mm 4mm; break-inside: avoid; page-break-inside: avoid; }
+      #printSheet .print-grid .print-card:first-child { border-left: 0; }
+      #printSheet .print-card.mini { border-top: 1.5px dashed #111; padding: 4mm 2mm; }
+      #printSheet .print-mini-grid .print-card:nth-child(-n+3) { border-top: 0; }
+      #printSheet .print-mini-grid .print-card:nth-child(3n+1) { border-left: 0; }
+      @page { size: A4; margin: 10mm; }
+    }
+  </style>
+</head>
+<body class="landing">
+  <!-- 5초 인트로 스플래시 (터치 시 즉시 스킵) -->
+  <div id="splashOverlay" onclick="closeSplash()" role="button" aria-label="건너뛰기">
+    <div class="sp-icons">
+      <img src="icon_thumb.png" alt="따봉" />
+      <img src="icon_fast.png" class="fast" alt="빠름" />
+    </div>
+    <div class="sp-copy">손님도 편하게,<br>가게도 함께 웃는</div>
+    <div class="sp-brand-line"><span class="wat-hl">왔다</span><span class="daeri-txt">대리!</span></div>
+    <div class="sp-sub">출발지 입력 없이,<br>매장 QR만 찍고 편하게 부르세요!</div>
+    <div class="sp-bar-wrap"><div class="sp-bar"></div></div>
+    <div class="sp-skip">화면을 누르면 바로 시작해요</div>
+  </div>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">왔</div>
+        <div style="min-width:0">
+          <h1>왔다대리</h1>
+          <p id="headerShopLine">강남 포차밤 · 테이블 QR</p>
+        </div>
+      </div>
+      <span class="mode-badge" id="callerBadge">사장님 QR 화면</span>
+    </header>
+
+    <!-- TAB 1: 첫 화면 = 큼직한 대리호출 QR + 맨 밑 손님전용 회원가입 -->
+    <main class="view active" id="view-qr">
+      <!-- 첫 화면 (손그림 반영): 왼쪽 위 왔다대리 · 가운데 QR 찍는 원형 버튼 · 가게명 · 하단 간편회원 가입 · 우하단 사장님모드 -->
+      <div class="land-brand"><img class="brand-ico" src="icon_thumb.png" alt="따봉 왔다" /><span>왔다대리</span><img class="brand-ico ico-fast" src="icon_fast.png" alt="빨리 왔다" /></div>
+      <section class="scan-stage" onclick="openGate()" role="button" aria-label="여기를 클릭해 QR 찍으세요">
+        <div class="scan-corners">
+          <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+          <div class="scan-circle">
+            <span>여기를 클릭</span>
+            <strong>매장 안 QR 찍으세요</strong>
+            <em class="circle-joke">얼굴 찍으면 ✕ · 웃는 얼굴은 OK</em>
+          </div>
+        </div>
+        <div class="scan-shop" id="posterShopName" style="display:none"></div>
+      </section>
+      <div class="land-bottom">
+        <div class="signup-row">
+          <div class="signup-col">
+            <button class="land-signup" onclick="openSignupModal()" style="display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; line-height:1.25;">
+              <span>초간편 회원가입 <span style="color:var(--accent)">5초컷</span></span>
+              <span style="font-size:11px; font-weight:600; color:var(--muted);">* 술 안 취하신 분 기준</span>
+            </button>
+            <button type="button" onclick="enterWithGPS()" style="background:none; border:none; padding:10px 0 0; margin:0; color:var(--muted); font-size:12px; font-weight:700; text-decoration:underline; cursor:pointer; text-align:left;">🏠 매장 밖(집·야외)에서 부르기</button>
+          </div>
+          <div class="signup-note">가입하면<br>최대 현금 7%<br>마일리지 적립!</div>
+        </div>
+        <button class="owner-round" onclick="switchTab('owner')">사장님모드</button>
+      </div>
+    </main>
+
+    <!-- TAB 2: 호출 화면 (회원 집주소 자동 / 비회원 마일리지 0원) -->
+    <main class="view" id="view-call">
+      <!-- 술취한 손님도 한눈에: 도착지 · 요금 · 현금/카드 · 큰 버튼 하나 -->
+      <!-- 비회원(갔다 멤버) 전용: 왕 마이크 하나만 -->
+      <section class="guest-voice-stage" id="guestVoiceStage">
+        <div class="guest-voice-title" id="guestVoiceTitle">목적지를 말해주세요</div>
+        <div class="guest-voice-sub" id="guestVoiceSub">가운데 마이크를 누르고<br>동까지 말씀해 주세요</div>
+        <button class="guest-mic-btn" id="guestMicCircle" onclick="runGuestVoice('auto')" aria-label="목적지 말하기">🎤</button>
+        <div id="guestTypeRow" style="width:100%; max-width:340px; display:flex; gap:8px; margin-top:4px;">
+          <input class="input" id="guestDestInput" placeholder="또는 여기에 동을 적어 주세요 (예: 역삼동)" style="min-height:54px; font-size:16px" onkeydown="if(event.key==='Enter') guestTypeSubmit()" />
+          <button class="send-btn" style="min-height:54px; font-size:16px" onclick="guestTypeSubmit()">확인</button>
+        </div>
+        <div class="guest-voice-confirm" id="guestVoiceConfirm" style="display:none; flex-direction:column; align-items:center; gap:14px; width:100%; max-width:320px;">
+          <div style="font-size:15px; color:var(--muted); font-weight:700;">인식된 목적지</div>
+          <div id="guestConfirmAddr" style="font-size:26px; font-weight:900; line-height:1.35; color:var(--accent); background:var(--surface-2); border:2px solid rgba(245,183,39,0.5); border-radius:18px; padding:18px 16px; width:100%; word-break:keep-all;">서울특별시 강남구 역삼동</div>
+          <button class="btn btn-primary" style="min-height:66px; font-size:22px; font-weight:900; width:100%;" onclick="confirmGuestAddr(true)">✅ 네, 맞아요!</button>
+          <button class="btn btn-ghost" style="min-height:54px; font-size:17px; width:100%;" onclick="confirmGuestAddr(false)">다시 말하기</button>
+        </div>
+        <div class="guest-voice-cancel" id="guestVoiceCancel">
+          <div class="guest-cancel-mark">✕</div>
+          <div style="font-size:20px; font-weight:900; line-height:1.4;">취소되었습니다.<br>업체 사장님께 문의해 주세요.</div>
+          <button class="btn btn-ghost" style="min-width:180px; margin-top:8px;" onclick="resetToLanding()">처음으로</button>
+        </div>
+        <div class="guest-sim-bar" id="guestSimBar">
+          <button class="guest-sim-btn" onclick="runGuestVoice('ok')">시뮬: 인식 성공</button>
+          <button class="guest-sim-btn" onclick="runGuestVoice('fail')">시뮬: 못 알아들음</button>
+        </div>
+      </section>
+
+      <section class="simple-hero" id="simpleHeroCard">
+        <div id="originLabel" style="display:none">강남 포차밤 · 출발지 자동 고정</div>
+        <div class="sh-where" id="simpleWhere" style="font-size:15px; opacity:.8">어디로 갈까요?</div>
+        <div class="sh-dest" id="simpleDestText" style="margin:6px 0 12px">우리 집</div>
+        <div id="callerTypeSub" style="display:none">회원 접속 · 마일리지 적립 적용</div>
+
+        <div class="sh-fare-line" style="margin:6px 0 18px"><strong id="simpleFareText" style="font-size:44px; font-weight:900; color:var(--accent); letter-spacing:-0.02em; display:block; line-height:1.15;">20,000원</strong></div>
+
+        <div class="pay-row">
+          <button class="pay-opt active big-pay" id="payCashBtn" onclick="setPay('cash')">
+            <div class="t">💵 현금</div>
+            <div class="s" id="payCashSub">회원 7% 적립</div>
+          </button>
+          <button class="pay-opt card-opt big-pay" id="payCardBtn" onclick="setPay('card')">
+            <div class="t">💳 카드</div>
+            <div class="s" id="payCardSub">회원 5% 적립</div>
+          </button>
+        </div>
+
+        <button class="btn btn-primary btn-huge" onclick="submitCall()">🚕 왔다 대리 호출하기</button>
+        <button class="btn btn-ghost btn-sm" style="margin-top:10px" onclick="toggleDestPicker()">다른 곳으로</button>
+      </section>
+
+      <!-- 도착지 바꾸기 (평소엔 접혀 있음) -->
+      <section class="card" id="destPickCard" style="display:none">
+        <div class="card-title">
+          <span>어디로 갈까요?</span>
+          <span class="badge blue" id="destBadge">도착지 미입력</span>
+        </div>
+        <button class="mic-big" id="micBtn" onclick="triggerVoiceSim()">🎤 말로 말하기</button>
+        <div class="composer" style="margin-top:6px">
+          <input class="input" id="chatInput" placeholder="도착지를 적어 주세요" style="min-height:60px; font-size:18px" oninput="onDestInput(this.value)" onkeydown="if(event.key==='Enter') sendChat()" />
+          <button class="send-btn" id="destConfirmBtn" style="min-height:60px; font-size:17px" onclick="sendChat()">확인</button>
+        </div>
+        <div class="addr-list" id="addrSuggestList"></div>
+        <div class="guest-req-pill" id="guestReqPill">📞 동 입력 후 최소 15,000원부터 · 요청 자동: 출발전 고객님께 연락후 출발</div>
+        <div class="sim-note" id="memberAddrNote" style="display:none; margin-top:6px;">회원 전용: 주소 자동완성 (실서비스에선 카카오 주소검색 연동)</div>
+      </section>
+
+      <!-- 요금·거리·적립 상세 (접어 둠) -->
+      <details class="more-details" style="display:none">
+        <summary>요금 · 거리 · 적립 자세히 보기</summary>
+        <section class="card">
+          <div class="card-title">
+            <span>거리와 요금</span>
+            <span class="badge" id="fareBadge">기본가</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:flex-end; gap:8px; margin-bottom:8px;">
+            <div>
+              <div style="font-size:12px; color:var(--muted)">예상 운행 요금 <span id="fareBoostTag" style="color:var(--accent); font-weight:800;"></span></div>
+              <div style="font-size:26px; font-weight:900;" id="fareText">20,000원</div>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end;">
+              <button class="chip" style="border-color:rgba(245,183,39,0.55); color:var(--accent); background:rgba(245,183,39,0.12);" onclick="boostFare(2000)">+2,000원 빠른 배차</button>
+              <button class="chip" onclick="resetBoost()">기본가로</button>
+            </div>
+          </div>
+          <div style="background:var(--surface-2); border:1px solid var(--line); border-radius:12px; padding:10px 12px; margin-bottom:10px;">
+            <div class="slider-head" style="font-size:12px;">
+              <span style="color:var(--muted)">🗺️ 가게 → 도착지 거리 (자동계산)</span>
+              <span id="callKmText" style="color:var(--text)">5.0 km</span>
+            </div>
+            <input type="range" id="callKmSlider" min="0" max="30" step="0.5" value="5" oninput="setDistanceKm(Number(this.value))" />
+            <div style="font-size:11px; color:var(--muted);" id="callFormulaLine">기본 15,000원 + 5.0km × 1,000원 = 20,000원 (천 원 반올림)</div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-title">
+            <span>적립 · 수수료 배분</span>
+            <span class="badge blue">20% 기준</span>
+          </div>
+          <div style="font-size:12px; color:var(--muted); font-weight:700;">
+            총 수수료 20% (<span id="grossFeeText">4,000원</span>) 자동 배분
+          </div>
+          <div class="split-grid">
+            <div class="split-box owner">
+              <div class="k">사장님 3%</div>
+              <div class="v" id="splitOwner">600원</div>
+            </div>
+            <div class="split-box guest">
+              <div class="k" id="splitGuestLabel">손님 7%</div>
+              <div class="v" id="splitGuest">1,400원</div>
+            </div>
+            <div class="split-box net">
+              <div class="k">내 회사 몫</div>
+              <div class="v" id="splitNet">2,000원</div>
+            </div>
+          </div>
+          <div class="sim-note" id="splitNote" style="margin-top:-4px; margin-bottom:12px;"></div>
+
+          <label id="usePointRow" style="display:flex; align-items:center; gap:8px; font-size:13px; margin-bottom:12px; cursor:pointer;">
+            <input type="checkbox" id="usePointChk" onchange="renderSplit()" style="width:18px; height:18px; accent-color:var(--accent);" />
+            <span>보유 손님 마일리지 사용 (<strong id="availGuestPt">0원</strong>)</span>
+          </label>
+        </section>
+      </details>
+    </main>
+
+    <!-- TAB 3: 사장님 전용 모드 (메뉴 홈 → 각 독립 화면 + 뒤로가기) -->
+    <main class="view" id="view-owner">
+      <!-- 메뉴 홈 -->
+      <div id="ownerPane-home">
+        <div style="display:flex; flex-direction:column; gap:10px; margin-top:4px;">
+          <button type="button" class="card" onclick="openOwnerScreen('call')" style="margin:0; width:100%; text-align:left; cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:20px 18px; border-color:rgba(245,183,39,0.45);">
+            <div>
+              <div style="font-size:18px; font-weight:900; color:var(--text);">1. 손님 대리 직접 불러드리기</div>
+              <div style="font-size:13px; color:var(--muted); margin-top:4px;">취하신 손님 3초 접수 · 사장님 3% 즉시 적립</div>
+            </div>
+            <span style="font-size:22px; color:var(--accent);">›</span>
+          </button>
+
+          <button type="button" class="card" onclick="openOwnerScreen('kit')" style="margin:0; width:100%; text-align:left; cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:20px 18px;">
+            <div>
+              <div style="font-size:18px; font-weight:900; color:var(--text);">2. QR 시트 · 스티커 배포</div>
+              <div style="font-size:13px; color:var(--muted); margin-top:4px;">A4 인쇄용 · 가게 링크 · 오픈 이벤트 3건 무료</div>
+            </div>
+            <span style="font-size:22px; color:var(--green);">›</span>
+          </button>
+
+          <button type="button" class="card" onclick="openOwnerScreen('manage')" style="margin:0; width:100%; text-align:left; cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:20px 18px;">
+            <div>
+              <div style="font-size:18px; font-weight:900; color:var(--text);">3. 매장 정산 · 관리</div>
+              <div style="font-size:13px; color:var(--muted); margin-top:4px;">2만 원↑ 출금 · 가게명 수정 · 대형 QR</div>
+            </div>
+            <span style="font-size:22px; color:var(--muted);">›</span>
+          </button>
+
+          <button type="button" class="card" onclick="openOwnerScreen('benefit')" style="margin:0; width:100%; text-align:left; cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:20px 18px; border-color:rgba(56,211,159,0.4);">
+            <div>
+              <div style="font-size:18px; font-weight:900; color:var(--text);">4. 왔다대리, 사장님께 좋은 점</div>
+              <div style="font-size:13px; color:var(--muted); margin-top:4px;">단골 평생 3% · 0원 시작 · 홍보 효과</div>
+            </div>
+            <span style="font-size:22px; color:var(--green);">›</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 공통 뒤로가기 바 (하위 화면에서만 표시) -->
+      <div id="ownerBackBar" style="display:none; margin-bottom:12px;">
+        <button type="button" class="btn btn-ghost btn-sm" onclick="openOwnerScreen('home')" style="width:auto; padding:10px 14px; font-size:14px; font-weight:800;">← 뒤로가기</button>
+      </div>
+
+      <div id="ownerPane-manage" style="display:none;">
+      <div class="kpi-grid" style="margin-bottom:10px;">
+        <div class="kpi">
+          <div class="k">우리 가게 누적 마일리지</div>
+          <div class="v" style="color:var(--accent)" id="ownerModeBal">16,800원</div>
+        </div>
+        <div class="kpi">
+          <div class="k">사장님 대신 호출 건수</div>
+          <div class="v" style="color:var(--green)" id="ownerProxyCount">0건</div>
+        </div>
+      </div>
+      <div class="card" style="padding:12px 14px; display:flex; align-items:center; justify-content:space-between; gap:10px;">
+        <div style="min-width:0">
+          <div style="font-size:12px; color:var(--muted)">우리 가게 누적 3% 마일리지 (2만 원↑ 현금 출금)</div>
+          <div style="font-size:18px; font-weight:900; color:var(--accent);" id="heroOwnerBal">16,800원</div>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="switchTab('wallet')">출금·내역</button>
+      </div>
+      <section class="card">
+        <div class="card-title">
+          <span>매장 QR · 정산 관리</span>
+          <span class="badge green">사장님 전용</span>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <button class="btn btn-ghost" onclick="editShopPrompt()">가게명 수정</button>
+          <button class="btn btn-ghost" onclick="switchTab('qr')">대형 QR 띄우기</button>
+        </div>
+        <div id="manageShopInfo" style="margin-top:10px; font-size:12px; color:var(--muted); line-height:1.6;"></div>
+        <button class="btn btn-green" style="margin-top:8px" onclick="switchTab('wallet')">2만 원↑ 출금 · 내역 보기</button>
+      </section>
+      </div>
+
+      <div id="ownerPane-kit" style="display:none;">
+      <!-- 0원 배포 키트: 인쇄 QR 시트 · 가게 링크 · 무료 스티커 조건 -->
+      <section class="card" id="zeroCostKit">
+        <div class="card-title">
+          <span>🧾 0원 배포 키트</span>
+          <span class="badge green">초기비용 0원</span>
+        </div>
+        <div style="margin-bottom:12px;">
+          <div style="font-size:13px; font-weight:800; margin-bottom:6px;">🖼️ 인쇄 시안 미리보기 (적립 7% 강조)</div>
+          <img src="watdaeri-print-mockup.png" alt="왔다대리 인쇄 시안" style="width:100%; border-radius:12px; border:1px solid var(--line); background:#fff; display:block;" />
+          <div class="sim-note" style="margin-top:6px;">A4 1장 = 입구 1 + 계산대 앞 1 + 테이블 미니 6장. 칸 사이 점선 1줄만 있어 칼로 쭉 긋고 자르면 돼요.</div>
+        </div>
+        <div class="kit-grid">
+          <button class="btn btn-ghost btn-sm" onclick="openPrintSheet()">🖨️ 인쇄용 QR 시트</button>
+          <button class="btn btn-ghost btn-sm" onclick="selectShopLink()">🔗 가게 전용 링크 선택하기</button>
+        </div>
+        <div class="sim-note" style="margin-bottom:10px">테이블에 안 붙여도 OK — 계산할 때 계산대 폰 첫 화면(대형 QR)을 보여 주거나, 링크만 보내도 똑같이 적립돼요.</div>
+        <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">
+          <span style="font-size:12px; color:var(--muted);">내 가게 고유번호</span>
+          <strong id="shopCodeText" style="font-size:17px; letter-spacing:1px; color:var(--accent);">WD-000000</strong>
+          <span class="badge green">자동생성</span>
+        </div>
+        <div id="shopAddrLine" class="sim-note" style="margin-bottom:8px;"></div>
+        <input class="input" id="shopLinkInput" readonly onclick="this.select()" style="margin-bottom:8px; font-size:12px;" aria-label="가게 전용 링크" />
+        <div id="shareTextBox" style="background:var(--surface-2); border:1px solid var(--line); border-radius:12px; padding:10px 12px; font-size:12px; color:var(--muted); margin-bottom:10px; user-select:text; -webkit-user-select:text;"></div>
+        <div class="sim-note" style="margin-bottom:10px">위 링크·문구는 길게 눌러 복사한 뒤 카톡·문자에 붙여넣어 보내세요.</div>
+
+        <div style="background:var(--surface-2); border:1px solid var(--line); border-radius:14px; padding:12px; margin-bottom:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <strong style="font-size:13px">🎁 <s style="color:var(--muted)">10건</s> → 오픈 이벤트 3건 무료 스티커</strong>
+            <span class="badge" id="stickerCountBadge">0 / 3건</span>
+          </div>
+          <div class="progress-wrap"><div class="progress-bar" id="stickerProgress" style="width:0%"></div></div>
+          <div style="font-size:12px; color:var(--muted); line-height:1.5;" id="stickerGoalText">원래 누적 10건 혜택이지만 <b>왔다대리 오픈 이벤트로 3건만</b> 달성해도 <b>① 입구 + ② 계산대 앞 + ③ 테이블 미니 스티커</b>를 무료 발송해 드려요!</div>
+          <div class="in-mic-row" style="margin-top:8px">
+            <input class="input" id="stickerTables" inputmode="numeric" placeholder="테이블 개수 (예: 8 · 최대 20장)" disabled />
+            <button type="button" class="mini-mic" title="음성 입력" onclick="voiceFill('stickerTables','8')">🎤</button>
+          </div>
+          <div class="in-mic-row" style="margin-top:6px">
+            <input class="input" id="stickerAddr" placeholder="받을 주소 (3건 달성 시 입력)" disabled />
+            <button type="button" class="mini-mic" title="음성 입력" onclick="voiceFill('stickerAddr','서울 강남구 테헤란로 123')">🎤</button>
+          </div>
+          <button class="btn btn-green btn-sm" id="stickerClaimBtn" style="margin-top:8px" onclick="claimSticker()" disabled>3건 달성 시 무료 신청</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="stickerPaidBtn" style="margin-top:6px; font-size:12px; color:var(--muted); border:1px dashed var(--line); background:transparent;" onclick="togglePaidSticker()">기다리기 싫으시면 · 실비 3,000원 즉시 발송</button>
+          <div id="stickerPaidBox" style="display:none; margin-top:8px; padding:10px; border-radius:10px; background:rgba(255,255,255,.04); border:1px solid var(--line); font-size:11px; color:var(--muted); line-height:1.5;">
+            제작·준등기 실비 <b>3,000원</b>만 내시면 3건 전에도 <b>입구 + 계산대 앞 + 테이블 미니 스티커</b>를 바로 보내 드려요.<br>
+            <span style="color:var(--accent);">* 시제품이라 실제 결제는 되지 않습니다.</span>
+            <button type="button" class="btn btn-primary btn-sm" style="margin-top:8px; padding:8px; font-size:12px;" onclick="requestPaidSticker()">실비 3,000원 즉시 발송 신청 (예시)</button>
+          </div>
+        </div>
+      </section>
+      </div>
+
+      <div id="ownerPane-call" style="display:none;">
+      <section class="card" style="border-color: rgba(245,183,39,0.4); padding:18px 16px;">
+        <div style="font-size:20px; font-weight:900; margin-bottom:14px;">📞 손님 대신 불러주기</div>
+
+        <div class="field" style="margin-bottom:14px;">
+          <label style="font-size:13px;">도착지</label>
+          <div class="composer">
+            <button class="mic-btn" id="proxyMicBtn" title="AI 음성 인식" onclick="triggerProxyVoice()" style="width:52px; height:52px; font-size:22px;">🎤</button>
+            <input class="input" id="proxyDest" placeholder="예: 잠실역 리센츠 203동" style="font-size:16px; padding:14px 12px;" />
+          </div>
+        </div>
+
+        <div style="background:var(--surface-2); border:1px solid var(--line); border-radius:16px; padding:16px; text-align:center; margin-bottom:14px;">
+          <div style="font-size:12px; color:var(--muted);">예상 요금 <span id="proxyBoostTag" style="color:var(--accent); font-weight:800;"></span></div>
+          <div style="font-size:38px; font-weight:900; color:var(--accent); letter-spacing:-0.5px; margin:2px 0;" id="proxyFareText">20,000원</div>
+          <div style="font-size:13px; color:var(--green); font-weight:800;">사장님 적립 예정 <span id="proxyOwnerEarn">+600원</span></div>
+        </div>
+
+        <div class="pay-row" style="margin-bottom:14px;">
+          <button class="pay-opt active" id="proxyCashBtn" onclick="setProxyPay('cash')">
+            <div class="t">현금</div>
+            <div class="s">사장님 3% 적립</div>
+          </button>
+          <button class="pay-opt card-opt" id="proxyCardBtn" onclick="setProxyPay('card')">
+            <div class="t">카드</div>
+            <div class="s">사장님 3% 적립</div>
+          </button>
+        </div>
+
+        <div class="field" style="margin-bottom:14px;">
+          <label style="font-size:12px;">손님 연락처 (선택)</label>
+          <div class="in-mic-row">
+            <input class="input" id="proxyPhone" placeholder="예: 010-1234-5678" inputmode="tel" />
+            <button type="button" class="mini-mic" title="음성 입력" onclick="voiceFill('proxyPhone','010-1234-5678')">🎤</button>
+          </div>
+        </div>
+
+        <!-- 숨겨진 시뮬 DOM (기존 JS 호환용) -->
+        <div style="display:none;">
+          <span id="proxyKmText">5.0 km</span>
+          <input type="range" id="proxyKmSlider" min="0" max="30" step="0.5" value="5" oninput="setProxyKm(Number(this.value))" />
+          <div id="proxyFormulaLine"></div>
+        </div>
+
+        <button class="btn btn-primary" onclick="submitProxyCall()" style="padding:18px; font-size:20px; font-weight:900;">🚕 왔다 대리 호출하기</button>
+      </section>
+      </div>
+
+      <div id="ownerPane-benefit" style="display:none;">
+      <section class="card" style="border-color:rgba(56,211,159,0.4); padding:20px 18px;">
+        <div style="font-size:20px; font-weight:900; margin-bottom:6px;">🤝 사장님께 딱 좋은 점</div>
+        <div style="font-size:13px; color:var(--muted); margin-bottom:16px;">가게는 돈 안 쓰고 편하게, 수익과 단골은 차곡차곡!</div>
+
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <div style="background:var(--surface-2); border:1px solid rgba(56,211,159,0.35); border-radius:14px; padding:14px;">
+            <div style="font-size:15px; font-weight:900; color:#86efac;">1. 우리 가게 손님 = 평생 내 수익</div>
+            <div style="font-size:13px; color:var(--text); margin-top:4px; line-height:1.5;">우리 가게 QR로 한 번만 가입하면, 나중에 그 손님이 <b>집·야외·다른 동네에서 불러도 3%가 계속 우리 가게로</b> 쌓여요!</div>
+          </div>
+          <div style="background:var(--surface-2); border:1px solid var(--line); border-radius:14px; padding:14px;">
+            <div style="font-size:15px; font-weight:900; color:var(--accent);">2. 가입비 · 월 유지비 0원</div>
+            <div style="font-size:13px; color:var(--text); margin-top:4px; line-height:1.5;">부담 제로! 오픈 이벤트로 <b>3건만 채워도 입구·계산대·테이블 미니 스티커</b>를 무료로 보내 드려요.</div>
+          </div>
+          <div style="background:var(--surface-2); border:1px solid var(--line); border-radius:14px; padding:14px;">
+            <div style="font-size:15px; font-weight:900; color:var(--text);">3. 손님도 좋아해서 알아서 찍어요</div>
+            <div style="font-size:13px; color:var(--text); margin-top:4px; line-height:1.5;">출발지 입력 없이 5초 호출! 회원 현금 7% · 카드 5% 적립이라 술자리에서 굳이 권하지 않아도 잘 쓰세요.</div>
+          </div>
+          <div style="background:var(--surface-2); border:1px solid var(--line); border-radius:14px; padding:14px;">
+            <div style="font-size:15px; font-weight:900; color:var(--text);">4. 대신 불러드려도 3% 적립</div>
+            <div style="font-size:13px; color:var(--text); margin-top:4px; line-height:1.5;">바쁠 때 전화번호 누를 필요 없이 3초만 눌러 드리면 <b>건당 3% 즉시 적립</b>, 2만 원↑ 현금 출금 가능!</div>
+          </div>
+          <div style="background:var(--surface-2); border:1px solid var(--line); border-radius:14px; padding:14px;">
+            <div style="font-size:15px; font-weight:900; color:var(--text);">5. 대리 편한 가게 이미지 + 재방문</div>
+            <div style="font-size:13px; color:var(--text); margin-top:4px; line-height:1.5;">손님이 귀가할 때 편한 가게로 기억하고, 적립된 마일리지 덕분에 다시 찾게 되는 단골 효과까지!</div>
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-primary" style="margin-top:16px;" onclick="openOwnerScreen('kit')">🎁 QR · 무료 스티커 받으러 가기</button>
+      </section>
+      </div>
+    </main>
+
+    <!-- TAB 4: 마일리지 · 출금 · 수익 계산기 -->
+    <main class="view" id="view-wallet">
+      <div id="memberShopLine" style="font-size:12px; color:var(--muted); margin:2px 0 10px; line-height:1.5;"></div>
+      <section class="card" id="memberCard">
+        <div class="card-title">
+          <span>🙋 내 정보</span>
+          <span class="badge" id="memberCardBadge">비회원</span>
+        </div>
+        <div id="memberInfoText" style="font-size:13px; color:var(--text); line-height:1.7;"></div>
+        <button class="btn btn-ghost btn-sm" style="margin-top:10px" onclick="openSignupModal()">✏️ 내 정보 수정 / 회원가입</button>
+      </section>
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="k">손님 마일리지 (회원 전용)</div>
+          <div class="v" style="color:var(--green)" id="walletGuestBal">0원</div>
+        </div>
+        <div class="kpi">
+          <div class="k">사장님 마일리지 (2만↑ 출금)</div>
+          <div class="v" style="color:var(--accent)" id="walletOwnerBal">0원</div>
+        </div>
+      </div>
+
+      <section class="card">
+        <div class="card-title">
+          <span>사장님 현금 출금</span>
+          <span class="badge" id="withdrawStatusBadge">20,000원부터 가능</span>
+        </div>
+        <div style="font-size:13px; color:var(--muted);" id="withdrawGoalText"></div>
+        <div class="progress-wrap"><div class="progress-bar" id="withdrawProgress" style="width:0%"></div></div>
+        <div class="field" style="margin-top:10px">
+          <label>입금 계좌 (테스트용)</label>
+          <div class="in-mic-row">
+            <input class="input" id="bankInput" placeholder="예: 토스뱅크 1000-xxxx-xxxx" />
+            <button type="button" class="mini-mic" title="음성 입력" onclick="voiceFill('bankInput','토스뱅크 1000-1234-5678')">🎤</button>
+          </div>
+        </div>
+        <button class="btn btn-green" id="withdrawBtn" onclick="requestWithdraw()">20,000원 현금 출금 신청</button>
+        <div class="sim-note">실서비스 시 3.3% 원천징수 또는 세금계산서 처리</div>
+      </section>
+
+      <section class="card">
+        <div class="card-title">
+          <span>수익 계산기 (비회원 비중 포함)</span>
+          <span class="badge blue">20% 기준</span>
+        </div>
+        <div class="slider-head"><span>평균 요금</span><span id="simFareVal">20,000원</span></div>
+        <input type="range" id="simFare" min="15000" max="50000" step="5000" value="20000" oninput="renderSim()" />
+        <div class="slider-head"><span>월 전체 콜 수</span><span id="simCallsVal">500건</span></div>
+        <input type="range" id="simCalls" min="100" max="3000" step="100" value="500" oninput="renderSim()" />
+        <div class="slider-head"><span>비회원(그냥 타는 손님) 비중</span><span id="simNonMemberVal">40%</span></div>
+        <input type="range" id="simNonMember" min="0" max="100" step="10" value="40" oninput="renderSim()" />
+        <div style="background:var(--surface-2); border:1px solid var(--line); border-radius:14px; padding:14px; margin-top:10px;">
+          <div style="font-size:12px; color:var(--muted)">월 내 회사 순마진 (현금50:카드50, 직접발주 기준)</div>
+          <div style="font-size:24px; font-weight:900; color:var(--accent); margin:3px 0 4px;" id="simMonthlyNet">0원</div>
+          <div style="font-size:12px; color:var(--muted)" id="simPerCallLine"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-title">
+          <span>호출 · 적립 내역</span>
+          <button class="btn btn-ghost btn-sm" onclick="addDemoOwnerCalls()">테스트 +3건</button>
+        </div>
+        <div id="historyList"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-title"><span>❓ 도움말 · 문의</span></div>
+        <div style="font-size:13px; color:var(--muted); line-height:1.7;">
+          · 호출이 안 될 때: 첫 화면에서 매장 QR을 다시 찍어 주세요<br>
+          · 마일리지는 호출 접수 직후 적립돼요<br>
+          · 불편한 점·문의는 아래에 적어 주시면 접수돼요
+        </div>
+        <div class="in-mic-row" style="margin-top:10px">
+          <input class="input" id="inquiryInput" placeholder="예: 어제 호출 적립이 안 보여요" />
+          <button type="button" class="mini-mic" title="음성 입력" onclick="voiceFill('inquiryInput','어제 호출 적립이 안 보여요')">🎤</button>
+        </div>
+        <button class="btn btn-ghost btn-sm" style="margin-top:8px" onclick="submitInquiry()">✉️ 문의 접수</button>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL 1: QR 찍으면 뜨는 회원 / 비회원 선택 창 -->
+  <div class="overlay" id="gateOverlay" onclick="if(event.target===this) closeOverlays()">
+    <div class="sheet">
+      <h3>어떻게 호출할까요?</h3>
+      <p class="s-sub" id="gateShopSub">강남 포차밤 QR 스캔됨 · 원하시는 쪽을 눌러 주세요.</p>
+
+      <button class="gate-btn member-btn gate-big" onclick="enterAsMember()">
+        <span class="gate-role">회원</span>
+        <div>
+          <div class="gt"><img class="gt-ico" src="icon_thumb.png" alt="" />왔다 멤버 바로 호출</div>
+          <div class="gs gs-auto" id="gateMemberAuto">집 주소 자동 입력</div>
+          <div class="gs" id="gateMemberSub">현금결제 7%, 카드 5% 적립</div>
+        </div>
+      </button>
+
+      <button class="gate-btn gate-small" onclick="enterAsGuest()">
+        <span class="gate-role guest">비회원</span>
+        <div>
+          <div class="gt"><span class="dizzy" aria-hidden="true"><svg viewBox="0 0 64 64">
+            <g class="orbit">
+              <text x="32" y="8" text-anchor="middle" font-size="11" fill="#f5b727">★</text>
+              <text x="15" y="20" text-anchor="middle" font-size="9" fill="#f5b727">★</text>
+              <text x="49" y="22" text-anchor="middle" font-size="10" fill="#f5b727">★</text>
+            </g>
+            <g class="headgrp">
+              <circle cx="32" cy="36" r="11" fill="#f3f6fb"/>
+              <circle cx="27" cy="35" r="1.6" fill="#16181e"/>
+              <circle cx="37" cy="35" r="1.6" fill="#16181e"/>
+              <path d="M27 41 Q32 45 37 41" stroke="#16181e" stroke-width="2" fill="none" stroke-linecap="round"/>
+              <path d="M16 60 C17 50 24 46 32 46 C40 46 47 50 48 60 Z" fill="#f3f6fb"/>
+            </g>
+          </svg></span>갔다 멤버 바로 호출</div>
+          <div class="gs">가입 없이 3초 호출 · 적립 없음</div>
+        </div>
+      </button>
+
+      <button class="btn btn-ghost gate-signup" style="margin-top:4px" onclick="openSignupModal()">즉시 회원가입</button>
+    </div>
+  </div>
+
+  <!-- MODAL 2: 손님 전용 회원가입 (집 주소 저장) -->
+  <div class="overlay" id="signupOverlay" onclick="if(event.target===this) closeOverlays()">
+    <div class="sheet">
+      <h3>🙋 손님 전용 회원가입</h3>
+      <p class="s-sub">집 주소를 한 번만 적어 두면, 다음부턴 QR 찍자마자 집으로 바로 부를 수 있어요!</p>
+      <div class="field">
+        <label>닉네임</label>
+        <div class="in-mic-row">
+          <input class="input" id="mName" placeholder="예: 민수" />
+          <button type="button" class="mini-mic" title="음성 입력" onclick="voiceFill('mName','정대')">🎤</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>휴대폰 뒷자리 (간편 확인용)</label>
+        <div class="in-mic-row">
+          <input class="input" id="mPhone" placeholder="예: 0258" inputmode="numeric" maxlength="4" />
+          <button type="button" class="mini-mic" title="음성 입력" onclick="voiceFill('mPhone','0258')">🎤</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>🏠 우리 집 주소 (자동 도착지 설정)</label>
+        <div class="composer">
+          <button type="button" class="mic-btn" id="signupMicBtn" title="음성으로 주소 입력" onclick="triggerSignupVoice()">🎤</button>
+          <input class="input" id="mHome" placeholder="예: 잠실, 강남, 매곡한들6길" oninput="onSignupHomeInput(this.value)" />
+        </div>
+        <div class="addr-suggest" id="mHomeSuggest"></div>
+      </div>
+      <div style="font-size:11px; color:var(--muted); line-height:1.5; margin:-6px 0 12px;">
+        가입하시면 <b>이용약관</b> · <b>개인정보처리방침</b>에 동의하시는 것으로 봅니다.
+      </div>
+      <button class="btn btn-green" onclick="saveMember()">가입하고 마일리지 적립 받기</button>
+      <button class="btn btn-ghost" style="margin-top:8px" onclick="closeOverlays()">닫기</button>
+    </div>
+  </div>
+
+  <!-- MODAL 3: 가게 이름 수정 -->
+  <div class="overlay" id="shopOverlay" onclick="if(event.target===this) closeOverlays()">
+    <div class="sheet">
+      <h3>가게 이름 설정</h3>
+      <p class="s-sub">QR 포스터와 출발지 안내에 표시됩니다.</p>
+      <div class="field">
+        <label>가게 이름</label>
+        <div class="in-mic-row">
+          <input class="input" id="shopNameInput" placeholder="예: 강남 포차밤" />
+          <button type="button" class="mini-mic" title="음성 입력" onclick="voiceFill('shopNameInput','강남 포차밤')">🎤</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>가게 주소 (지도·기사 호출용)</label>
+        <div class="in-mic-row">
+          <input class="input" id="shopAddrInput" placeholder="예: 강남역, 역삼동, 테헤란로" oninput="onShopAddrInput(this.value)" />
+          <button type="button" class="mini-mic" title="음성 입력" onclick="voiceFill('shopAddrInput','서울 강남구 테헤란로 123')">🎤</button>
+        </div>
+        <div class="addr-suggest" id="shopAddrSuggest"></div>
+      </div>
+      <div style="font-size:12px; color:var(--muted); margin-bottom:12px; line-height:1.5;">
+        🔑 고유번호 <b id="shopCodeModalText" style="color:var(--accent);">WD-000000</b> — 저장을 누르면 주소와 묶여서 자동 생성·고정돼요.
+      </div>
+      <button class="btn btn-primary" onclick="saveShopName()">저장하기</button>
+    </div>
+  </div>
+
+  <!-- MODAL 4A: 기사 찾는 중 (대기 · 금액 올리기 · 작은 호출취소) -->
+  <div class="overlay" id="waitingOverlay">
+    <div class="sheet" style="text-align:center;">
+      <div style="display:inline-flex; align-items:center; justify-content:center; width:64px; height:64px; border-radius:50%; background:rgba(255,212,59,.14); border:2px solid var(--accent); margin:6px auto 12px; font-size:28px;">🚕</div>
+      <h3 style="margin:0 0 6px;">기사님 연결 중...</h3>
+      <p class="s-sub" id="waitingDestSub" style="margin-bottom:14px;">가까운 기사님을 찾고 있어요</p>
+
+      <div style="background:var(--surface-2); border:1px solid var(--line); border-radius:16px; padding:16px; margin-bottom:14px;">
+        <div style="font-size:12px; color:var(--muted); margin-bottom:4px;">현재 호출 금액</div>
+        <div id="waitingFareText" style="font-size:36px; font-weight:900; color:var(--accent); letter-spacing:-0.5px;">20,000원</div>
+        <div id="waitingStatusNote" style="font-size:12px; color:var(--green); margin-top:6px;">주변 기사님께 호출을 보내는 중...</div>
+      </div>
+
+      <div style="font-size:13px; color:var(--muted); margin-bottom:8px;">더 빨리 배정받고 싶으신가요?</div>
+      <div style="display:flex; gap:8px; margin-bottom:12px;">
+        <button type="button" class="btn btn-primary" style="flex:1; padding:14px 8px; font-size:15px;" onclick="boostWaitingFare(2000)">+2,000원 올리기</button>
+        <button type="button" class="btn btn-primary" style="flex:1; padding:14px 8px; font-size:15px; background:#ffd43b; color:#111;" onclick="boostWaitingFare(5000)">+5,000원 올리기</button>
+      </div>
+      <div style="font-size:11px; color:var(--muted); margin-bottom:18px;">금액을 올리면 기존 호출은 자동 취소되고 새 금액으로 바로 다시 올라가요.</div>
+
+      <div style="border-top:1px dashed var(--line); padding-top:12px; display:flex; flex-direction:column; align-items:center; gap:8px;">
+        <button type="button" class="btn btn-ghost" style="width:auto; padding:6px 14px; font-size:11px; color:var(--muted); border:0; background:transparent;" onclick="connectWaitingNow()">시뮬: 지금 기사 연결하기</button>
+        <button type="button" id="waitCancelBtn" onclick="askCancelWaiting()" style="background:transparent; border:1px solid var(--line); color:var(--muted); font-size:11px; padding:6px 12px; border-radius:8px; cursor:pointer;">호출 취소</button>
+        <div id="waitCancelConfirm" style="display:none; align-items:center; gap:8px; font-size:12px; color:var(--muted);">
+          <span>정말 취소할까요?</span>
+          <button type="button" onclick="confirmCancelWaiting()" style="background:#e03131; color:#fff; border:0; border-radius:8px; padding:5px 10px; font-size:11px; font-weight:800; cursor:pointer;">취소하기</button>
+          <button type="button" onclick="hideCancelWaiting()" style="background:var(--surface-2); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:5px 10px; font-size:11px; cursor:pointer;">계속 찾기</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4B: 기사 연결 완료 (연락처 · 우리 가게 지도 1개) -->
+  <div class="overlay" id="dispatchOverlay" onclick="if(event.target===this) closeDispatch()">
+    <div class="sheet">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 style="margin:0">🚗 기사님 연결 완료!</h3>
+        <span class="badge green" id="dispatchEtaBadge">도착 예정 4분</span>
+      </div>
+
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; background:var(--surface-2); border:1px solid var(--line); border-radius:14px; padding:12px; margin-bottom:12px;">
+        <div style="min-width:0;">
+          <div style="font-size:15px; font-weight:800;">박지훈 기사님</div>
+          <div id="dispatchMeta" style="font-size:12px; color:var(--muted); margin-top:2px;">경기 12가 3456 · 출발지로 이동 중</div>
+          <div style="font-size:12px; color:var(--accent); margin-top:3px;">안심번호 050-0000-0000 (예시)</div>
+        </div>
+        <a id="dispatchCallLink" href="tel:05000000000" style="flex-shrink:0; display:inline-flex; align-items:center; justify-content:center; gap:4px; background:var(--green); color:#0b1a12; font-weight:900; font-size:13px; padding:10px 14px; border-radius:12px; text-decoration:none;">📞 전화</a>
+      </div>
+
+      <div id="dispatchMapTitle" style="font-size:12px; font-weight:800; color:var(--green); margin:0 2px 6px;">🏪 기사님이 오는 곳 — 우리 가게(강남역 인근)</div>
+      <div style="border-radius:16px; overflow:hidden; border:1px solid var(--line); margin-bottom:8px; background:#182130; min-height:240px;">
+        <iframe id="dispatchMapFrame" src="https://maps.google.com/maps?q=37.498086,127.028001&z=16&output=embed" title="기사님 오시는 가게 지도" style="width:100%; height:240px; border:0; display:block;"></iframe>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin:0 2px 12px; font-size:12px; color:var(--muted);">
+        <span id="dispatchMapCaption">📍 우리 가게(출발지) 주변 실제 지도</span>
+        <a id="dispatchMapLink" href="https://www.google.com/maps/search/?api=1&amp;query=37.498086,127.028001" target="_blank" rel="noopener" style="color:var(--accent); font-weight:800; text-decoration:none;">지도에서 크게 보기</a>
+      </div>
+
+      <div style="background:var(--surface-2); border:1px solid var(--line); border-radius:12px; padding:10px 12px; font-size:13px; margin-bottom:12px;">
+        <div style="display:flex; justify-content:space-between;">
+          <span style="color:var(--muted)">도착지</span>
+          <strong id="dispatchDestText">-</strong>
+        </div>
+        <div style="display:flex; justify-content:space-between; margin-top:4px;">
+          <span style="color:var(--muted)">확정 요금</span>
+          <strong id="dispatchFareText" style="color:var(--accent);">-</strong>
+        </div>
+        <div id="dispatchNoteRow" style="display:none; justify-content:space-between; gap:10px; margin-top:6px; padding-top:6px; border-top:1px dashed var(--line);">
+          <span style="color:var(--muted); flex-shrink:0;">기사님 요청</span>
+          <strong id="dispatchNoteText" style="color:var(--accent); text-align:right;">출발전 고객님께 연락후 출발</strong>
+        </div>
+      </div>
+
+      <button class="btn btn-primary" onclick="closeDispatch()">확인 (지도 닫기)</button>
+    </div>
+  </div>
+
+  <!-- MODAL 4C: 첫 카드 결제 시 등록 창 (단말기 없음 안내 + 현금 전환 폴백) -->
+  <div class="overlay" id="cardRegOverlay" onclick="if(event.target===this) fallbackToCash()">
+    <div class="sheet" style="text-align:center;">
+      <div style="font-size:34px; margin:2px auto 8px;">💳</div>
+      <h3 style="margin:0 0 6px;">카드 결제 · 한 번만 등록</h3>
+      <p class="s-sub" style="margin-bottom:14px;">기사님은 카드 단말기를 안 들고 다니셔서,<br>앱에 한 번만 등록하면 다음부턴 자동 결제돼요.</p>
+
+      <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:14px;">
+        <button type="button" class="btn" style="background:#FEE500; color:#191919; font-weight:900; padding:14px; font-size:16px;" onclick="bindPayMethod('카카오페이')">💛 카카오페이로 3초 등록</button>
+        <button type="button" class="btn" style="background:#3182F6; color:#ffffff; font-weight:900; padding:14px; font-size:16px;" onclick="bindPayMethod('토스페이')">💙 토스페이로 3초 등록</button>
+        <button type="button" class="btn btn-ghost" style="border:1px solid var(--line); padding:13px; font-size:15px;" onclick="bindPayMethod('신한카드 **** 1234')">📷 카드 촬영으로 등록 (예시)</button>
+      </div>
+
+      <div style="border-top:1px dashed var(--line); padding-top:12px;">
+        <button type="button" class="btn btn-green" style="padding:14px; font-size:15px;" onclick="fallbackToCash()">💵 귀찮으면 현금/계좌이체로 바꿀게요</button>
+        <div style="font-size:11px; color:var(--muted); margin-top:6px;">회원은 현금 결제 시 7% 적립돼요</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 5: 인쇄용 QR 시트 (A4 4장) -->
+  <div class="overlay" id="printOverlay" onclick="if(event.target===this) closeOverlays()">
+    <div class="sheet">
+      <h3>🖨️ 인쇄용 QR 시트 (A4 · 1장 3종 세트)</h3>
+      <p class="s-sub">집 프린터 A4 방수 라벨지 한 장에 <b>입구 1 + 계산대 앞 1 + 테이블 미니 6</b>이 한 번에 들어가요! 잘라서 붙이면 끝.</p>
+      <div class="print-preview" id="printPreview"></div>
+      <button class="btn btn-primary" onclick="doPrint()">인쇄 / PDF로 저장</button>
+      <button class="btn btn-ghost" style="margin-top:8px" onclick="downloadSheet()">📥 인쇄용 파일로 저장</button>
+      <button class="btn btn-ghost" style="margin-top:8px" onclick="closeOverlays()">닫기</button>
+    </div>
+  </div>
+  <a id="sheetDownloadLink" style="display:none" download></a>
+  <div id="printSheet"></div>
+
+  <nav class="bottom-nav">
+    <div class="bottom-nav-inner" style="grid-template-columns: repeat(4, 1fr);">
+      <button class="nav-btn active" id="nav-qr" onclick="switchTab('qr')">
+        <span class="ico">📱</span><span>매장 QR</span>
+      </button>
+      <button class="nav-btn" id="nav-call" onclick="switchTab('call')">
+        <span class="ico">🚕</span><span>대리 호출</span>
+      </button>
+      <button class="nav-btn" id="nav-owner" onclick="switchTab('owner')">
+        <span class="ico">🏪</span><span>사장님 모드</span>
+      </button>
+      <button class="nav-btn" id="nav-wallet" onclick="switchTab('wallet')">
+        <span class="ico">💰</span><span>정산·수익</span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const K = {
+      shop: 'daeri_shop_name',
+      member: 'daeri_member_profile',
+      callerType: 'daeri_caller_type', // 'member' | 'nonmember'
+      guestBal: 'daeri_guest_bal',
+      ownerBal: 'daeri_owner_bal',
+      history: 'daeri_history',
+      callCount: 'daeri_shop_call_count',
+      stickerClaimed: 'daeri_sticker_claimed',
+      cardMethod: 'daeri_card_method',
+      shopId: 'daeri_shop_code',
+      shopAddr: 'daeri_shop_addr'
+    };
+    const won = (n) => Math.round(n).toLocaleString('ko-KR') + '원';
+    const loadJSON = (k, fb) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch { return fb; } };
+
+    // ===== 실제 음성인식 (웹 전용 · 브라우저 Web Speech API) =====
+    const WEB_SPEECH_OK = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+    let _webRecog = null;
+    function webListen(onText, onFail) {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { return false; }
+      try {
+        if (_webRecog) { try { _webRecog.abort(); } catch (e) {} }
+        const r = new SR();
+        _webRecog = r;
+        r.lang = 'ko-KR';
+        r.interimResults = false;
+        r.maxAlternatives = 1;
+        r.continuous = false;
+        let done = false;
+        r.onresult = (ev) => {
+          done = true;
+          let text = '';
+          try { text = ev.results[0][0].transcript || ''; } catch (e) {}
+          onText(String(text).trim());
+        };
+        r.onerror = (ev) => { if (!done) { done = true; onFail(ev.error || 'error'); } };
+        r.onend = () => { if (!done) { done = true; onFail('no-speech'); } _webRecog = null; };
+        r.start();
+        return true;
+      } catch (e) { return false; }
+    }
+
+    function webBaseUrl() {
+      return (location.origin + location.pathname).replace(/index\.html$/, '');
+    }
+
+    let state = {
+      shop: localStorage.getItem(K.shop) || '강남 포차밤',
+      shopId: localStorage.getItem(K.shopId) || genShopCode(),
+      shopAddr: localStorage.getItem(K.shopAddr) || '',
+      member: loadJSON(K.member, null),
+      callerType: localStorage.getItem(K.callerType) || 'member',
+      distanceKm: 5.0,
+      boost: 0,
+      fare: 20000,
+      pay: 'cash',
+      gpsMode: false,
+      gps: null,
+      dest: '',
+      guestBal: Number(localStorage.getItem(K.guestBal) || 1400),
+      ownerBal: Number(localStorage.getItem(K.ownerBal) || 16800),
+      callCount: Number(localStorage.getItem(K.callCount) || 0),
+      stickerClaimed: localStorage.getItem(K.stickerClaimed) === '1',
+      cardMethod: localStorage.getItem(K.cardMethod) || '',
+      proxyKm: 5.0,
+      proxyBoost: 0,
+      proxyFare: 20000,
+      proxyPay: 'cash',
+      history: loadJSON(K.history, [
+        { id: 'd1', time: '어제 23:18', dest: '잠실역 리센츠', fare: 20000, pay: 'cash', caller: 'member', ownerPt: 600, guestPt: 1400, net: 2000 },
+        { id: 'd2', time: '지난 금 22:40', dest: '서현역 앞', fare: 30000, pay: 'card', caller: 'nonmember', ownerPt: 900, guestPt: 0, net: 4260 }
+      ]),
+      msgs: []
+    };
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window.__tt);
+      window.__tt = setTimeout(() => el.classList.remove('show'), 2300);
+    }
+
+    function closeOverlays() {
+      document.querySelectorAll('.overlay').forEach(o => o.classList.remove('show'));
+    }
+
+    function openGate() {
+      state.gpsMode = false;
+      document.getElementById('gateShopSub').textContent = `${state.shop} QR 스캔됨 · 원하시는 쪽을 눌러 주세요.`;
+      document.getElementById('gateMemberAuto').textContent = state.member
+        ? `${state.member.name}님 집주소 자동입력`
+        : '집 주소 자동입력';
+      document.getElementById('gateMemberSub').textContent = '현금결제 7%, 카드 5% 적립';
+      document.getElementById('gateOverlay').classList.add('show');
+    }
+
+    function openSignupModal() {
+      closeOverlays();
+      if (state.member) {
+        document.getElementById('mName').value = state.member.name || '';
+        document.getElementById('mPhone').value = state.member.phone || '';
+        document.getElementById('mHome').value = state.member.home || '';
+      }
+      document.getElementById('signupOverlay').classList.add('show');
+    }
+
+    function editShopPrompt() {
+      document.getElementById('shopNameInput').value = state.shop;
+      const addrIn = document.getElementById('shopAddrInput');
+      if (addrIn) addrIn.value = state.shopAddr || '';
+      const cm = document.getElementById('shopCodeModalText');
+      if (cm) cm.textContent = state.shopId;
+      document.getElementById('shopOverlay').classList.add('show');
+    }
+
+    function onShopAddrInput(val) {
+      const list = document.getElementById('shopAddrSuggest');
+      if (!list) return;
+      const q = (val || '').trim().toLowerCase();
+      if (!q) { list.innerHTML = ''; list.classList.remove('show'); return; }
+      const hits = ADDR_DB.filter(a => (a.road + ' ' + a.sub).toLowerCase().includes(q)).slice(0, 5);
+      if (!hits.length) {
+        list.innerHTML = '<div class="addr-item" style="opacity:.75"><div class="a-main">일치하는 주소가 없어요</div><div class="a-sub">직접 입력한 주소로 저장됩니다</div></div>';
+        list.classList.add('show');
+        return;
+      }
+      list.innerHTML = hits.map(h => `<button type="button" class="addr-item" onclick="pickShopAddr('${h.road.replace(/'/g, "\\'")}')"><div class="a-main">${h.road}</div><div class="a-sub">${h.sub}</div></button>`).join('');
+      list.classList.add('show');
+    }
+
+    function pickShopAddr(road) {
+      const inp = document.getElementById('shopAddrInput');
+      if (inp) inp.value = road;
+      const list = document.getElementById('shopAddrSuggest');
+      if (list) { list.innerHTML = ''; list.classList.remove('show'); }
+    }
+
+    function saveShopName() {
+      const v = document.getElementById('shopNameInput').value.trim() || '강남 포차밤';
+      state.shop = v;
+      localStorage.setItem(K.shop, v);
+      const addrIn = document.getElementById('shopAddrInput');
+      const addr = addrIn ? addrIn.value.trim() : '';
+      state.shopAddr = addr;
+      localStorage.setItem(K.shopAddr, addr);
+      applyShopCoords();
+      if (!state.shopId) state.shopId = genShopCode();
+      localStorage.setItem(K.shopId, state.shopId);
+      renderShop();
+      renderKit();
+      closeOverlays();
+      toast(`저장 완료! 고유번호 ${state.shopId}${addr ? ' · 주소 연동' : ''}`);
+    }
+
+    function saveMember() {
+      const name = document.getElementById('mName').value.trim();
+      const phone = document.getElementById('mPhone').value.trim();
+      const home = document.getElementById('mHome').value.trim();
+      if (!name || !home) return toast('닉네임과 집 주소를 입력해 주세요!');
+      state.member = { name, phone: phone || '0000', home, shopId: (state.member && state.member.shopId) || state.shopId, shopName: (state.member && state.member.shopName) || state.shop };
+      localStorage.setItem(K.member, JSON.stringify(state.member));
+      closeOverlays();
+      enterAsMember();
+      toast(`${name}님 가입 완료! 집 주소가 자동 설정됐어요.`);
+    }
+
+    function enterAsMember() {
+      if (!state.member) {
+        openSignupModal();
+        return toast('먼저 3초 회원가입으로 집 주소를 저장해 주세요!');
+      }
+      state.callerType = 'member';
+      localStorage.setItem(K.callerType, 'member');
+      closeOverlays();
+      switchTab('call');
+      const gv = document.getElementById('guestVoiceStage'); if (gv) gv.style.display = 'none';
+      const sh = document.getElementById('simpleHeroCard'); if (sh) sh.style.display = '';
+      applyHomeDest(true);
+      syncDestModeUI();
+      renderCallerUI();
+      renderSplit();
+    }
+
+    function enterAsGuest() {
+      state.callerType = 'nonmember';
+      localStorage.setItem(K.callerType, 'nonmember');
+      state.dest = '';
+      state.distanceKm = 0;
+      state.fare = 15000 + state.boost;
+      closeOverlays();
+      switchTab('call');
+      openGuestVoiceScreen();
+      renderCallerUI();
+      renderSplit();
+    }
+
+    function calcFareFromKm(km) {
+      return Math.max(15000, Math.round((15000 + Math.max(0, km) * 1000) / 1000) * 1000);
+    }
+
+    function guessKm(text) {
+      if (/(역삼|논현|선릉|신사|강남역|가까운|근처|1\.5|15000)/.test(text)) return 2.0;
+      if (/(분당|서현|판교|일산|인천|수원|장거리|3만|30000)/.test(text)) return 15.0;
+      return 5.0;
+    }
+
+    // 주소 문자열 → ADDR_DB 매칭 → 가게 좌표에서 실제 거리(직선×1.3, 0.5km 단위)
+    function kmForDestText(text) {
+      const t = (text || '').replace('🎤 ', '').trim();
+      const hit = ADDR_DB.find(a => a.road === t || t.indexOf(a.road) >= 0 || (t.indexOf(a.sub.split(' · ')[0]) >= 0 && a.sub.split(' · ')[0].length >= 2));
+      if (hit) return kmFromShop(hit.lat, hit.lon);
+      return guessKm(text);
+    }
+
+    function guessFare(text) {
+      return calcFareFromKm(kmForDestText(text));
+    }
+
+    function setDistanceKm(km) {
+      state.distanceKm = km;
+      state.fare = calcFareFromKm(km) + state.boost;
+      const sl = document.getElementById('callKmSlider');
+      if (sl) sl.value = String(km);
+      renderSplit();
+    }
+
+    function boostFare(delta) {
+      state.boost += delta;
+      state.fare = calcFareFromKm(state.distanceKm) + state.boost;
+      renderSplit();
+      toast(`빠른 배차 +${won(delta)} 반영! (총 +${won(state.boost)})`);
+    }
+
+    function resetBoost() {
+      state.boost = 0;
+      state.fare = calcFareFromKm(state.distanceKm);
+      renderSplit();
+    }
+
+    function applyHomeDest(resetChat = false) {
+      if (!state.member) return;
+      state.dest = state.member.home;
+      state.fare = guessFare(state.member.home);
+      const intro = `반가워요 ${state.member.name}님! 도착지를 저장된 집('${state.member.home}')으로 자동 설정했어요. 바로 부르시거나 다른 곳을 말씀해 주세요.`;
+      if (resetChat) state.msgs = [{ who: 'bot', text: intro }];
+      else state.msgs.push({ who: 'bot', text: `도착지를 우리 집('${state.member.home}')으로 다시 맞췄어요.` });
+      document.getElementById('destBadge').textContent = '집 자동 설정';
+      document.getElementById('destBadge').className = 'badge green';
+      const pc = document.getElementById('destPickCard');
+      if (pc) pc.style.display = 'none';
+      renderChat();
+      renderSplit();
+    }
+
+    function switchTab(id) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById('view-' + id).classList.add('active');
+      document.body.classList.toggle('landing', id === 'qr');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('nav-' + id).classList.add('active');
+      renderCallerUI();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderShop() {
+      document.getElementById('headerShopLine').textContent = `${state.shop} · 테이블 QR`;
+      const ps = document.getElementById('posterShopName');
+      if (ps) { ps.textContent = ''; ps.style.display = 'none'; }
+      document.getElementById('originLabel').textContent = `${state.shop} · 출발지 자동 고정`;
+      drawBigQR();
+    }
+
+    function renderCallerUI() {
+      const badge = document.getElementById('callerBadge');
+      const isCall = document.getElementById('view-call').classList.contains('active');
+      const isOwner = document.getElementById('view-owner').classList.contains('active');
+      const isMember = state.callerType === 'member' && !!state.member;
+
+      if (isOwner) {
+        badge.textContent = '사장님 모드';
+        badge.className = 'mode-badge';
+      } else if (!isCall) {
+        badge.textContent = 'QR 스캔';
+        badge.className = 'mode-badge';
+      } else if (isMember) {
+        badge.textContent = `회원 · ${state.member.name}`;
+        badge.className = 'mode-badge member';
+      } else {
+        badge.textContent = '비회원 접속';
+        badge.className = 'mode-badge guest-non';
+      }
+
+      document.getElementById('callerTypeSub').textContent = isMember
+        ? '회원 접속 · 집 주소 자동 / 마일리지 적립'
+        : '비회원 접속 · 손님 마일리지 적립 없음 (내 수익 ↑)';
+      document.getElementById('simpleWhere').textContent = isMember ? '우리 집으로 부를게요' : (state.dest ? '여기로 부를게요' : '어디로 갈까요?');
+      document.getElementById('simpleDestText').textContent = (state.dest || (isMember ? state.member.home : '도착지를 알려주세요')).replace('🎤 ', '');
+      document.getElementById('usePointRow').style.display = isMember ? 'flex' : 'none';
+
+    }
+
+    function renderChat() {
+      const box = document.getElementById('chatBox');
+      if (!box) return;
+      box.innerHTML = state.msgs.map(m => `<div class="msg ${m.who}">${m.text}</div>`).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function sendPreset(text, fare) {
+      state.msgs.push({ who: 'me', text });
+      state.dest = text;
+      state.distanceKm = kmForDestText(text);
+      state.boost = 0;
+      state.fare = fare ? Math.max(calcFareFromKm(state.distanceKm), fare) : calcFareFromKm(state.distanceKm);
+      const sl = document.getElementById('callKmSlider');
+      if (sl) sl.value = String(state.distanceKm);
+      state.msgs.push({ who: 'bot', text: `'${text}' 확인했어요! (약 ${state.distanceKm.toFixed(1)}km · 기본 추천 ${won(state.fare)})` });
+      document.getElementById('destBadge').textContent = text.slice(0, 10) + (text.length > 10 ? '…' : '');
+      document.getElementById('destBadge').className = 'badge green';
+      const pickCard = document.getElementById('destPickCard');
+      if (pickCard) pickCard.style.display = 'none';
+      renderCallerUI();
+      renderChat();
+      renderSplit();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    const ADDR_DB = [
+      { road: '충남 아산시 탕정면 매곡한들6길 17', sub: '탕정면 매곡리 · 한들물빛도시', km: 5.0, lat: 36.780704, lon: 127.087724 },
+      { road: '서울 강남구 강남대로 지하 396', sub: '강남역 2호선 · 역삼동', km: 1.5, lat: 37.498165, lon: 127.028308 },
+      { road: '서울 강남구 테헤란로 152', sub: '강남파이낸스센터 · 역삼역', km: 2.0, lat: 37.500024, lon: 127.036509 },
+      { road: '서울 강남구 도산대로 138', sub: '신사동 가로수길 인근', km: 3.0, lat: 37.517432, lon: 127.023786 },
+      { road: '서울 강남구 영동대로 513', sub: '코엑스 · 삼성역', km: 4.5, lat: 37.511824, lon: 127.059159 },
+      { road: '서울 송파구 올림픽로 212', sub: '잠실역 리센츠 후문', km: 7.5, lat: 37.510707, lon: 127.094232 },
+      { road: '서울 송파구 올림픽로 300', sub: '롯데월드타워 · 잠실동', km: 8.0, lat: 37.513713, lon: 127.104302 },
+      { road: '서울 서초구 반포대로 201', sub: '고속터미널 · 반포동', km: 5.0, lat: 37.497639, lon: 127.002908 },
+      { road: '경기 성남시 분당구 황새울로 360번길', sub: '서현역 · 분당구', km: 15.0, lat: 37.385917, lon: 127.125571 },
+      { road: '경기 성남시 분당구 판교역로 160', sub: '판교역 · 백현동', km: 13.5, lat: 37.394795, lon: 127.11099 },
+      { road: '서울 마포구 양화로 160', sub: '홍대입구역 · 동교동', km: 11.0, lat: 37.55689, lon: 126.923674 },
+      { road: '서울 영등포구 여의대로 108', sub: '더현대 서울 · 여의도동', km: 10.5, lat: 37.525201, lon: 126.929108 },
+      { road: '경기 수원시 팔달구 덕영대로 924', sub: '수원역 · 매산로1가', km: 24.0, lat: 37.265592, lon: 127.00018 }
+    ];
+
+    function syncDestModeUI() {
+      const isMember = state.callerType === 'member' && !!state.member;
+      const inp = document.getElementById('chatInput');
+      const list = document.getElementById('addrSuggestList');
+      const pill = document.getElementById('guestReqPill');
+      const note = document.getElementById('memberAddrNote');
+      const badge = document.getElementById('destBadge');
+      if (!inp) return;
+      if (isMember) {
+        inp.placeholder = '도로명·동·역 이름 검색 (자동완성)';
+        if (pill) pill.style.display = 'none';
+        if (note) note.style.display = 'block';
+        if (badge) { badge.textContent = '회원 주소검색'; badge.className = 'badge green'; }
+      } else {
+        inp.placeholder = '동까지 적어 주세요 (예: 역삼동)';
+        if (list) { list.innerHTML = ''; list.classList.remove('show'); }
+        if (pill) pill.style.display = 'block';
+        if (note) note.style.display = 'none';
+        if (badge) { badge.textContent = '비회원 · 동까지 입력'; badge.className = 'badge'; }
+      }
+    }
+
+    function voiceFill(id, sample) {
+      const el = document.getElementById(id);
+      if (!el || el.disabled) {
+        toast('먼저 조건을 채우면 입력할 수 있어요!');
+        return;
+      }
+      if (webListen(
+        (text) => {
+          const said = (text || sample || '').trim();
+          el.value = said;
+          if (el.oninput) el.oninput();
+          toast('넣었어요: ' + said);
+        },
+        () => toast('잘 못 들었어요. 한 번 더 눌러 주세요!')
+      )) { toast('듣고 있어요... 말해 주세요'); return; }
+      toast('듣고 있어요... (시제품 예시)');
+      setTimeout(() => {
+        el.value = sample;
+        if (el.oninput) el.oninput();
+        toast('음성 입력 완료! (예시)');
+      }, 550);
+    }
+
+    function onSignupHomeInput(val) {
+      const list = document.getElementById('mHomeSuggest');
+      if (!list) return;
+      const q = (val || '').trim().toLowerCase();
+      if (!q) {
+        list.innerHTML = '';
+        list.classList.remove('show');
+        return;
+      }
+      const hits = ADDR_DB.filter(a => (a.road + ' ' + a.sub).toLowerCase().includes(q)).slice(0, 5);
+      if (!hits.length) {
+        list.innerHTML = '<div class="addr-item" style="opacity:.75"><div class="a-main">일치하는 주소가 없어요</div><div class="a-sub">직접 입력한 주소로 저장됩니다</div></div>';
+        list.classList.add('show');
+        return;
+      }
+      list.innerHTML = hits.map(h => `<button type="button" class="addr-item" onclick="pickSignupHome('${h.road.replace(/'/g, "\\'")}')"><div class="a-main">${h.road}</div><div class="a-sub">${h.sub}</div></button>`).join('');
+      list.classList.add('show');
+    }
+
+    function pickSignupHome(road) {
+      const inp = document.getElementById('mHome');
+      if (inp) inp.value = road;
+      const list = document.getElementById('mHomeSuggest');
+      if (list) { list.innerHTML = ''; list.classList.remove('show'); }
+      toast('집 주소 선택 완료!');
+    }
+
+    function triggerSignupVoice() {
+      const btn = document.getElementById('signupMicBtn');
+      const inp = document.getElementById('mHome');
+      if (btn) btn.textContent = '…';
+      if (webListen(
+        (text) => {
+          if (btn) btn.textContent = '🎤';
+          if (inp && text) { inp.value = text; onSignupHomeInput(text); }
+          else toast('잘 못 들었어요. 한 번 더 눌러 주세요!');
+        },
+        () => { if (btn) btn.textContent = '🎤'; toast('잘 못 들었어요. 한 번 더 눌러 주세요!'); }
+      )) { toast('듣고 있어요... 주소를 말해 주세요'); return; }
+      toast('듣고 있어요... (시제품 예시)');
+      setTimeout(() => {
+        if (btn) btn.textContent = '🎤';
+        if (inp) {
+          inp.value = '잠실';
+          onSignupHomeInput('잠실');
+        }
+      }, 650);
+    }
+
+    function onDestInput(val) {
+      const isMember = state.callerType === 'member' && !!state.member;
+      const list = document.getElementById('addrSuggestList');
+      if (!list) return;
+      if (!isMember) {
+        list.innerHTML = '';
+        list.classList.remove('show');
+        return;
+      }
+      const q = (val || '').trim().toLowerCase();
+      if (!q) {
+        list.innerHTML = '';
+        list.classList.remove('show');
+        return;
+      }
+      const hits = ADDR_DB.filter(a => (a.road + ' ' + a.sub).toLowerCase().includes(q)).slice(0, 5);
+      if (!hits.length) {
+        list.innerHTML = '<div class="addr-item" style="opacity:.75"><div class="a-main">일치하는 주소가 없어요</div><div class="a-sub">확인 버튼을 누르면 입력한 그대로 설정돼요</div></div>';
+        list.classList.add('show');
+        return;
+      }
+      list.innerHTML = hits.map((a, i) => `
+        <button class="addr-item" type="button" onclick="pickSuggestedAddr(${i}, '${encodeURIComponent(q)}')">
+          <div class="a-main">${a.road}</div>
+          <div class="a-sub">${a.sub} · 약 ${a.km.toFixed(1)}km</div>
+        </button>`).join('');
+      list.classList.add('show');
+    }
+
+    function pickSuggestedAddr(idx, encQ) {
+      const q = decodeURIComponent(encQ || '');
+      const hits = ADDR_DB.filter(a => (a.road + ' ' + a.sub).toLowerCase().includes(q)).slice(0, 5);
+      const picked = hits[idx];
+      if (!picked) return;
+      document.getElementById('chatInput').value = '';
+      const list = document.getElementById('addrSuggestList');
+      if (list) { list.innerHTML = ''; list.classList.remove('show'); }
+      state.distanceKm = picked ? kmFromShop(picked.lat, picked.lon) : 5.0;
+      if (picked) sendPreset(picked.road, calcFareFromKm(state.distanceKm));
+      toast('도착지가 자동 설정됐어요!');
+    }
+
+    let guestVoiceFails = 0;
+    let guestVoiceBusy = false;
+
+    function openGuestVoiceScreen() {
+      guestVoiceFails = 0;
+      guestVoiceBusy = false;
+      const gv = document.getElementById('guestVoiceStage');
+      const sh = document.getElementById('simpleHeroCard');
+      const dp = document.getElementById('destPickCard');
+      const mic = document.getElementById('guestMicCircle');
+      const cancelBox = document.getElementById('guestVoiceCancel');
+      const simBar = document.getElementById('guestSimBar');
+      const title = document.getElementById('guestVoiceTitle');
+      const sub = document.getElementById('guestVoiceSub');
+      if (sh) sh.style.display = 'none';
+      if (dp) dp.style.display = 'none';
+      if (gv) gv.style.display = 'flex';
+      if (mic) { mic.style.display = 'flex'; mic.classList.remove('listening'); }
+      const confBox = document.getElementById('guestVoiceConfirm'); if (confBox) confBox.style.display = 'none';
+      if (cancelBox) cancelBox.style.display = 'none';
+      if (simBar) simBar.style.display = 'flex';
+      if (title) title.textContent = '목적지를 말해주세요';
+      if (sub) sub.innerHTML = '가운데 마이크를 누르고<br>동까지 말씀해 주세요';
+      const tr = document.getElementById('guestTypeRow'); if (tr) tr.style.display = 'flex';
+      const ti = document.getElementById('guestDestInput'); if (ti) ti.value = '';
+    }
+
+    function showGuestConfirm(addrText) {
+      window._pendingGuestAddr = addrText;
+      const confAddr = document.getElementById('guestConfirmAddr');
+      const confBox = document.getElementById('guestVoiceConfirm');
+      const title = document.getElementById('guestVoiceTitle');
+      const sub = document.getElementById('guestVoiceSub');
+      const mic = document.getElementById('guestMicCircle');
+      const simBar = document.getElementById('guestSimBar');
+      const tr = document.getElementById('guestTypeRow');
+      if (confAddr) confAddr.textContent = addrText;
+      if (title) title.textContent = '여기가 맞습니까?';
+      if (sub) sub.innerHTML = '도 · 시 · 읍·면·동을<br>꼭 확인해 주세요';
+      if (mic) mic.style.display = 'none';
+      if (tr) tr.style.display = 'none';
+      if (simBar) simBar.style.display = 'none';
+      if (confBox) confBox.style.display = 'flex';
+    }
+
+    function guestTypeSubmit() {
+      const el = document.getElementById('guestDestInput');
+      const v = (el && el.value || '').trim();
+      if (!v) return toast('동을 적어 주세요 (예: 역삼동)');
+      if (!/(동|읍|면|리)/.test(v)) return toast('동·읍·면까지 적어 주세요!');
+      const full = /(특별시|광역시|시|군|구)/.test(v) ? v : '서울특별시 강남구 ' + v;
+      showGuestConfirm(full);
+    }
+
+    function runGuestVoice(mode) {
+      if (guestVoiceBusy) return;
+      const mic = document.getElementById('guestMicCircle');
+      const title = document.getElementById('guestVoiceTitle');
+      const sub = document.getElementById('guestVoiceSub');
+      const cancelBox = document.getElementById('guestVoiceCancel');
+      const simBar = document.getElementById('guestSimBar');
+      guestVoiceBusy = true;
+      if (mic) mic.classList.add('listening');
+      if (title) title.textContent = '듣고 있어요...';
+      if (sub) sub.innerHTML = '편하게 목적지를 말씀해 주세요';
+
+      const guestFail = () => {
+        guestVoiceFails += 1;
+        if (guestVoiceFails === 1) {
+          if (title) title.textContent = '한 번 더 말씀해 주세요';
+          if (sub) sub.innerHTML = '잘 못 알아들었어요.<br>마이크를 누르고 다시 말해 주세요!';
+        } else {
+          if (title) title.textContent = '';
+          if (sub) sub.innerHTML = '';
+          if (mic) mic.style.display = 'none';
+          if (simBar) simBar.style.display = 'none';
+          const trF = document.getElementById('guestTypeRow'); if (trF) trF.style.display = 'none';
+          if (cancelBox) cancelBox.style.display = 'flex';
+        }
+      };
+      const guestDone = () => { guestVoiceBusy = false; if (mic) mic.classList.remove('listening'); };
+
+      if (mode === 'auto' && webListen(
+        (text) => {
+          guestDone();
+          const said = text || '';
+          if (!said || !/(동|읍|면|리)/.test(said)) { guestFail(); return; }
+          const full = /(특별시|광역시|시|군|구)/.test(said) ? said : '서울특별시 강남구 ' + said;
+          showGuestConfirm(full);
+        },
+        () => { guestDone(); guestFail(); }
+      )) { return; }
+
+      setTimeout(() => {
+        guestVoiceBusy = false;
+        if (mic) mic.classList.remove('listening');
+        const outcome = (mode === 'auto') ? 'ok' : mode;
+        if (outcome === 'ok') {
+          const sampleFull = '서울특별시 강남구 역삼동';
+          showGuestConfirm(sampleFull);
+          return;
+        }
+        guestVoiceFails += 1;
+        if (guestVoiceFails === 1) {
+          if (title) title.textContent = '한 번 더 말씀해 주세요';
+          if (sub) sub.innerHTML = '잘 못 알아들었어요.<br>마이크를 누르고 다시 말해 주세요!';
+        } else {
+          if (title) title.textContent = '';
+          if (sub) sub.innerHTML = '';
+          if (mic) mic.style.display = 'none';
+          if (simBar) simBar.style.display = 'none';
+          const trF = document.getElementById('guestTypeRow'); if (trF) trF.style.display = 'none';
+          if (cancelBox) cancelBox.style.display = 'flex';
+        }
+      }, 900);
+    }
+
+    function confirmGuestAddr(yes) {
+      const confBox = document.getElementById('guestVoiceConfirm');
+      const mic = document.getElementById('guestMicCircle');
+      const title = document.getElementById('guestVoiceTitle');
+      const sub = document.getElementById('guestVoiceSub');
+      const cancelBox = document.getElementById('guestVoiceCancel');
+      const simBar = document.getElementById('guestSimBar');
+      if (confBox) confBox.style.display = 'none';
+      if (yes) {
+        state.dest = window._pendingGuestAddr || '서울특별시 강남구 역삼동';
+        state.distanceKm = 0;
+        state.fare = 15000 + state.boost;
+        const gv = document.getElementById('guestVoiceStage');
+        const sh = document.getElementById('simpleHeroCard');
+        if (gv) gv.style.display = 'none';
+        if (sh) sh.style.display = '';
+        renderSplit();
+        toast(won(state.fare) + ' 입니다! 고!');
+        return;
+      }
+      guestVoiceFails += 1;
+      if (guestVoiceFails >= 2) {
+        if (title) title.textContent = '';
+        if (sub) sub.innerHTML = '';
+        if (mic) mic.style.display = 'none';
+        if (simBar) simBar.style.display = 'none';
+        const trC = document.getElementById('guestTypeRow'); if (trC) trC.style.display = 'none';
+        if (cancelBox) cancelBox.style.display = 'flex';
+      } else {
+        if (title) title.textContent = '한 번 더 말씀해 주세요';
+        if (sub) sub.innerHTML = '가운데 마이크를 누르고<br>도·시·동까지 다시 말해 주세요';
+        if (mic) mic.style.display = 'flex';
+        if (simBar) simBar.style.display = 'flex';
+        const tr2 = document.getElementById('guestTypeRow'); if (tr2) tr2.style.display = 'flex';
+      }
+    }
+
+    function resetToLanding() {
+      guestVoiceFails = 0;
+      switchTab('qr');
+    }
+
+    function toggleDestPicker() {
+      const isMember = state.callerType === 'member' && !!state.member;
+      if (!isMember) {
+        openGuestVoiceScreen();
+        return;
+      }
+      const c = document.getElementById('destPickCard');
+      if (!c) return;
+      const open = c.style.display === 'none';
+      c.style.display = open ? 'block' : 'none';
+      syncDestModeUI();
+      if (open) c.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function sendChat() {
+      const inp = document.getElementById('chatInput');
+      const t = inp.value.trim();
+      if (!t) return;
+      const isMember = state.callerType === 'member' && !!state.member;
+      if (!isMember) {
+        if (!/(동|읍|면|리)(\s|$|\d)/.test(t)) {
+          toast('동까지 적어 주세요! (예: 역삼동)');
+          inp.focus();
+          return;
+        }
+        inp.value = '';
+        state.distanceKm = 0;
+        sendPreset(t, 15000);
+        toast('동 확인! 최소 요금 15,000원으로 잡았어요.');
+        return;
+      }
+      inp.value = '';
+      const sl = document.getElementById('addrSuggestList'); if (sl) { sl.innerHTML = ''; sl.classList.remove('show'); }
+      sendPreset(t, guessFare(t));
+    }
+
+    function triggerVoiceSim() {
+      const btn = document.getElementById('micBtn');
+      if (btn.classList.contains('listening')) return;
+      btn.classList.add('listening');
+      if (webListen(
+        (text) => {
+          btn.classList.remove('listening');
+          const dest = (text || '').trim();
+          if (!dest) { toast('잘 못 들었어요. 한 번 더 말해 주세요!'); return; }
+          sendPreset('🎤 ' + dest, guessFare(dest));
+        },
+        () => { btn.classList.remove('listening'); toast('잘 못 들었어요. 한 번 더 말해 주세요!'); }
+      )) { toast('듣고 있어요... 도착지를 말해 주세요'); return; }
+      toast('음성 듣는 중... (시뮬레이션)');
+      const dest = (state.callerType === 'member' && state.member) ? state.member.home : '강남역 3번 출구 OO아파트';
+      setTimeout(() => {
+        btn.classList.remove('listening');
+        sendPreset('🎤 ' + dest, guessFare(dest));
+      }, 1000);
+    }
+
+    function setFare(f) { state.fare = f; renderSplit(); }
+    function setPay(p) {
+      if (p === 'card' && !state.cardMethod) {
+        document.getElementById('cardRegOverlay').classList.add('show');
+        return;
+      }
+      state.pay = p;
+      document.getElementById('payCashBtn').classList.toggle('active', p === 'cash');
+      document.getElementById('payCardBtn').classList.toggle('active', p === 'card');
+      renderSplit();
+    }
+
+    function bindPayMethod(label) {
+      state.cardMethod = label;
+      localStorage.setItem(K.cardMethod, label);
+      document.getElementById('cardRegOverlay').classList.remove('show');
+      state.pay = 'card';
+      document.getElementById('payCashBtn').classList.toggle('active', false);
+      document.getElementById('payCardBtn').classList.toggle('active', true);
+      renderSplit();
+      toast(`${label} 등록 완료! 다음부턴 자동 결제돼요.`);
+    }
+
+    function fallbackToCash() {
+      document.getElementById('cardRegOverlay').classList.remove('show');
+      state.pay = 'cash';
+      document.getElementById('payCashBtn').classList.toggle('active', true);
+      document.getElementById('payCardBtn').classList.toggle('active', false);
+      renderSplit();
+      toast('현금/계좌이체로 바꿨어요!');
+    }
+
+    function renderSplit() {
+      const f = state.fare;
+      const isMember = state.callerType === 'member' && !!state.member;
+      const gross = f * 0.2;
+      const ownerPt = Math.round(f * 0.03);
+      const guestRate = isMember ? (state.pay === 'cash' ? 0.07 : 0.05) : 0;
+      const guestPt = Math.round(f * guestRate);
+      const cardFee = state.pay === 'card' ? Math.round(f * 0.028) : 0;
+      const net = Math.round(gross - ownerPt - guestPt - cardFee);
+
+      const usePt = isMember && document.getElementById('usePointChk').checked;
+      const disc = usePt ? Math.min(state.guestBal, Math.max(0, f - 5000)) : 0;
+
+      const cashPtShow = isMember ? Math.round(f * 0.07) : 0;
+      const cardPtShow = isMember ? Math.round(f * 0.05) : 0;
+      document.getElementById('payCashSub').textContent = isMember ? `${won(cashPtShow)} 적립예정` : '적립 없음';
+      document.getElementById('payCardSub').textContent = state.cardMethod
+        ? (isMember ? `${state.cardMethod} · ${won(cardPtShow)} 적립예정` : `${state.cardMethod} · 적립 없음`)
+        : (isMember ? `${won(cardPtShow)} 적립예정 · 등록필요` : '적립 없음 · 등록필요');
+
+      document.getElementById('fareText').textContent = won(f - disc);
+      const sft = document.getElementById('simpleFareText');
+      if (sft) sft.textContent = (!isMember && f <= 15000 + state.boost) ? ('최소 ' + won(f - disc)) : won(f - disc);
+      const sdt = document.getElementById('simpleDestText');
+      if (sdt) sdt.textContent = (state.dest || (isMember ? state.member.home : '도착지를 알려주세요')).replace('🎤 ', '');
+      document.getElementById('fareBoostTag').textContent = state.boost > 0 ? `(빠른배차 +${won(state.boost)})` : '';
+      document.getElementById('callKmText').textContent = `${state.distanceKm.toFixed(1)} km`;
+      const baseFromKm = calcFareFromKm(state.distanceKm);
+      document.getElementById('callFormulaLine').textContent = `기본 15,000원 + ${state.distanceKm.toFixed(1)}km × 1,000원 = ${won(baseFromKm)}${state.boost > 0 ? ` + 할증 ${won(state.boost)}` : ''} (천 원 반올림)`;
+      document.getElementById('grossFeeText').textContent = won(gross);
+      document.getElementById('splitOwner').textContent = won(ownerPt);
+      document.getElementById('splitGuestLabel').textContent = isMember
+        ? (state.pay === 'cash' ? '손님 7%' : '손님 5%')
+        : '비회원 0%';
+      document.getElementById('splitGuest').textContent = won(guestPt);
+      document.getElementById('splitNet').textContent = won(net);
+      document.getElementById('availGuestPt').textContent = won(state.guestBal);
+      document.getElementById('splitNote').textContent = isMember
+        ? `회원 호출 · 직접 발주사 기준${cardFee ? ` (카드 수수료 ${won(cardFee)} 제외)` : ''}`
+        : `비회원 호출! 손님 마일리지 안 나가서 내 회사 몫이 +${won(Math.round(f * (state.pay === 'cash' ? 0.07 : 0.05)))} 더 커졌어요!`;
+    }
+
+    const MAP_SHOP = { lat: 37.498086, lon: 127.028001, zoom: 16 };  // 우리 가게(강남역 2호선 인근) — 가게 주소 저장 시 해당 좌표로 갱신
+    function distKm(a, b) {
+      const R = 6371, toRad = d => d * Math.PI / 180;
+      const dLat = toRad(b.lat - a.lat), dLon = toRad(b.lon - a.lon);
+      const x = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      return 2 * R * Math.asin(Math.sqrt(x));
+    }
+    function kmFromShop(lat, lon) {
+      const direct = distKm({ lat: MAP_SHOP.lat, lon: MAP_SHOP.lon }, { lat, lon });
+      return Math.max(0.5, Math.round(direct * 1.3 * 2) / 2); // 도로거리 ≈ 직선×1.3 · 0.5km 단위
+    }
+    function applyShopCoords() {
+      const hit = ADDR_DB.find(a => a.road === state.shopAddr);
+      if (hit && hit.lat) { MAP_SHOP.lat = hit.lat; MAP_SHOP.lon = hit.lon; }
+    }
+    let dispatchTimer = null;
+    let waitingTimer = null;
+    let pendingCall = null;
+
+    function openWaitingOverlay(dest, fare, driverNote) {
+      pendingCall = { dest, fare, driverNote: driverNote || '' };
+      document.getElementById('waitingDestSub').textContent = `${state.shop} → ${dest}`;
+      document.getElementById('waitingFareText').textContent = won(fare);
+      document.getElementById('waitingStatusNote').textContent = '주변 기사님께 호출을 보내는 중...';
+      hideCancelWaiting();
+      document.getElementById('waitingOverlay').classList.add('show');
+      clearTimeout(waitingTimer);
+      waitingTimer = setTimeout(() => { connectWaitingNow(); }, 6000);
+    }
+
+    function boostWaitingFare(delta) {
+      if (!pendingCall) return;
+      pendingCall.fare += delta;
+      document.getElementById('waitingFareText').textContent = won(pendingCall.fare);
+      document.getElementById('waitingStatusNote').textContent = `기존 호출 자동 취소 → ${won(pendingCall.fare)}으로 다시 올렸어요!`;
+      toast(`+${won(delta)} 올려서 재호출했어요!`);
+      clearTimeout(waitingTimer);
+      waitingTimer = setTimeout(() => { connectWaitingNow(); }, 3500);
+    }
+
+    function askCancelWaiting() {
+      document.getElementById('waitCancelBtn').style.display = 'none';
+      document.getElementById('waitCancelConfirm').style.display = 'inline-flex';
+    }
+
+    function hideCancelWaiting() {
+      document.getElementById('waitCancelBtn').style.display = 'inline-block';
+      document.getElementById('waitCancelConfirm').style.display = 'none';
+    }
+
+    function confirmCancelWaiting() {
+      clearTimeout(waitingTimer);
+      pendingCall = null;
+      document.getElementById('waitingOverlay').classList.remove('show');
+      toast('호출이 취소됐어요.');
+    }
+
+    function connectWaitingNow() {
+      clearTimeout(waitingTimer);
+      const call = pendingCall;
+      document.getElementById('waitingOverlay').classList.remove('show');
+      if (!call) return;
+      openDispatchMap(call.dest, call.fare, call.driverNote);
+    }
+
+    function openDispatchMap(dest, fare, driverNote) {
+      document.getElementById('dispatchDestText').textContent = dest;
+      document.getElementById('dispatchFareText').textContent = won(fare);
+      document.getElementById('dispatchMeta').textContent = '경기 12가 3456 · ' + state.shop + '으로 이동 중';
+
+      const lat = (state.gpsMode && state.gps ? state.gps.lat : MAP_SHOP.lat).toFixed(6);
+      const lon = (state.gpsMode && state.gps ? state.gps.lon : MAP_SHOP.lon).toFixed(6);
+      document.getElementById('dispatchMapFrame').src = `https://maps.google.com/maps?q=${lat},${lon}&z=${MAP_SHOP.zoom}&output=embed`;
+      document.getElementById('dispatchMapCaption').textContent = (state.gpsMode && state.gps)
+        ? '📍 현재 위치(내 GPS) 주변 실제 지도'
+        : `📍 ${state.shop}(출발지) 주변 실제 지도`;
+      const mt = document.getElementById('dispatchMapTitle');
+      if (mt) mt.textContent = (state.gpsMode && state.gps) ? '🏠 기사님이 오는 곳 — 내가 부른 현재 위치(GPS)' : `🏪 기사님이 오는 곳 — ${state.shop}`;
+      document.getElementById('dispatchMapLink').href = `https://www.google.com/maps/search/?api=1&query=${lat},${lon}`;
+
+      const nr = document.getElementById('dispatchNoteRow');
+      const nt = document.getElementById('dispatchNoteText');
+      if (nr && nt) {
+        if (driverNote) { nr.style.display = 'flex'; nt.textContent = driverNote; }
+        else { nr.style.display = 'none'; }
+      }
+      const eta = document.getElementById('dispatchEtaBadge');
+      let m = 4;
+      eta.textContent = `도착 예정 ${m}분`;
+      clearInterval(dispatchTimer);
+      dispatchTimer = setInterval(() => {
+        m -= 1;
+        if (m > 0) eta.textContent = `도착 예정 ${m}분`;
+        else { eta.textContent = '가게 앞 도착!'; clearInterval(dispatchTimer); }
+      }, 1600);
+      document.getElementById('dispatchOverlay').classList.add('show');
+    }
+
+    function closeDispatch() {
+      clearInterval(dispatchTimer);
+      document.getElementById('dispatchOverlay').classList.remove('show');
+    }
+
+    function submitCall() {
+      const isMemberNow = state.callerType === 'member' && !!state.member;
+      if (!state.dest && !isMemberNow) {
+        document.getElementById('destPickCard').style.display = 'block';
+        toast('어디로 갈지 먼저 말해 주세요!');
+        return;
+      }
+      const f = state.fare;
+      const isMember = state.callerType === 'member' && !!state.member;
+      const dest = (state.dest || (isMember ? state.member.home : '강남역 예시')).replace('🎤 ', '');
+      const driverNote = isMember ? '' : '출발전 고객님께 연락후 출발';
+      const ownerPt = Math.round(f * 0.03);
+      const guestPt = isMember ? Math.round(f * (state.pay === 'cash' ? 0.07 : 0.05)) : 0;
+      const cardFee = state.pay === 'card' ? Math.round(f * 0.028) : 0;
+      const net = Math.round(f * 0.2 - ownerPt - guestPt - cardFee);
+
+      const usePt = isMember && document.getElementById('usePointChk').checked;
+      const used = usePt ? Math.min(state.guestBal, Math.max(0, f - 5000)) : 0;
+      state.guestBal = Math.max(0, state.guestBal - used) + guestPt;
+      state.ownerBal += ownerPt;
+
+      const now = new Date();
+      const ts = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+      state.history.unshift({
+        id: 'c' + Date.now(), time: '방금 ' + ts, dest, fare: f,
+        pay: state.pay, caller: isMember ? 'member' : 'nonmember',
+        ownerPt, guestPt, net, driverNote
+      });
+      localStorage.setItem(K.guestBal, String(state.guestBal));
+      localStorage.setItem(K.ownerBal, String(state.ownerBal));
+      localStorage.setItem(K.history, JSON.stringify(state.history.slice(0, 30)));
+      bumpCallCount();
+      document.getElementById('usePointChk').checked = false;
+      renderKit();
+
+      state.msgs.push({
+        who: 'bot',
+        text: isMember
+          ? `접수 완료! 손님 ${won(guestPt)} · 사장님 ${won(ownerPt)} 적립됐어요.`
+          : `비회원 접수 완료! 사장님 ${won(ownerPt)} 적립 · 내 회사 순마진 ${won(net)}.`
+      });
+      renderChat(); renderSplit(); renderWallet();
+      toast(isMember ? `호출 접수! 기사님 연결 중...` : `비회원 호출 접수! 기사님 연결 중...`);
+      openWaitingOverlay(dest, f - used, driverNote);
+    }
+
+    function addDemoOwnerCalls() {
+      for (let i = 0; i < 3; i++) {
+        state.ownerBal += 900;
+        state.history.unshift({
+          id: 't' + Date.now() + i, time: '테스트', dest: '분당 서현역 (비회원)',
+          fare: 30000, pay: 'cash', caller: 'nonmember', ownerPt: 900, guestPt: 0, net: 5100
+        });
+      }
+      localStorage.setItem(K.ownerBal, String(state.ownerBal));
+      localStorage.setItem(K.history, JSON.stringify(state.history.slice(0, 30)));
+      renderWallet();
+      toast('비회원 테스트 콜 +3건 (사장 +2,700원)');
+    }
+
+    function requestWithdraw() {
+      if (state.ownerBal < 20000) return toast('20,000원 이상 쌓여야 출금할 수 있어요.');
+      const bank = document.getElementById('bankInput').value.trim() || '등록 계좌(테스트)';
+      const amount = state.ownerBal;
+      const afterTax = Math.round(amount * 0.967);
+      state.ownerBal = 0;
+      state.history.unshift({
+        id: 'w' + Date.now(), time: '출금 신청',
+        dest: `${bank} · 실수령 예상 ${won(afterTax)} (3.3% 제외)`,
+        fare: 0, pay: 'withdraw', ownerPt: -amount, guestPt: 0, net: 0
+      });
+      localStorage.setItem(K.ownerBal, '0');
+      localStorage.setItem(K.history, JSON.stringify(state.history.slice(0, 30)));
+      renderWallet();
+      toast(`출금 신청 완료! (${won(amount)})`);
+    }
+
+    function setProxyPreset(dest, fare) {
+      document.getElementById('proxyDest').value = dest;
+      state.proxyKm = guessKm(dest);
+      state.proxyBoost = 0;
+      state.proxyFare = fare || calcFareFromKm(state.proxyKm);
+      const sl = document.getElementById('proxyKmSlider');
+      if (sl) sl.value = String(state.proxyKm);
+      renderProxySummary();
+    }
+
+    function setProxyKm(km) {
+      state.proxyKm = km;
+      state.proxyFare = calcFareFromKm(km) + state.proxyBoost;
+      renderProxySummary();
+    }
+
+    function boostProxyFare(delta) {
+      state.proxyBoost += delta;
+      state.proxyFare = calcFareFromKm(state.proxyKm) + state.proxyBoost;
+      renderProxySummary();
+      toast(`대신호출 +${won(delta)} 빠른 배차 반영!`);
+    }
+
+    function resetProxyBoost() {
+      state.proxyBoost = 0;
+      state.proxyFare = calcFareFromKm(state.proxyKm);
+      renderProxySummary();
+    }
+
+    function setProxyPay(p) {
+      state.proxyPay = p;
+      document.getElementById('proxyCashBtn').classList.toggle('active', p === 'cash');
+      document.getElementById('proxyCardBtn').classList.toggle('active', p === 'card');
+      renderProxySummary();
+    }
+
+    function renderProxySummary() {
+      document.getElementById('proxyFareText').textContent = won(state.proxyFare);
+      document.getElementById('proxyOwnerEarn').textContent = '+' + won(Math.round(state.proxyFare * 0.03));
+      document.getElementById('proxyBoostTag').textContent = state.proxyBoost > 0 ? `(빠른배차 +${won(state.proxyBoost)})` : '';
+      document.getElementById('proxyKmText').textContent = `${state.proxyKm.toFixed(1)} km`;
+      const base = calcFareFromKm(state.proxyKm);
+      document.getElementById('proxyFormulaLine').textContent = `기본 15,000원 + ${state.proxyKm.toFixed(1)}km × 1,000원 = ${won(base)}${state.proxyBoost > 0 ? ` + 할증 ${won(state.proxyBoost)}` : ''}`;
+    }
+
+    function triggerProxyVoice() {
+      const btn = document.getElementById('proxyMicBtn');
+      if (btn.classList.contains('listening')) return;
+      btn.classList.add('listening');
+      if (webListen(
+        (text) => {
+          btn.classList.remove('listening');
+          const dest = (text || '').trim();
+          if (!dest) { toast('잘 못 들었어요. 한 번 더 말해 주세요!'); return; }
+          setProxyPreset(dest, 0);
+        },
+        () => { btn.classList.remove('listening'); toast('잘 못 들었어요. 한 번 더 말해 주세요!'); }
+      )) { toast('듣고 있어요... 도착지를 말해 주세요'); return; }
+      toast('도착지 음성 듣는 중... (시뮬레이션)');
+      setTimeout(() => {
+        btn.classList.remove('listening');
+        setProxyPreset('잠실역 리센츠 203동 후문', 20000);
+      }, 950);
+    }
+
+    function submitProxyCall() {
+      const dest = document.getElementById('proxyDest').value.trim();
+      const phone = document.getElementById('proxyPhone').value.trim();
+      if (!dest) return toast('도착지를 입력해 주세요!');
+      const driverNote = '사장님 대신호출 · 출발전 손님께 연락후 출발';
+      const f = state.proxyFare;
+      const ownerPt = Math.round(f * 0.03);
+      const cardFee = state.proxyPay === 'card' ? Math.round(f * 0.028) : 0;
+      const net = Math.round(f * 0.2 - ownerPt - cardFee);
+      state.ownerBal += ownerPt;
+
+      const now = new Date();
+      const ts = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+      state.history.unshift({
+        id: 'p' + Date.now(), time: '대신호출 ' + ts,
+        dest: `${dest}${phone ? ` (${phone})` : ''}`,
+        fare: f, pay: state.proxyPay, caller: 'proxy',
+        ownerPt, guestPt: 0, net, driverNote
+      });
+      localStorage.setItem(K.ownerBal, String(state.ownerBal));
+      localStorage.setItem(K.history, JSON.stringify(state.history.slice(0, 30)));
+      bumpCallCount();
+      document.getElementById('proxyDest').value = '';
+      document.getElementById('proxyPhone').value = '';
+      renderProxySummary();
+      renderWallet();
+      toast(`대신 호출 완료! 사장님 +${won(ownerPt)} 적립`);
+      openDispatchMap(dest, f, driverNote);
+    }
+
+    function renderWallet() {
+      const mc = document.getElementById('memberInfoText');
+      const mcb = document.getElementById('memberCardBadge');
+      if (mc) mc.innerHTML = state.member
+        ? `닉네임 <b>${state.member.name}</b> · 휴대폰 뒷자리 <b>${state.member.phone}</b><br>집 주소 <b>${state.member.home}</b><br>단골 가게 <b>${state.member.shopName || state.shop}</b> (${state.member.shopId || state.shopId}) · 내 적립금 <b style="color:var(--green)">${won(state.guestBal)}</b>`
+        : '아직 회원이 아니에요. 간편 회원가입 하시면 집 주소 자동입력 + 현금 7% · 카드 5% 적립이 켜져요.';
+      if (mcb) { mcb.textContent = state.member ? '회원' : '비회원'; mcb.className = state.member ? 'badge green' : 'badge'; }
+      const msLine = document.getElementById('memberShopLine');
+      if (msLine) {
+        msLine.innerHTML = state.member
+          ? `🙋 <b>${state.member.name}</b> 님 단골 가게 🏪 <b>${state.member.shopName || state.shop}</b> (${state.member.shopId || state.shopId}) · 집: ${state.member.home}`
+          : '🙋 아직 회원이 아니에요 — 첫 화면에서 <b>초간편 회원가입 5초컷</b>으로 가입하면 단골 가게가 묶여요.';
+      }
+      const mi = document.getElementById('manageShopInfo');
+      if (mi) mi.innerHTML = `🔑 고유번호 <b style="color:var(--accent)">${state.shopId}</b><br>📍 ${state.shopAddr || '주소 미입력 — 가게명 수정에서 주소를 넣으면 지도·거리 계산에 연결돼요.'}<br>🗺️ 지도 기준 좌표: ${MAP_SHOP.lat.toFixed(5)}, ${MAP_SHOP.lon.toFixed(5)}`;
+      document.getElementById('heroOwnerBal').textContent = won(state.ownerBal);
+      renderKit();
+      document.getElementById('ownerModeBal').textContent = won(state.ownerBal);
+      document.getElementById('ownerProxyCount').textContent = state.history.filter(h => h.caller === 'proxy').length + '건';
+      document.getElementById('walletGuestBal').textContent = won(state.guestBal);
+      document.getElementById('walletOwnerBal').textContent = won(state.ownerBal);
+      const pct = Math.min(100, Math.round((state.ownerBal / 20000) * 100));
+      document.getElementById('withdrawProgress').style.width = pct + '%';
+      const remain = Math.max(0, 20000 - state.ownerBal);
+      document.getElementById('withdrawGoalText').textContent = remain === 0
+        ? '출금 조건 달성! 지금 바로 신청할 수 있어요.'
+        : `출금 가능까지 ${won(remain)} 남았어요 (${pct}%).`;
+      document.getElementById('withdrawStatusBadge').textContent = remain === 0 ? '출금 가능' : '20,000원부터 가능';
+      document.getElementById('withdrawStatusBadge').className = remain === 0 ? 'badge green' : 'badge';
+      document.getElementById('withdrawBtn').disabled = remain > 0;
+
+      document.getElementById('historyList').innerHTML = state.history.map(h => {
+        if (h.pay === 'withdraw') {
+          return `<div class="list-item"><div><div class="main">사장님 출금 신청</div><div class="meta">${h.dest}</div></div><div class="amt" style="color:var(--red)">-${won(Math.abs(h.ownerPt))}</div></div>`;
+        }
+        return `<div class="list-item">
+          <div>
+            <div class="main">${h.dest}</div>
+            <div class="meta">${h.time} · ${won(h.fare)} · ${h.caller === 'proxy' ? '사장님 대신호출' : (h.caller === 'nonmember' ? '비회원' : '회원')} (${h.pay === 'cash' ? '현금' : '카드'})</div>
+          </div>
+          <div class="amt">
+            <div style="color:${h.guestPt ? 'var(--green)' : 'var(--muted)'}">손 ${h.guestPt ? '+' + won(h.guestPt) : '0원'}</div>
+            <div style="color:var(--blue); font-size:12px;">회사 +${won(h.net)}</div>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    function renderSim() {
+      const f = Number(document.getElementById('simFare').value);
+      const calls = Number(document.getElementById('simCalls').value);
+      const nonRatio = Number(document.getElementById('simNonMember').value) / 100;
+
+      const gross = f * 0.2;
+      const owner = f * 0.03;
+      const cardFeeAvg = f * 0.028 * 0.5;
+      const guestAvgIfMember = f * (0.07 * 0.5 + 0.05 * 0.5);
+      const guestAvg = guestAvgIfMember * (1 - nonRatio);
+      const perCall = gross - owner - guestAvg - cardFeeAvg;
+
+      document.getElementById('simFareVal').textContent = won(f);
+      document.getElementById('simCallsVal').textContent = calls.toLocaleString('ko-KR') + '건';
+      document.getElementById('simNonMemberVal').textContent = Math.round(nonRatio * 100) + '%';
+      document.getElementById('simMonthlyNet').textContent = won(perCall * calls);
+      document.getElementById('simPerCallLine').textContent = `건당 평균 내 몫 ${won(perCall)} · 사장님 몫 ${won(owner)}`;
+    }
+
+    // ---------- 0원 배포 키트 ----------
+    function genShopCode() {
+      const code = 'WD-' + String(Math.floor(100000 + Math.random() * 900000));
+      try { localStorage.setItem(K.shopId, code); } catch {}
+      return code;
+    }
+
+    function shopLink() {
+      return webBaseUrl() + '?s=' + encodeURIComponent(state.shopId);
+    }
+
+    function shareText() {
+      return `[${state.shop}] 대리운전, 앱 없이 링크로 바로 불러요! (가게번호 ${state.shopId}) 회원 가입하면 현금 7%·카드 5% 적립 👉 ${shopLink()}`;
+    }
+
+    function renderKit() {
+      const linkEl = document.getElementById('shopLinkInput');
+      if (linkEl) linkEl.value = shopLink();
+      const codeEl = document.getElementById('shopCodeText');
+      if (codeEl) codeEl.textContent = state.shopId;
+      const addrLine = document.getElementById('shopAddrLine');
+      if (addrLine) addrLine.textContent = state.shopAddr ? '📍 ' + state.shopAddr : '📍 주소가 아직 없어요 — 3. 매장 정산 · 관리에서 주소를 넣어 주세요.';
+      const box = document.getElementById('shareTextBox');
+      if (box) box.textContent = shareText();
+      const cnt = state.callCount;
+      const goal = 3;
+      const pct = Math.min(100, Math.round((cnt / goal) * 100));
+      const bar = document.getElementById('stickerProgress');
+      if (bar) bar.style.width = pct + '%';
+      const badge = document.getElementById('stickerCountBadge');
+      const goalText = document.getElementById('stickerGoalText');
+      const tables = document.getElementById('stickerTables');
+      const addr = document.getElementById('stickerAddr');
+      const btn = document.getElementById('stickerClaimBtn');
+      if (!btn) return;
+      if (state.stickerClaimed) {
+        const savedTbl = localStorage.getItem('daeri_sticker_tables') || '';
+        const savedAddr = localStorage.getItem('daeri_sticker_addr') || '';
+        badge.textContent = '신청 완료';
+        badge.className = 'badge green';
+        goalText.textContent = `무료 스티커 신청 접수! (입구 · 계산대 앞 · 테이블 미니 ${savedTbl}장) · ${savedAddr}`;
+        if (tables) { tables.disabled = true; if (savedTbl) tables.value = savedTbl; }
+        addr.disabled = true;
+        if (savedAddr) addr.value = savedAddr;
+        btn.disabled = true;
+        btn.textContent = '신청 완료 ✅';
+        return;
+      }
+      badge.textContent = `${Math.min(cnt, goal)} / ${goal}건`;
+      badge.className = cnt >= goal ? 'badge green' : 'badge';
+      if (cnt >= goal) {
+        goalText.innerHTML = '3건 달성! <b>입구 · 계산대 앞 · 테이블 미니 스티커</b> 받을 주소와 테이블 개수를 적어 주세요.';
+        if (tables) tables.disabled = false;
+        addr.disabled = false;
+        btn.disabled = false;
+        btn.textContent = '무료 스티커 신청';
+      } else {
+        goalText.innerHTML = `원래 <s>10건</s> → <b>오픈 이벤트 ${goal}건만</b> 달성해도 <b>① 입구 + ② 계산대 앞 + ③ 테이블 미니 스티커</b> 무료 발송 (${goal - cnt}건 남음)`;
+        if (tables) tables.disabled = true;
+        addr.disabled = true;
+        btn.disabled = true;
+        btn.textContent = '3건 달성 시 무료 신청';
+      }
+    }
+
+    function bumpCallCount() {
+      state.callCount += 1;
+      localStorage.setItem(K.callCount, String(state.callCount));
+      renderKit();
+    }
+
+    function togglePaidSticker() {
+      const box = document.getElementById('stickerPaidBox');
+      if (!box) return;
+      box.style.display = (box.style.display === 'none' || !box.style.display) ? 'block' : 'none';
+    }
+
+    function requestPaidSticker() {
+      const box = document.getElementById('stickerPaidBox');
+      if (box) box.style.display = 'none';
+      toast('실비 3,000원 즉시 발송 신청 접수 (예시)!');
+    }
+
+    function claimSticker() {
+      const tbl = (document.getElementById('stickerTables')?.value || '').trim();
+      const addr = document.getElementById('stickerAddr').value.trim();
+      if (!tbl) return toast('테이블 개수를 적어 주세요!');
+      if (!addr) return toast('받을 주소를 먼저 적어 주세요!');
+      state.stickerClaimed = true;
+      localStorage.setItem(K.stickerClaimed, '1');
+      localStorage.setItem('daeri_sticker_tables', tbl);
+      localStorage.setItem('daeri_sticker_addr', addr);
+      renderKit();
+      toast('무료 QR 키트 발송 신청 완료!');
+    }
+
+    function submitInquiry() {
+      const el = document.getElementById('inquiryInput');
+      const q = (el && el.value || '').trim();
+      if (!q) return toast('문의 내용을 적어 주세요!');
+      const list = loadJSON('daeri_inquiries', []);
+      list.unshift({ at: new Date().toISOString(), text: q, shop: state.shopId });
+      localStorage.setItem('daeri_inquiries', JSON.stringify(list.slice(0, 30)));
+      if (el) el.value = '';
+      toast('문의가 접수됐어요! (예시 — 실제 전송은 실서비스에서)');
+    }
+
+    function selectShopLink() {
+      const el = document.getElementById('shopLinkInput');
+      if (el) { el.focus(); el.select(); }
+      toast('점선 안 링크를 길게 눌러 복사하세요!');
+    }
+
+    function buildPrintSheetHTML() {
+      const qr = qrSvgMarkup();
+      const big = (tag, title) => `<div class="print-card"><div class="pc-tag">${tag}</div><div class="pc-title">${title}</div><div class="pc-sub">${state.shop} · 왔다대리</div>${qr}<div class="pc-rate">현금결제<span class="pc-pct">적립 7%</span></div><div class="pc-rate-sub">카드결제 5% 적립 · 회원 무료</div></div>`;
+      const mini = `<div class="print-card mini"><div class="pc-tag">테이블 미니</div><div class="pc-title">QR 찍고 왔다대리</div><div class="pc-sub">${state.shop}</div>${qr}<div class="pc-rate">현금결제<span class="pc-pct">적립 7%</span></div><div class="pc-rate-sub">카드결제 5% 적립</div></div>`;
+      return `<div class="print-sheet"><div class="print-grid">${big('입구 · 출입문용', '집 가기 전 왔다대리!')}${big('계산대 앞용', 'QR 찍고 바로 호출')}</div><div class="print-mini-grid">${mini}${mini}${mini}${mini}${mini}${mini}</div></div>`;
+    }
+
+    function openPrintSheet() {
+      const html = buildPrintSheetHTML();
+      document.getElementById('printPreview').innerHTML = html;
+      document.getElementById('printSheet').innerHTML = html;
+      document.getElementById('printOverlay').classList.add('show');
+    }
+
+    function doPrint() {
+      window.print();
+    }
+
+    function downloadSheet() {
+      const html = `<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>${state.shop} QR 시트</title><style>.print-sheet{border:1.5px dashed #111;background:#fff}.print-grid{display:grid;grid-template-columns:1fr 1fr}.print-mini-grid{display:grid;grid-template-columns:repeat(3,1fr);border-top:1.5px dashed #111}.print-card{border-left:1.5px dashed #111;padding:6mm 4mm;text-align:center;break-inside:avoid}.print-grid .print-card:first-child{border-left:0}.print-card.mini{border-top:1.5px dashed #111;padding:4mm 2mm}.print-mini-grid .print-card:nth-child(-n+3){border-top:0}.print-mini-grid .print-card:nth-child(3n+1){border-left:0}.pc-tag{display:inline-block;background:#ffd43b;color:#111;font-size:10px;font-weight:900;padding:2px 8px;border-radius:999px;margin-bottom:4px}.pc-title{font-size:18px;font-weight:900}.print-card.mini .pc-title{font-size:12px}.pc-sub{font-size:11px;color:#444;margin-bottom:6px}.print-card.mini .pc-sub{font-size:9px;margin-bottom:4px}.print-card svg{width:76%;max-width:170px;height:auto}.print-card.mini svg{width:80%;max-width:96px}.pc-foot{font-size:11px;font-weight:800;margin-top:6px}.print-card.mini .pc-foot{font-size:9px;margin-top:3px}.pc-rate{display:inline-block;margin-top:6px;background:#ffd43b;color:#111;border:1.5px solid #111;border-radius:999px;padding:3px 10px;font-size:10px;font-weight:800;line-height:1.1}.pc-rate .pc-pct{font-size:18px;font-weight:900;margin-left:3px}.print-card.mini .pc-rate{padding:2px 6px;font-size:8px;margin-top:4px}.print-card.mini .pc-rate .pc-pct{font-size:12px}.pc-rate-sub{font-size:9px;font-weight:700;color:#333;margin-top:3px}.print-card.mini .pc-rate-sub{font-size:7.5px;margin-top:2px}</style></head><body>${buildPrintSheetHTML()}</body></html>`;
+      const url = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+      const a = document.getElementById('sheetDownloadLink');
+      a.href = url;
+      a.download = `왔다대리-QR시트-${state.shop.replace(/\s+/g, '')}.html`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+      toast('인쇄용 QR 시트 파일이 저장됐어요!');
+    }
+
+    // ---- 진짜 QR 인코더 (byte mode · 버전3 29x29 · EC M · mask 0) ----
+    function qrMatrix(text) {
+      var SIZE = 29, DATA_CW = 44, EC_CW = 26;
+      var EXP = new Array(512), LOG = new Array(256), i, j, k;
+      var x = 1;
+      for (i = 0; i < 255; i++) { EXP[i] = x; LOG[x] = i; x <<= 1; if (x & 0x100) x ^= 0x11d; }
+      for (i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+      function mul(a, b) { if (!a || !b) return 0; return EXP[LOG[a] + LOG[b]]; }
+      function rsGen(n) {
+        var g = [1];
+        for (var i2 = 0; i2 < n; i2++) {
+          var ng = []; for (var t = 0; t <= g.length; t++) ng.push(0);
+          for (var j2 = 0; j2 < g.length; j2++) { ng[j2] ^= g[j2]; ng[j2 + 1] ^= mul(g[j2], EXP[i2]); }
+          g = ng;
+        }
+        return g;
+      }
+      function rsEc(data, n) {
+        var gen = rsGen(n);
+        var res = data.slice(); for (var t = 0; t < n; t++) res.push(0);
+        for (var i2 = 0; i2 < data.length; i2++) {
+          var c = res[i2];
+          if (c) for (var j2 = 1; j2 < gen.length; j2++) res[i2 + j2] ^= mul(gen[j2], c);
+        }
+        return res.slice(data.length);
+      }
+      var bytes = [];
+      for (i = 0; i < text.length; i++) bytes.push(text.charCodeAt(i) & 0xff);
+      var bits = [];
+      function push(v, n) { for (var t = n - 1; t >= 0; t--) bits.push((v >> t) & 1); }
+      push(4, 4); push(bytes.length, 8);
+      for (i = 0; i < bytes.length; i++) push(bytes[i], 8);
+      var capBits = DATA_CW * 8;
+      var term = Math.min(4, capBits - bits.length);
+      for (i = 0; i < term; i++) bits.push(0);
+      while (bits.length % 8) bits.push(0);
+      var cw = [];
+      for (i = 0; i < bits.length; i += 8) { var b = 0; for (k = 0; k < 8; k++) b = (b << 1) | bits[i + k]; cw.push(b); }
+      var pads = [0xEC, 0x11], pi = 0;
+      while (cw.length < DATA_CW) { cw.push(pads[pi % 2]); pi++; }
+      var m = [];
+      for (i = 0; i < SIZE; i++) { var row = []; for (j = 0; j < SIZE; j++) row.push(null); m.push(row); }
+      function finder(r0, c0) {
+        for (var dr = -1; dr <= 7; dr++) for (var dc = -1; dc <= 7; dc++) {
+          var r = r0 + dr, c = c0 + dc;
+          if (r < 0 || r >= SIZE || c < 0 || c >= SIZE) continue;
+          var inside = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
+          var border = inside && (dr === 0 || dr === 6 || dc === 0 || dc === 6);
+          var core = inside && dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4;
+          m[r][c] = !!(border || core);
+        }
+      }
+      finder(0, 0); finder(0, SIZE - 7); finder(SIZE - 7, 0);
+      for (i = 8; i < SIZE - 8; i++) { var tv = (i % 2 === 0); m[6][i] = tv; m[i][6] = tv; }
+      for (var dr2 = -2; dr2 <= 2; dr2++) for (var dc2 = -2; dc2 <= 2; dc2++) m[22 + dr2][22 + dc2] = (Math.max(Math.abs(dr2), Math.abs(dc2)) !== 1);
+      m[SIZE - 8][8] = true;
+      for (i = 0; i < 15; i++) {
+        if (i < 6) m[i][8] = false; else if (i < 8) m[i + 1][8] = false; else m[SIZE - 15 + i][8] = false;
+        if (i < 8) m[8][SIZE - i - 1] = false; else if (i < 9) m[8][15 - i - 1 + 1] = false; else m[8][15 - i - 1] = false;
+      }
+      var final = cw.concat(rsEc(cw, EC_CW));
+      var dbits = [];
+      for (i = 0; i < final.length; i++) for (k = 7; k >= 0; k--) dbits.push((final[i] >> k) & 1);
+      function masked(r, c) { return ((r + c) % 2 === 0); }
+      var idx = 0, up = true, c = SIZE - 1;
+      while (c > 0) {
+        if (c === 6) c -= 1;
+        for (var n = 0; n < SIZE; n++) {
+          var r = up ? SIZE - 1 - n : n;
+          for (var t = 0; t < 2; t++) {
+            var cc = c - t;
+            if (m[r][cc] === null && idx < dbits.length) {
+              var v = dbits[idx] === 1; idx++;
+              if (masked(r, cc)) v = !v;
+              m[r][cc] = v;
+            }
+          }
+        }
+        up = !up; c -= 2;
+      }
+      for (i = 0; i < SIZE; i++) for (j = 0; j < SIZE; j++) if (m[i][j] === null) m[i][j] = masked(i, j);
+      var v2 = 0 << 10, g2 = 0b10100110111;
+      for (i = 4; i >= 0; i--) if (v2 & (1 << (i + 10))) v2 ^= g2 << i;
+      var fb = ((0 << 10) | v2) ^ 0b101010000010010;
+      for (i = 0; i < 15; i++) {
+        var bit = ((fb >> i) & 1) === 1;
+        if (i < 6) m[i][8] = bit; else if (i < 8) m[i + 1][8] = bit; else m[SIZE - 15 + i][8] = bit;
+        if (i < 8) m[8][SIZE - i - 1] = bit; else if (i < 9) m[8][15 - i - 1 + 1] = bit; else m[8][15 - i - 1] = bit;
+      }
+      m[SIZE - 8][8] = true;
+      return m;
+    }
+
+    function qrSvgMarkup(size = 216) {
+      const link = shopLink();
+      const m = qrMatrix(link);
+      const n = m.length, pad = 3, vb = n + pad * 2;
+      let r = '';
+      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (m[y][x]) r += `<rect x="${x + pad}" y="${y + pad}" width="1" height="1"/>`;
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${vb} ${vb}" shape-rendering="crispEdges" aria-label="왔다대리 QR (${state.shopId})"><rect width="${vb}" height="${vb}" fill="#fff"/><g fill="#11151e">${r}</g></svg>`;
+    }
+
+    function drawBigQR() {
+      const el = document.getElementById('qrSvgWrap');
+      if (el) el.innerHTML = qrSvgMarkup();
+    }
+
+    function enterWithGPS() {
+      openGate();
+      state.gpsMode = true;
+      state.gps = null;
+      const sub = document.getElementById('gateShopSub');
+      if (sub) sub.textContent = '🏠 매장 밖(집·야외) · 지금 내 위치(GPS)로 출발지를 잡아요';
+      const lbl = document.getElementById('originLabel');
+      if (lbl) lbl.textContent = '📍 내 위치(GPS) · 출발지 자동 고정';
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            if (!state.gpsMode) return;
+            state.gps = { lat: pos.coords.latitude, lon: pos.coords.longitude };
+            toast('내 위치를 잡았어요! (' + state.gps.lat.toFixed(3) + ', ' + state.gps.lon.toFixed(3) + ')');
+          },
+          () => {
+            if (!state.gpsMode) return;
+            toast('위치 권한이 없어요 — 대신 가게 위치로 잡을게요');
+            state.gpsMode = false;
+          },
+          { enableHighAccuracy: true, timeout: 6000, maximumAge: 60000 }
+        );
+      } else {
+        state.gpsMode = false;
+      }
+      toast('매장 밖 호출: 회원은 첫 가입 가게로 자동 적립돼요!');
+    }
+
+    function openOwnerScreen(name) {
+      ['home', 'call', 'kit', 'manage', 'benefit'].forEach(k => {
+        const pane = document.getElementById('ownerPane-' + k);
+        if (pane) pane.style.display = (k === name) ? 'block' : 'none';
+      });
+      const bb = document.getElementById('ownerBackBar');
+      if (bb) bb.style.display = (name === 'home') ? 'none' : 'block';
+      if (name === 'kit') renderKit();
+    }
+    function switchOwnerMenu(name) { openOwnerScreen(name); }
+
+    let splashTimer = setTimeout(closeSplash, 5000);
+    function closeSplash() {
+      clearTimeout(splashTimer);
+      const sp = document.getElementById('splashOverlay');
+      if (sp) sp.classList.add('hide');
+    }
+
+    // Init
+    (function adoptShopFromUrl() {
+      try {
+        const sp = new URLSearchParams(location.search).get('s');
+        if (sp && /^WD-/.test(sp)) {
+          state.shopId = sp;
+          try { localStorage.setItem(K.shopId, sp); } catch (e) {}
+        }
+      } catch (e) {}
+    })();
+    applyShopCoords();
+    drawBigQR();
+    renderShop();
+    if (state.callerType === 'member' && state.member) {
+      state.dest = state.member.home;
+      state.fare = guessFare(state.member.home);
+      state.msgs = [{ who: 'bot', text: `반가워요 ${state.member.name}님! 도착지를 저장된 집('${state.member.home}')으로 자동 설정했어요.` }];
+      document.getElementById('destBadge').textContent = '집 자동 설정';
+      document.getElementById('destBadge').className = 'badge green';
+    } else {
+      state.msgs = [{ who: 'bot', text: `출발지는 ${state.shop}으로 고정돼 있어요. 도착지를 말하거나 적어 주세요.` }];
+    }
+    renderChat(); renderCallerUI(); renderSplit(); renderWallet(); renderSim(); renderKit();
+  </script>
+
+    <div id="netBanner" style="display:none; position:fixed; left:0; right:0; bottom:64px; z-index:99999; background:#b91c1c; color:#fff; text-align:center; padding:10px 14px; font-size:14px; font-weight:800; border-radius:12px; margin:0 10px;">지금 연결이 안 돼요 · 잠시 후 다시 시도하거나 사장님께 문의해 주세요</div>
+    <script>
+    (function () {
+      function upd() { var b = document.getElementById('netBanner'); if (!b) return; b.style.display = navigator.onLine === false ? 'block' : 'none'; }
+      window.addEventListener('online', upd);
+      window.addEventListener('offline', upd);
+      upd();
+      if ('serviceWorker' in navigator && location.protocol === 'https:') {
+        navigator.serviceWorker.register('./sw.js').catch(function () {});
+      }
+    })();
+    </script>
+</body>
+</html>
