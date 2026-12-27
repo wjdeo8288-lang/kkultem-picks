@@ -634,12 +634,13 @@
       <section class="card" id="destPickCard" style="display:block">
         <div class="card-title">
           <span>어디로 갈까요?</span>
-          <span class="badge blue" id="destBadge">도착지 미입력</span>
+          <span class="badge blue" id="destBadge" style="display:none"></span>
         </div>
-        <div style="display:flex; gap:8px;">
-          <button class="mic-big" id="micBtn" onclick="triggerVoiceSim()" style="flex:1; display:inline-flex; align-items:center; justify-content:center; gap:6px;"><svg class="v-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor" stroke="none"/><path d="M5 11a7 7 0 0 0 14 0"/><line x1="12" y1="18" x2="12" y2="21"/><line x1="9" y1="21" x2="15" y2="21"/></svg>말하기</button>
-          <button type="button" class="btn btn-ghost" style="flex:1; min-height:56px; font-size:15px; font-weight:800;" onclick="openMemberDestAddrFinder()">🔍 주소 찾기</button>
-        </div>
+        <button class="mic-big" id="micBtn" onclick="triggerVoiceSim()" style="width:100%; display:flex; align-items:center; justify-content:center; gap:8px; padding:12px 14px;">
+          <svg class="v-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor" stroke="none"/><path d="M5 11a7 7 0 0 0 14 0"/><line x1="12" y1="18" x2="12" y2="21"/><line x1="9" y1="21" x2="15" y2="21"/></svg>
+          <span>말하기</span>
+          <span style="font-size:11px; font-weight:600; color:var(--muted); margin-left:4px; line-height:1.2;">주변환경에 따라 인식을<br>못할수도 있어요</span>
+        </button>
         <div class="composer" style="margin-top:6px">
           <input class="input" id="chatInput" placeholder="동·아파트 이름을 적어 주세요" style="min-height:60px; font-size:18px" oninput="onDestInput(this.value)" onkeydown="if(event.key==='Enter') sendChat()" />
           <button class="send-btn" id="destConfirmBtn" style="min-height:60px; font-size:17px" onclick="sendChat()">확인</button>
