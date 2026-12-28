@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <title>왔다대리 정산 관리자</title>
-  <meta name="watdaeri-admin-version" content="v51" />
+  <meta name="watdaeri-admin-version" content="v52" />
   <meta name="theme-color" content="#FFD43B" />
   <meta name="robots" content="noindex,nofollow" />
   <link rel="icon" type="image/png" href="icon-192.png" />
@@ -327,6 +327,7 @@
       <button data-tab="ledger">② 정산 전표</button>
       <button data-tab="payout">③ 출금 신청</button>
       <button data-tab="policy">④ 정책 설정</button>
+      <button data-tab="fare">⑤ 🗺️ 지역별 단가·할증</button>
     </nav>
 
     <!-- ① 요약 & 시뮬레이터 -->
@@ -437,6 +438,29 @@
           <button id="btnPolicySave" class="btn btn-primary" type="button">정책 설정 저장</button>
         </div>
         <p id="policyMsg" class="msg" hidden></p>
+      </div>
+    </section>
+
+    <!-- ⑤ 지역별 단가·할증 -->
+    <section id="tab-fare" class="tab-pane" hidden>
+      <div class="card">
+        <div class="card-head"><h3>🚨 상황별 할증 스위치</h3><span class="badge gray" id="fareRuleCount"></span></div>
+        <p class="tiny" style="margin-bottom:10px">한 번 누르면 바로 켜지고 꺼져요. <b>기본 OFF</b>라 평상시에는 붙지 않아요. 기상청·음력 자동 연동은 없고 <b>관리자 수동 스위치</b>예요(연말연시 12/24~12/31은 켜면 해당 기간에만 자동 적용).</p>
+        <div id="fareSwitches" style="display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:8px;"></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>🕐 시간대·요일·상황별 할증 규칙</h3><span class="badge" id="fareAutoCount"></span></div>
+        <p class="tiny" style="margin-bottom:10px">비율(%)은 미터 요금에 곱하고, 정액(원)은 그대로 더해요. 천 원 단위 반올림 · KST 기준. 기본 ON은 피크(22~24시)·심야(00~04시)·새벽(04~06시) 3개뿐이에요.</p>
+        <div class="table-wrap" id="fareRulesTable"></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>🗺️ 전국 시·군·구 단가 <span class="badge gray" id="fareRegionCount"></span></h3><button class="btn btn-ghost btn-sm" id="btnFareReload" type="button">↻ 새로고침</button></div>
+        <p class="tiny" style="margin-bottom:10px">근거등급: <span class="badge green">업체 실측</span> <span class="badge blue">카카오 약관</span> <span class="badge gray">권역 추정</span> · [수정]을 누르면 단가·근거를 고쳐 저장할 수 있어요.</p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+          <select id="fareSidoFilter" class="input" style="max-width:190px; min-height:40px; padding:8px 10px;"></select>
+          <input id="fareSearch" class="input" placeholder="시·군·구 또는 코드 검색 (예: 아산, 해운대, 44200)" style="flex:1; min-width:180px; min-height:40px; padding:8px 10px;" />
+        </div>
+        <div class="table-wrap" id="fareRegionTable"></div>
       </div>
     </section>
   </section>
@@ -572,6 +596,7 @@ function showApp() {
   document.getElementById('btnRefresh').hidden = false;
   document.getElementById('btnLogout').hidden = false;
   renderAll();
+  loadFareConfig(true);
 }
 async function submitAuth() {
   const btn = document.getElementById('btnAuth');
@@ -1182,6 +1207,138 @@ function resetPolicyForm() {
   toast('기본값을 채웠어요 — 저장해야 적용돼요');
 }
 
+/* ---------- ⑤ 지역별 단가·할증 ---------- */
+let FARE = null;
+let FARE_SIDO = '';
+let FARE_Q = '';
+let FARE_EDIT = null;
+const FARE_SRC = { direct: ['green', '업체 실측'], kakao_tier: ['blue', '카카오 약관'], region_est: ['gray', '권역 추정'] };
+
+async function loadFareConfig(silent) {
+  const r = await rpc('wd_get_fare_config', {});
+  if (!r || !r.ok) { if (!silent) toast((r && r.message) || '지역 단가를 불러오지 못했어요', true); return; }
+  FARE = { regions: r.regions || [], rules: r.rules || [] };
+  renderFare();
+}
+function fareRuleTimeText(r) {
+  if (r.start_hour != null && r.end_hour != null) {
+    const days = (r.days_of_week && r.days_of_week.length) ? ' ' + r.days_of_week.map(function (d) { return '일월화수목금토'[d]; }).join('') : '';
+    return String(r.start_hour).padStart(2, '0') + '~' + String(r.end_hour).padStart(2, '0') + '시' + days;
+  }
+  if (r.start_month != null && r.end_month != null) return r.start_month + '/' + (r.start_day || 1) + '~' + r.end_month + '/' + (r.end_day || 31);
+  return '상시';
+}
+function renderFare() {
+  if (!FARE) return;
+  renderFareSwitches();
+  renderFareRules();
+  renderFareRegions();
+}
+function renderFareSwitches() {
+  const box = document.getElementById('fareSwitches'); if (!box) return;
+  const sw = FARE.rules.filter(function (r) { return r.category === 'weather' || r.category === 'season' || r.category === 'special' || r.category === 'day'; });
+  document.getElementById('fareRuleCount').textContent = '켜짐 ' + FARE.rules.filter(function (r) { return r.is_active; }).length + ' / ' + FARE.rules.length;
+  box.innerHTML = sw.map(function (r) {
+    const amt = [];
+    if (Number(r.rate_pct) > 0) amt.push('+' + Number(r.rate_pct) + '%');
+    if (Number(r.flat_add) > 0) amt.push('+' + Number(r.flat_add).toLocaleString('ko-KR') + '원');
+    return '<button type="button" data-fare-toggle="' + esc(r.rule_key) + '" class="btn ' + (r.is_active ? 'btn-green' : 'btn-ghost') + '" style="width:100%; justify-content:space-between; min-height:52px; padding:8px 12px; text-align:left;">' +
+      '<span style="display:flex; flex-direction:column; gap:2px;"><span style="font-size:13px; font-weight:800;">' + esc(r.label) + '</span><span style="font-size:11px; opacity:.8;">' + esc(amt.join(' · ') || '0원') + ' · ' + esc(fareRuleTimeText(r)) + '</span></span>' +
+      '<span class="badge ' + (r.is_active ? 'green' : 'gray') + '">' + (r.is_active ? 'ON' : 'OFF') + '</span></button>';
+  }).join('');
+}
+function renderFareRules() {
+  const box = document.getElementById('fareRulesTable'); if (!box) return;
+  document.getElementById('fareAutoCount').textContent = '자동 ON ' + FARE.rules.filter(function (r) { return r.is_auto && r.is_active; }).length + '개';
+  box.innerHTML = '<table><thead><tr><th>규칙</th><th>분류</th><th>시간·기간</th><th>비율(%)</th><th>정액(원)</th><th>상태</th><th></th></tr></thead><tbody>' +
+    FARE.rules.map(function (r) {
+      const id = esc(r.rule_key);
+      return '<tr data-rule="' + id + '">' +
+        '<td style="font-weight:800;">' + esc(r.label) + (r.is_auto ? ' <span class="badge blue">자동</span>' : '') + '</td>' +
+        '<td>' + esc({ time: '시간대', day: '요일', weather: '날씨', season: '시즌', special: '특수' }[r.category] || r.category) + '</td>' +
+        '<td>' + esc(fareRuleTimeText(r)) + '</td>' +
+        '<td><input class="input" id="frRate_' + id + '" type="number" min="0" max="200" step="1" value="' + Number(r.rate_pct) + '" style="width:74px; min-height:34px; padding:4px 8px;" /></td>' +
+        '<td><input class="input" id="frFlat_' + id + '" type="number" min="0" max="100000" step="1000" value="' + Number(r.flat_add) + '" style="width:92px; min-height:34px; padding:4px 8px;" /></td>' +
+        '<td><span class="badge ' + (r.is_active ? 'green' : 'gray') + '">' + (r.is_active ? 'ON' : 'OFF') + '</span></td>' +
+        '<td style="white-space:nowrap;"><button type="button" class="btn btn-primary btn-sm" style="width:auto;" data-fare-save="' + id + '">저장</button> ' +
+        '<button type="button" class="btn btn-ghost btn-sm" data-fare-toggle="' + id + '">' + (r.is_active ? '끄기' : '켜기') + '</button></td></tr>';
+    }).join('') + '</tbody></table>';
+}
+function sliceFareText(s) { return String(s || '추정').slice(0, 200); }
+function renderFareRegions() {
+  const box = document.getElementById('fareRegionTable'); if (!box) return;
+  const sel = document.getElementById('fareSidoFilter');
+  const sidos = [];
+  FARE.regions.forEach(function (r) { if (sidos.indexOf(r.sido) < 0) sidos.push(r.sido); });
+  if (!sel.dataset.filled) {
+    sel.innerHTML = '<option value="">전체 시·도</option>' + sidos.map(function (s) { return '<option value="' + esc(s) + '">' + esc(s) + '</option>'; }).join('');
+    sel.value = FARE_SIDO;
+    sel.dataset.filled = '1';
+  }
+  const q = FARE_Q.trim();
+  const rows = FARE.regions.filter(function (r) {
+    if (FARE_SIDO && r.sido !== FARE_SIDO) return false;
+    if (q && (r.sido + ' ' + r.sigungu + ' ' + r.code).indexOf(q) < 0) return false;
+    return true;
+  });
+  document.getElementById('fareRegionCount').textContent = rows.length + ' / ' + FARE.regions.length + '곳';
+  const head = '<table><thead><tr><th>코드</th><th>시·도</th><th>시·군·구</th><th>등급</th><th>기본요금</th><th>기본km</th><th>km당</th><th>외곽</th><th>근거</th><th></th></tr></thead><tbody>';
+  const body = rows.map(function (r) {
+    const src = FARE_SRC[r.source_type] || ['gray', r.source_type];
+    if (FARE_EDIT === r.code) {
+      const sy = ['direct', 'kakao_tier', 'region_est'].map(function (k) { return '<option value="' + k + '"' + (k === r.source_type ? ' selected' : '') + '>' + FARE_SRC[k][1] + '</option>'; }).join('');
+      return '<tr data-code="' + esc(r.code) + '" style="background:rgba(245,183,39,0.08);">' +
+        '<td>' + esc(r.code) + '</td><td>' + esc(r.sido) + '</td><td style="font-weight:800;">' + esc(r.sigungu) + '</td>' +
+        '<td><select class="input" id="feSrc" style="min-height:32px; padding:2px 6px;">' + sy + '</select></td>' +
+        '<td><input class="input" id="feBase" type="number" step="1000" value="' + Number(r.base_fare) + '" style="width:82px; min-height:32px; padding:2px 6px;" /></td>' +
+        '<td><input class="input" id="feBkm" type="number" step="0.5" value="' + Number(r.base_km) + '" style="width:58px; min-height:32px; padding:2px 6px;" /></td>' +
+        '<td><input class="input" id="fePkm" type="number" step="100" value="' + Number(r.per_km_fare) + '" style="width:74px; min-height:32px; padding:2px 6px;" /></td>' +
+        '<td><input class="input" id="feOuter" type="number" step="1000" value="' + Number(r.outer_surcharge) + '" style="width:74px; min-height:32px; padding:2px 6px;" /></td>' +
+        '<td><input class="input" id="feNote" value="' + esc(r.source_note || '') + '" style="min-width:240px; min-height:32px; padding:2px 6px;" /></td>' +
+        '<td style="white-space:nowrap;"><button type="button" class="btn btn-primary btn-sm" style="width:auto;" data-fare-regsave="' + esc(r.code) + '">저장</button> <button type="button" class="btn btn-ghost btn-sm" data-fare-regcancel="1">취소</button></td></tr>';
+    }
+    return '<tr data-code="' + esc(r.code) + '">' +
+      '<td>' + esc(r.code) + '</td><td>' + esc(r.sido) + '</td><td style="font-weight:800;">' + esc(r.sigungu) + '</td>' +
+      '<td>' + esc(r.tier || '-') + '</td>' +
+      '<td>' + Number(r.base_fare).toLocaleString('ko-KR') + '원</td><td>' + Number(r.base_km) + 'km</td><td>' + Number(r.per_km_fare).toLocaleString('ko-KR') + '원</td><td>' + (Number(r.outer_surcharge) > 0 ? '+' + Number(r.outer_surcharge).toLocaleString('ko-KR') + '원' : '-') + '</td>' +
+      '<td><span class="badge ' + src[0] + '">' + esc(src[1]) + '</span> <span class="tiny" title="' + esc(r.source_note || '') + '" style="display:inline-block; max-width:220px; overflow:hidden; text-overflow:ellipsis; vertical-align:middle;">' + esc(sliceFareText(r.source_note)) + '</span></td>' +
+      '<td><button type="button" class="btn btn-ghost btn-sm" data-fare-edit="' + esc(r.code) + '">수정</button></td></tr>';
+  }).join('');
+  box.innerHTML = head + body + '</tbody></table>';
+}
+async function toggleFareRule(key, next) {
+  const r = await rpc('wd_admin_toggle_surcharge', { p_rule_key: key, p_token: TOKEN, p_is_active: next });
+  if (!r || !r.ok) { toast((r && r.message) || '변경하지 못했어요', true); if (r && r.error === 'unauthorized') { TOKEN = ''; showAuth('로그인이 만료됐어요. 다시 로그인해 주세요.'); } return; }
+  toast('할증 ' + (next ? '켰어요' : '껐어요') + ' — ' + (r.rule ? r.rule.label : key));
+  await loadFareConfig(true);
+}
+async function saveFareRule(key) {
+  const rule = FARE.rules.find(function (x) { return x.rule_key === key; }); if (!rule) return;
+  const rate = num(document.getElementById('frRate_' + key).value, NaN);
+  const flat = num(document.getElementById('frFlat_' + key).value, NaN);
+  if (!isFinite(rate) || !isFinite(flat)) return toast('숫자를 확인해 주세요', true);
+  const r = await rpc('wd_admin_toggle_surcharge', { p_rule_key: key, p_token: TOKEN, p_is_active: rule.is_active, p_rate_pct: rate, p_flat_add: Math.round(flat) });
+  if (!r || !r.ok) { toast((r && r.message) || '저장하지 못했어요', true); return; }
+  toast('저장했어요 — ' + r.rule.label); await loadFareConfig(true);
+}
+async function saveFareRegion(code) {
+  const body = {
+    p_code: code, p_token: TOKEN,
+    p_base_fare: Math.round(num(document.getElementById('feBase').value, NaN)),
+    p_base_km: num(document.getElementById('feBkm').value, NaN),
+    p_per_km_fare: Math.round(num(document.getElementById('fePkm').value, NaN)),
+    p_outer_surcharge: Math.round(num(document.getElementById('feOuter').value, NaN)),
+    p_source_type: document.getElementById('feSrc').value,
+    p_source_note: document.getElementById('feNote').value
+  };
+  if (!isFinite(body.p_base_fare) || !isFinite(body.p_base_km) || !isFinite(body.p_per_km_fare) || !isFinite(body.p_outer_surcharge)) return toast('숫자를 확인해 주세요', true);
+  const r = await rpc('wd_admin_upsert_region_fare', body);
+  if (!r || !r.ok) { toast((r && r.message) || '저장하지 못했어요', true); return; }
+  FARE_EDIT = null;
+  toast(r.region.sigungu + ' 단가를 저장했어요');
+  await loadFareConfig(true);
+}
+
 /* ---------- events ---------- */
 function bind() {
   document.getElementById('btnAuth').addEventListener('click', submitAuth);
@@ -1203,9 +1360,10 @@ function bind() {
     if (!b) return;
     TAB = b.dataset.tab;
     document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x === b));
-    ['summary', 'ledger', 'payout', 'policy'].forEach(t => {
+    ['summary', 'ledger', 'payout', 'policy', 'fare'].forEach(t => {
       document.getElementById('tab-' + t).hidden = (t !== TAB);
     });
+    if (TAB === 'fare' && (!FARE || FARE_EDIT !== null)) loadFareConfig(true);
   });
 
   // simulator
@@ -1241,6 +1399,21 @@ function bind() {
 
   document.getElementById('btnPolicySave').addEventListener('click', savePolicy);
   document.getElementById('btnPolicyReset').addEventListener('click', resetPolicyForm);
+
+  const farePane = document.getElementById('tab-fare');
+  if (farePane) {
+    farePane.addEventListener('click', e => {
+      const tg = e.target.closest('[data-fare-toggle]');
+      if (tg) { const rule = (FARE && FARE.rules || []).find(x => x.rule_key === tg.dataset.fareToggle); if (rule) toggleFareRule(rule.rule_key, !rule.is_active); return; }
+      const sv = e.target.closest('[data-fare-save]'); if (sv) { saveFareRule(sv.dataset.fareSave); return; }
+      const ed = e.target.closest('[data-fare-edit]'); if (ed) { FARE_EDIT = ed.dataset.fareEdit; renderFareRegions(); return; }
+      const cd = e.target.closest('[data-fare-regcancel]'); if (cd) { FARE_EDIT = null; renderFareRegions(); return; }
+      const rs = e.target.closest('[data-fare-regsave]'); if (rs) { saveFareRegion(rs.dataset.fareRegsave); return; }
+    });
+    document.getElementById('fareSidoFilter').addEventListener('change', e => { FARE_SIDO = e.target.value; renderFareRegions(); });
+    document.getElementById('fareSearch').addEventListener('input', e => { FARE_Q = e.target.value || ''; renderFareRegions(); });
+    document.getElementById('btnFareReload').addEventListener('click', async () => { await loadFareConfig(); toast('새로 불러왔어요'); });
+  }
 }
 
 async function boot() {
