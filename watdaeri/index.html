@@ -4,8 +4,8 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <title>왔다대리</title>
-  <meta name="watdaeri-version" content="v52" />
-  <!-- watdaeri v52 (2026-12-28): 전국 시·군·구 대리 단가·시간대 할증·상황별 스위치(우천/폭설/연말/명절) · 요금 내역 한 줄 · 사장님 모드 로그인 첫 화면 + 간편 회원가입 -->
+  <meta name="watdaeri-version" content="v53" />
+  <!-- watdaeri v53 (2026-12-28): 🙋 내 정보(손님 전용) / 사장님 모드 ③ 매장 정산·관리(사장님 마일리지·현금 출금) / 회사 수익 계산기 → admin.html 분리 -->
   <link rel="manifest" href="manifest.webmanifest" />
   <meta name="theme-color" content="#FFD43B" />
   <link rel="icon" type="image/png" href="icon-192.png" />
@@ -775,7 +775,7 @@
           <button type="button" class="card" onclick="openOwnerScreen('manage')" style="margin:0; width:100%; text-align:left; cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:20px 18px;">
             <div>
               <div style="font-size:18px; font-weight:900; color:var(--text);">3. 매장 정산 · 관리</div>
-              <div style="font-size:13px; color:var(--muted); margin-top:4px;">2만 원↑ 출금 · 가게명 수정 · 대형 QR</div>
+              <div style="font-size:13px; color:var(--muted); margin-top:4px;">사장님 마일리지 · 2만 원↑ 현금 출금 · 가게명 수정</div>
             </div>
             <span style="font-size:22px; color:var(--muted);">›</span>
           </button>
@@ -803,21 +803,66 @@
       <div id="ownerPane-manage" style="display:none;">
       <div class="kpi-grid" style="margin-bottom:10px;">
         <div class="kpi">
-          <div class="k">우리 가게 누적 마일리지</div>
-          <div class="v" style="color:var(--accent)" id="ownerModeBal">16,800원</div>
+          <div class="k">사장님 마일리지 (2만↑ 출금)</div>
+          <div class="v" style="color:var(--accent)" id="walletOwnerBal">0원</div>
         </div>
         <div class="kpi">
           <div class="k">사장님 대신 호출 건수</div>
           <div class="v" style="color:var(--green)" id="ownerProxyCount">0건</div>
         </div>
       </div>
-      <div class="card" style="padding:12px 14px; display:flex; align-items:center; justify-content:space-between; gap:10px;">
-        <div style="min-width:0">
-          <div style="font-size:12px; color:var(--muted)">우리 가게 누적 3% 마일리지 (2만 원↑ 현금 출금)</div>
-          <div style="font-size:18px; font-weight:900; color:var(--accent);" id="heroOwnerBal">16,800원</div>
+
+      <section class="card" id="ownerWithdrawCard">
+        <div class="card-title">
+          <span>사장님 현금 출금</span>
+          <span class="badge" id="withdrawStatusBadge">20,000원부터 가능</span>
         </div>
-        <button class="btn btn-primary btn-sm" onclick="switchTab('wallet')">출금·내역</button>
-      </div>
+        <div style="font-size:13px; color:var(--muted);" id="withdrawGoalText"></div>
+        <div class="progress-wrap"><div class="progress-bar" id="withdrawProgress" style="width:0%"></div></div>
+        <div id="withdrawScheduleNote" style="margin-top:10px; padding:10px 12px; border-radius:12px; background:rgba(245,183,39,0.10); border:1px solid rgba(245,183,39,0.35); font-size:12.5px; color:var(--text); line-height:1.55;">
+          ⏰ <b>새벽 5시 이전 신청 → 당일 오전 9시 일괄 입금</b><br>
+          <span style="color:var(--muted); font-size:11.5px;">새벽 5시 이후 신청은 다음 날 오전 9시에 입금돼요 · 사장님 출금 수수료 0원</span>
+        </div>
+
+        <div id="ownerBankSaved" style="display:none; margin-top:10px; padding:12px; border-radius:12px; background:var(--surface-2); border:1px solid var(--line);">
+          <div style="font-size:11px; color:var(--muted);">받을 계좌 (등록됨)</div>
+          <div id="ownerBankSummary" style="font-size:14px; font-weight:900; margin-top:3px; line-height:1.45;"></div>
+          <div style="display:flex; gap:8px; margin-top:10px;">
+            <button type="button" class="btn btn-green" id="ownerUseBankBtn" onclick="requestWithdraw()" style="flex:1; min-height:48px; font-weight:900; padding:12px 8px;">이 계좌로 받기</button>
+            <button type="button" class="btn btn-ghost" id="ownerChangeBankBtn" onclick="openOwnerBankEdit()" style="flex:1; min-height:48px; font-weight:800; padding:12px 8px;">다른 계좌로 변경</button>
+          </div>
+        </div>
+
+        <div id="ownerBankForm" style="margin-top:10px;">
+          <div id="ownerBankFormTitle" class="sim-note" style="margin:0 0 8px;">첫 출금이에요 — 받을 계좌를 한 번만 등록해 주세요.</div>
+          <div class="field" style="margin-bottom:8px;">
+            <label>은행</label>
+            <input class="input" id="ownerBankName" placeholder="예: 토스뱅크 / 국민은행" />
+          </div>
+          <div class="field" style="margin-bottom:8px;">
+            <label>계좌번호</label>
+            <input class="input" id="ownerBankAccount" inputmode="numeric" placeholder="예: 1000-1234-5678" />
+          </div>
+          <div class="field" style="margin-bottom:10px;">
+            <label>예금주</label>
+            <input class="input" id="ownerBankHolder" placeholder="예: 홍길동 (사업자명 가능)" />
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn btn-green" id="withdrawBtn" onclick="requestWithdraw(true)" style="flex:1; min-height:48px; font-weight:900;">계좌 저장하고 출금 신청</button>
+            <button type="button" class="btn btn-ghost" id="ownerBankCancelBtn" onclick="cancelOwnerBankEdit()" style="display:none; flex:0 0 auto; min-height:48px;">취소</button>
+          </div>
+        </div>
+        <div class="sim-note">사장님 출금 수수료 0원 · 실입금 = 신청 금액 전액 (세금 처리는 추후 별도 안내)</div>
+      </section>
+
+      <section class="card">
+        <div class="card-title">
+          <span>🧾 사장님 정산 내역</span>
+          <span class="badge">대신호출 적립 · 출금 신청</span>
+        </div>
+        <div id="ownerHistoryList"></div>
+      </section>
+
       <section class="card">
         <div class="card-title">
           <span>매장 QR · 정산 관리</span>
@@ -828,7 +873,6 @@
           <button class="btn btn-ghost" onclick="switchTab('qr')">대형 QR 띄우기</button>
         </div>
         <div id="manageShopInfo" style="margin-top:10px; font-size:12px; color:var(--muted); line-height:1.6;"></div>
-        <button class="btn btn-green" style="margin-top:8px" onclick="switchTab('wallet')">2만 원↑ 출금 · 내역 보기</button>
         <a class="btn btn-ghost" style="margin-top:8px; text-decoration:none;" href="https://wjdeo8288-lang.github.io/kkultem-picks/watdaeri/driver.html" target="_blank" rel="noopener">🚕 기사님 앱(driver.html) 열기</a>
       </section>
       </div>
@@ -974,7 +1018,7 @@
       </div>
     </main>
 
-    <!-- TAB 4: 마일리지 · 출금 · 수익 계산기 -->
+    <!-- TAB 4: 🙋 내 정보 — 손님 전용 (내 정보 · 손님 마일리지 · 이용 내역 · 요금 규정) -->
     <main class="view" id="view-wallet">
       <div id="memberShopLine" style="font-size:12px; color:var(--muted); margin:2px 0 10px; line-height:1.5;"></div>
       <button type="button" class="btn btn-ghost btn-sm" style="margin:0 0 10px;" onclick="document.getElementById('rulesOverlay').classList.add('show')">📋 요금 · 결제 · 취소 규정 보기</button>
@@ -988,83 +1032,19 @@
         <button class="btn btn-ghost btn-sm" style="margin-top:10px" onclick="openChangePhone()">📱 아이디(휴대폰 번호) 변경</button>
         <button class="btn btn-ghost btn-sm" style="margin-top:10px; color:#ff8787;" onclick="openQuit()">🚪 회원 탈퇴</button>
       </section>
-      <div class="kpi-grid">
-        <div class="kpi">
-          <div class="k">손님 마일리지 (회원 전용)</div>
-          <div class="v" style="color:var(--green)" id="walletGuestBal">0원</div>
-          <div id="walletGuestNote" style="font-size:11px; color:var(--muted); margin-top:2px; line-height:1.4;">5,000원 이상 모이면 사용 가능 · 유효기간 2년 · 먼저 쌓인 순 차감</div>
-        </div>
-        <div class="kpi">
-          <div class="k">사장님 마일리지 (2만↑ 출금)</div>
-          <div class="v" style="color:var(--accent)" id="walletOwnerBal">0원</div>
-        </div>
-      </div>
-
-      <section class="card" id="ownerWithdrawCard">
+      <section class="card" id="guestPointCard">
         <div class="card-title">
-          <span>사장님 현금 출금</span>
-          <span class="badge" id="withdrawStatusBadge">20,000원부터 가능</span>
+          <span>🎁 손님 마일리지</span>
+          <span class="badge green">회원 전용</span>
         </div>
-        <div style="font-size:13px; color:var(--muted);" id="withdrawGoalText"></div>
-        <div class="progress-wrap"><div class="progress-bar" id="withdrawProgress" style="width:0%"></div></div>
-        <div id="withdrawScheduleNote" style="margin-top:10px; padding:10px 12px; border-radius:12px; background:rgba(245,183,39,0.10); border:1px solid rgba(245,183,39,0.35); font-size:12.5px; color:var(--text); line-height:1.55;">
-          ⏰ <b>새벽 5시 이전 신청 → 당일 오전 9시 일괄 입금</b><br>
-          <span style="color:var(--muted); font-size:11.5px;">새벽 5시 이후 신청은 다음 날 오전 9시에 입금돼요 · 사장님 출금 수수료 0원</span>
-        </div>
-
-        <div id="ownerBankSaved" style="display:none; margin-top:10px; padding:12px; border-radius:12px; background:var(--surface-2); border:1px solid var(--line);">
-          <div style="font-size:11px; color:var(--muted);">받을 계좌 (등록됨)</div>
-          <div id="ownerBankSummary" style="font-size:14px; font-weight:900; margin-top:3px; line-height:1.45;"></div>
-          <div style="display:flex; gap:8px; margin-top:10px;">
-            <button type="button" class="btn btn-green" id="ownerUseBankBtn" onclick="requestWithdraw()" style="flex:1; min-height:48px; font-weight:900; padding:12px 8px;">이 계좌로 받기</button>
-            <button type="button" class="btn btn-ghost" id="ownerChangeBankBtn" onclick="openOwnerBankEdit()" style="flex:1; min-height:48px; font-weight:800; padding:12px 8px;">다른 계좌로 변경</button>
-          </div>
-        </div>
-
-        <div id="ownerBankForm" style="margin-top:10px;">
-          <div id="ownerBankFormTitle" class="sim-note" style="margin:0 0 8px;">첫 출금이에요 — 받을 계좌를 한 번만 등록해 주세요.</div>
-          <div class="field" style="margin-bottom:8px;">
-            <label>은행</label>
-            <input class="input" id="ownerBankName" placeholder="예: 토스뱅크 / 국민은행" />
-          </div>
-          <div class="field" style="margin-bottom:8px;">
-            <label>계좌번호</label>
-            <input class="input" id="ownerBankAccount" inputmode="numeric" placeholder="예: 1000-1234-5678" />
-          </div>
-          <div class="field" style="margin-bottom:10px;">
-            <label>예금주</label>
-            <input class="input" id="ownerBankHolder" placeholder="예: 홍길동 (사업자명 가능)" />
-          </div>
-          <div style="display:flex; gap:8px;">
-            <button type="button" class="btn btn-green" id="withdrawBtn" onclick="requestWithdraw(true)" style="flex:1; min-height:48px; font-weight:900;">계좌 저장하고 출금 신청</button>
-            <button type="button" class="btn btn-ghost" id="ownerBankCancelBtn" onclick="cancelOwnerBankEdit()" style="display:none; flex:0 0 auto; min-height:48px;">취소</button>
-          </div>
-        </div>
-        <div class="sim-note">사장님 출금 수수료 0원 · 실입금 = 신청 금액 전액 (세금 처리는 추후 별도 안내)</div>
+        <div class="v" style="color:var(--green); font-size:28px; font-weight:900; letter-spacing:-0.02em;" id="walletGuestBal">0원</div>
+        <div id="walletGuestNote" style="font-size:11.5px; color:var(--muted); margin-top:4px; line-height:1.5;">5,000원 이상 모이면 사용 가능 · 유효기간 2년 · 먼저 쌓인 순 차감</div>
       </section>
 
       <section class="card">
         <div class="card-title">
-          <span>수익 계산기 (비회원 비중 포함)</span>
-          <span class="badge blue">20% 기준</span>
-        </div>
-        <div class="slider-head"><span>평균 요금</span><span id="simFareVal">20,000원</span></div>
-        <input type="range" id="simFare" min="15000" max="50000" step="5000" value="20000" oninput="renderSim()" />
-        <div class="slider-head"><span>월 전체 콜 수</span><span id="simCallsVal">500건</span></div>
-        <input type="range" id="simCalls" min="100" max="3000" step="100" value="500" oninput="renderSim()" />
-        <div class="slider-head"><span>비회원(그냥 타는 손님) 비중</span><span id="simNonMemberVal">40%</span></div>
-        <input type="range" id="simNonMember" min="0" max="100" step="10" value="40" oninput="renderSim()" />
-        <div style="background:var(--surface-2); border:1px solid var(--line); border-radius:14px; padding:14px; margin-top:10px;">
-          <div style="font-size:12px; color:var(--muted)">월 내 회사 순마진 (현금50:카드50, 직접발주 기준)</div>
-          <div style="font-size:24px; font-weight:900; color:var(--accent); margin:3px 0 4px;" id="simMonthlyNet">0원</div>
-          <div style="font-size:12px; color:var(--muted)" id="simPerCallLine"></div>
-        </div>
-      </section>
-
-      <section class="card">
-        <div class="card-title">
-          <span>호출 · 적립 내역</span>
-          <button class="btn btn-ghost btn-sm" onclick="addDemoOwnerCalls()">테스트 +3건</button>
+          <span>🚕 이용 내역</span>
+          <span class="badge">내 호출</span>
         </div>
         <div id="historyList"></div>
       </section>
@@ -1571,7 +1551,7 @@
         <span class="ico">🏪</span><span>사장님 모드</span>
       </button>
       <button class="nav-btn" id="nav-wallet" onclick="switchTab('wallet')">
-        <span class="ico">💰</span><span>정산·수익</span>
+        <span class="ico">🙋</span><span>내 정보</span>
       </button>
     </div>
   </nav>
@@ -1645,7 +1625,7 @@
       MIN_POINT_USE = numOr(s.min_point_use, MIN_POINT_USE);
       MIN_PAY_AFTER_POINT = numOr(s.min_pay_after_point, MIN_PAY_AFTER_POINT);
       INS_FEE_PER_CALL = numOr(s.ins_fee_per_call, INS_FEE_PER_CALL);
-      try { renderSplit(); renderWallet(); renderSim(); } catch (e) {}
+      try { renderSplit(); renderWallet(); } catch (e) {}
     }
     async function syncSettlementSettings() {
       if (typeof fetch !== 'function') return;
@@ -4444,11 +4424,10 @@
       }
       const mi = document.getElementById('manageShopInfo');
       if (mi) mi.innerHTML = `🔑 고유번호 <b style="color:var(--accent)">${state.shopId}</b><br>📍 ${state.shopAddr || '주소 미입력 — 가게명 수정에서 주소를 넣으면 지도·거리 계산에 연결돼요.'}<br>🗺️ 지도 기준 좌표: ${MAP_SHOP.lat.toFixed(5)}, ${MAP_SHOP.lon.toFixed(5)}`;
-      document.getElementById('heroOwnerBal').textContent = won(state.ownerBal);
       renderKit();
-      document.getElementById('ownerModeBal').textContent = won(state.ownerBal);
       renderOwnerScore();
-      document.getElementById('ownerProxyCount').textContent = state.history.filter(h => h.caller === 'proxy').length + '건';
+      const opc = document.getElementById('ownerProxyCount');
+      if (opc) opc.textContent = state.history.filter(h => h.caller === 'proxy').length + '건';
       document.getElementById('walletGuestBal').textContent = won(state.guestBal);
       const wgn = document.getElementById('walletGuestNote');
       if (wgn) wgn.textContent = (state.guestBal >= 5000 ? '5,000원 이상부터 사용할 수 있어요' : ('5,000원 이상 모이면 사용 가능 · ' + won(5000 - state.guestBal) + ' 더 모으면 돼요')) + ' · 유효기간 2년 · 먼저 쌓인 순 차감';
@@ -4466,41 +4445,38 @@
       const wub = document.getElementById('ownerUseBankBtn');
       if (wub) wub.disabled = remain > 0;
 
-      document.getElementById('historyList').innerHTML = state.history.map(h => {
-        if (h.pay === 'withdraw') {
-          return `<div class="list-item"><div><div class="main">사장님 출금 신청</div><div class="meta">${h.dest}</div></div><div class="amt" style="color:var(--red)">-${won(Math.abs(h.ownerPt))}</div></div>`;
-        }
-        return `<div class="list-item">
+      // 🙋 내 정보(손님 전용) 이용 내역 — 손님 호출만 보인다 (사장님 출금·대신호출은 사장님 모드 ③ 매장 정산·관리에서만)
+      const hl = document.getElementById('historyList');
+      if (hl) {
+        const guestHist = (state.history || []).filter(h => h && h.pay !== 'withdraw' && h.caller !== 'proxy');
+        hl.innerHTML = guestHist.length ? guestHist.map(h => `<div class="list-item">
           <div>
             <div class="main">${h.dest}</div>
-            <div class="meta">${h.time} · ${won(h.fare)} · ${h.caller === 'proxy' ? '사장님 대신호출' : (h.caller === 'nonmember' ? '비회원' : '회원')} (${h.pay === 'cash' ? '현금' : '카드'})</div>
+            <div class="meta">${h.time} · ${won(h.fare)} · ${h.caller === 'nonmember' ? '비회원' : '회원'} (${h.pay === 'cash' ? '현금' : '카드'})</div>
             <button type="button" class="btn btn-ghost btn-sm" style="margin-top:6px; padding:4px 10px; font-size:11px;" onclick="showReceipt('${h.id}')">🧾 거래내역서</button>
           </div>
           <div class="amt">
-            <div style="color:${h.guestPt ? 'var(--green)' : 'var(--muted)'}">손 ${h.guestPt ? '+' + won(h.guestPt) : '0원'}</div>
-            <div style="color:var(--blue); font-size:12px;">회사 +${won(h.net)}</div>
+            <div style="color:${h.guestPt ? 'var(--green)' : 'var(--muted)'}">${h.guestPt ? '적립 +' + won(h.guestPt) : '적립 0원'}</div>
           </div>
-        </div>`;
-      }).join('');
-    }
+        </div>`).join('') : '<div class="sim-note" style="margin:0">아직 이용 내역이 없어요. 대리 호출을 하면 여기에 쌓여요.</div>';
+      }
 
-    function renderSim() {
-      const f = Number(document.getElementById('simFare').value);
-      const calls = Number(document.getElementById('simCalls').value);
-      const nonRatio = Number(document.getElementById('simNonMember').value) / 100;
-
-      const gross = f * COMMISSION_RATE;
-      const owner = f * OWNER_PT_RATE;
-      const cardFeeAvg = f * CARD_FEE_RATE * 0.5;
-      const guestAvgIfMember = f * (GUEST_CASH_RATE * 0.5 + GUEST_CARD_RATE * 0.5);
-      const guestAvg = guestAvgIfMember * (1 - nonRatio);
-      const perCall = gross - owner - guestAvg - cardFeeAvg;
-
-      document.getElementById('simFareVal').textContent = won(f);
-      document.getElementById('simCallsVal').textContent = calls.toLocaleString('ko-KR') + '건';
-      document.getElementById('simNonMemberVal').textContent = Math.round(nonRatio * 100) + '%';
-      document.getElementById('simMonthlyNet').textContent = won(perCall * calls);
-      document.getElementById('simPerCallLine').textContent = `건당 평균 내 몫 ${won(perCall)} · 사장님 몫 ${won(owner)}`;
+      // 사장님 모드 ③ 매장 정산·관리 — 사장님 정산 내역 (대신호출·손님 호출의 사장님 적립 · 출금 신청)
+      const ohl = document.getElementById('ownerHistoryList');
+      if (ohl) {
+        ohl.innerHTML = (state.history || []).length ? state.history.map(h => {
+          if (h.pay === 'withdraw') {
+            return `<div class="list-item"><div><div class="main">사장님 출금 신청</div><div class="meta">${h.dest}</div></div><div class="amt" style="color:var(--red)">-${won(Math.abs(h.ownerPt))}</div></div>`;
+          }
+          return `<div class="list-item">
+            <div>
+              <div class="main">${h.dest}</div>
+              <div class="meta">${h.time} · ${won(h.fare)} · ${h.caller === 'proxy' ? '사장님 대신호출' : (h.caller === 'nonmember' ? '비회원' : '회원')} (${h.pay === 'cash' ? '현금' : '카드'})</div>
+            </div>
+            <div class="amt" style="color:var(--accent)">사장 +${won(h.ownerPt || 0)}</div>
+          </div>`;
+        }).join('') : '<div class="sim-note" style="margin:0">아직 정산 내역이 없어요.</div>';
+      }
     }
 
     // ---------- 0원 배포 키트 ----------
@@ -4975,7 +4951,7 @@
     } else {
       state.msgs = [{ who: 'bot', text: `출발지는 ${state.shop}으로 고정돼 있어요. 도착지를 말하거나 적어 주세요.` }];
     }
-    renderChat(); renderCallerUI(); renderSplit(); renderWallet(); renderSim(); renderKit(); renderMorningCard();
+    renderChat(); renderCallerUI(); renderSplit(); renderWallet(); renderKit(); renderMorningCard();
     try { restoreActiveCall(); } catch (e) { clearActiveCall(); }
     if (state.member && state.member.phone && typeof fetch === 'function') syncMemberFromServer();
     if (typeof fetch === 'function') syncOwnerBankFromServer();

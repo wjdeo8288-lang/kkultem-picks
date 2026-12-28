@@ -1,5 +1,5 @@
 // 왔다대리 서비스 워커 — 항상 네트워크에서 새 파일 받기, 실패 시 캐시로 화면 열기
-const CACHE = 'watdaeri-v5';
+const CACHE = 'watdaeri-v6';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './icon_thumb.png', './icon_fast.png', './watdaeri-print-mockup.png'];
 
 self.addEventListener('install', (e) => {
