@@ -4,19 +4,19 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <title>왔다대리 기사님</title>
-  <meta name="watdaeri-driver-version" content="v55" />
-  <meta name="theme-color" content="#FFD43B" />
+  <meta name="watdaeri-driver-version" content="v56" />
+  <meta name="theme-color" content="#000000" />
   <meta name="robots" content="noindex,nofollow" />
   <link rel="icon" type="image/png" href="icon-192.png" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <style>
+    /* ================= v56: OLED 리얼 블랙 야간·배터리 절약 테마 ================= */
     :root {
-      --bg: #0f131a; --surface: #171d27; --surface-2: #1f2735; --line: rgba(255,255,255,0.09);
-      --text: #f3f6fb; --muted: #98a4b8; --accent: #f5b727; --accent-ink: #16181e;
-      --green: #38d39f; --blue: #58a6ff; --red: #ff6b6b; --radius: 18px;
-    }
-    @media (prefers-color-scheme: light) {
-      :root { --bg:#f4f6fa; --surface:#ffffff; --surface-2:#f1f4f9; --line: rgba(20,30,50,0.10); --text:#141b26; --muted:#5c6a80; --accent:#f0a500; }
+      --bg: #000000; --surface: #0a0a0c; --surface-2: #111216; --surface-3: #17191f;
+      --line: #22252e; --line-2: #2d313c;
+      --text: #e8ecf2; --muted: #8c94a4; --accent: #f5c84c; --accent-ink: #17130a;
+      --green: #4ade9c; --mint: #5eead4; --blue: #6fb6ff; --red: #ff6b6b; --radius: 18px;
+      color-scheme: dark;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; }
@@ -84,25 +84,13 @@
     .spinner { display:none; }
 
     /* ================= v54 UI/UX 고도화 ================= */
-    html { color-scheme: dark; }
-    body {
-      background:
-        radial-gradient(760px 420px at 12% -8%, rgba(245,183,39,0.10), transparent 62%),
-        radial-gradient(700px 380px at 100% 0%, rgba(88,166,255,0.08), transparent 60%),
-        linear-gradient(180deg, #101623 0%, var(--bg) 40%, #0b0f16 100%);
-      background-attachment: fixed;
-    }
-    @media (prefers-color-scheme: light) {
-      html { color-scheme: light; }
-      body { background: linear-gradient(180deg, #ffffff 0%, var(--bg) 42%, #eef2f7 100%); }
-      .card { box-shadow: 0 8px 22px rgba(16,24,40,0.08); }
-    }
+    html { color-scheme: dark; background: #000000; }
+    body { background: #000000; color: var(--text); }
     .app { max-width: 600px; padding: 16px 16px 0; }
     .topbar { margin-bottom: 14px; }
     .brand-mark { width: 42px; height: 42px; border-radius: 14px; font-size: 20px; box-shadow: 0 6px 16px rgba(245,183,39,0.25); }
     .brand h1 { font-size: 18px; }
-    .card { border-radius: 20px; padding: 18px; border-color: rgba(255,255,255,0.10); background-image: linear-gradient(180deg, rgba(255,255,255,0.035), rgba(255,255,255,0) 40%); }
-    @media (prefers-color-scheme: light) { .card { background-image: none; } }
+    .card { border-radius: 20px; padding: 18px; border-color: #22252e; background-color: var(--surface); background-image: none; }
     .card-head h3 { font-size: 16px; letter-spacing: -0.01em; }
     .badge { padding: 4px 10px; font-size: 11.5px; }
     .badge.pending { background: rgba(245,183,39,0.16); color: var(--accent); }
@@ -112,15 +100,13 @@
     .badge.canceled { background: rgba(255,107,107,0.16); color: var(--red); }
     .btn { border-radius: 15px; letter-spacing: -0.01em; }
     .btn-primary { background: linear-gradient(135deg, #ffd95a 0%, #f5b727 55%, #e09a10 100%); color: #17130a; box-shadow: 0 8px 20px rgba(245,183,39,0.22); }
-    .btn-ghost { background: rgba(255,255,255,0.045); }
-    @media (prefers-color-scheme: light) { .btn-ghost { background: var(--surface-2); } }
-    .input { background: rgba(255,255,255,0.05); border-color: rgba(255,255,255,0.12); }
-    @media (prefers-color-scheme: light) { .input { background: #fff; } }
+    .btn-ghost { background: #0d0e11; border-color: #22252e; color: var(--text); }
+    .input { background: #0d0e11; border-color: #22252e; color: var(--text); }
     .tabs { padding: 5px; border-radius: 16px; position: sticky; top: 6px; z-index: 20; box-shadow: 0 8px 20px rgba(0,0,0,0.18); }
     .tabs button { padding: 11px 6px; border-radius: 12px; }
     .tabs button.on { background: var(--accent); color: var(--accent-ink); box-shadow: none; }
     .hero-bal { font-size: 38px; letter-spacing: -0.03em; }
-    .call-card { border-radius: 16px; padding: 15px; border-color: rgba(255,255,255,0.10); background-image: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0) 45%); transition: border-color .15s ease, transform .12s ease; }
+    .call-card { border-radius: 16px; padding: 15px; border-color: #22252e; background-color: var(--surface-2); background-image: none; transition: border-color .15s ease, transform .12s ease; }
     .call-card.is-new { border-color: rgba(245,183,39,0.75); box-shadow: 0 0 0 1px rgba(245,183,39,0.35), 0 10px 24px rgba(0,0,0,0.25); animation: newCallPulse 1.2s ease-in-out 2; }
     @keyframes newCallPulse { 0%,100% { box-shadow: 0 0 0 1px rgba(245,183,39,0.35), 0 10px 24px rgba(0,0,0,0.25); } 50% { box-shadow: 0 0 0 5px rgba(245,183,39,0.12), 0 10px 24px rgba(0,0,0,0.25); } }
     .call-route { font-size: 14.5px; }
@@ -137,7 +123,7 @@
     /* ================= v55: 상황실 · 취소 페널티 ================= */
     .overlay { display: none; position: fixed; inset: 0; z-index: 80; background: rgba(5,8,14,0.74); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); align-items: center; justify-content: center; padding: 12px; overflow-x: hidden; overflow-y: auto; }
     .overlay.show { display: flex; }
-    .overlay .sheet { width: calc(100vw - 24px); max-width: 420px; box-sizing: border-box; margin: 0 auto; background: var(--surface); border: 1px solid rgba(255,255,255,0.13); border-radius: 22px; padding: 18px 16px 16px; box-shadow: 0 24px 60px rgba(0,0,0,0.55); max-height: 88vh; overflow-y: auto; overflow-x: hidden; }
+    .overlay .sheet { width: calc(100vw - 24px); max-width: 420px; box-sizing: border-box; margin: 0 auto; background: #0a0a0c; border: 1px solid #22252e; border-radius: 22px; padding: 18px 16px 16px; box-shadow: 0 24px 60px rgba(0,0,0,0.55); max-height: 88vh; overflow-y: auto; overflow-x: hidden; }
     .overlay .sheet h3 { margin: 0 0 6px; font-size: 19px; font-weight: 900; }
     .overlay .sheet .s-sub { margin: 0 0 12px; font-size: 12.5px; color: var(--muted); line-height: 1.5; }
     .penalty-banner { display: none; padding: 11px 13px; border-radius: 14px; font-size: 13px; font-weight: 800; line-height: 1.5; margin-bottom: 10px; }
@@ -155,6 +141,55 @@
     .call-actions .btn { width: 100%; }
     #topActions .btn { white-space: nowrap; flex-shrink: 0; padding-left: 10px; padding-right: 10px; }
     .sos-call-link { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 50px; border-radius: 14px; background: var(--green); color: #081c15; font-weight: 900; font-size: 15px; text-decoration: none; margin-bottom: 10px; }
+
+    /* ================= v56: 베타 게이지 · 이동수단 · 건의함 · AI 상황실 · 112 ================= */
+    body { background: #000000 !important; }
+    .tabs { background: var(--surface-2); border: 1px solid #22252e; box-shadow: none; }
+    .note-box { background: rgba(245,200,76,0.07); border-color: rgba(245,200,76,0.30); }
+    .toast { background: #111216; border: 1px solid #22252e; }
+    .brand-mark { box-shadow: none; }
+    .brand h1 { font-size: 17px; }
+    #topActions .btn { white-space: nowrap; flex-shrink: 0; padding-left: 9px; padding-right: 9px; font-size: 12px; }
+    .beta-card { border-color: #2b2f3a; }
+    .beta-head-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+    .beta-head-line h3 { margin: 0; font-size: 15px; font-weight: 900; }
+    .beta-gauge-title { font-size: 13px; font-weight: 800; color: var(--text); line-height: 1.45; }
+    .beta-gauge-title b { color: var(--accent); }
+    .beta-progress { height: 10px; border-radius: 999px; background: #17191f; overflow: hidden; margin: 7px 0 6px; }
+    .beta-bar { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #1f9d6b 0%, #5eead4 100%); transition: width .25s ease; }
+    .beta-done .beta-bar { background: linear-gradient(90deg, #f5c84c 0%, #5eead4 100%); }
+    .beta-note { font-size: 11.5px; color: var(--muted); line-height: 1.55; }
+    .beta-note b { color: var(--text); }
+    .mobility-box { margin-top: 10px; padding-top: 10px; border-top: 1px dashed #22252e; }
+    .mobility-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
+    .mobility-seg button { min-height: 42px; border-radius: 11px; border: 1.5px solid #22252e; background: #0d0e11; color: var(--muted); font-size: 12px; font-weight: 800; cursor: pointer; padding: 6px 4px; line-height: 1.3; }
+    .mobility-seg button.on { border-color: var(--mint); color: var(--mint); background: rgba(94,234,212,0.08); }
+    .mob-badge { display: inline-flex; align-items: center; gap: 3px; padding: 3px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 800; background: rgba(94,234,212,0.12); color: var(--mint); white-space: nowrap; }
+    .mob-badge.warn { background: rgba(255,107,107,0.14); color: #ffb3b3; }
+    .fb-cats { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
+    .fb-cat { min-height: 42px; border-radius: 11px; border: 1.5px solid #22252e; background: #111216; color: var(--text); font-size: 12.5px; font-weight: 800; cursor: pointer; }
+    .fb-cat.on { border-color: var(--accent); color: var(--accent); background: rgba(245,200,76,0.10); }
+    .fb-anon { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 700; color: var(--muted); margin: 2px 0 10px; cursor: pointer; }
+    .fb-anon input { width: 18px; height: 18px; accent-color: var(--accent); }
+    textarea.input { resize: vertical; min-height: 84px; line-height: 1.5; font-family: inherit; }
+    .btn-112 { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 58px; border: 1.5px solid #ff6b6b; border-radius: 14px; background: linear-gradient(135deg, #7f1d1d 0%, #b91c1c 100%); color: #fff; padding: 9px 12px; cursor: pointer; margin-bottom: 10px; text-align: left; }
+    .btn-112 .b112-ico { font-size: 24px; flex-shrink: 0; }
+    .btn-112 .b112-t { display: block; font-size: 15px; font-weight: 900; }
+    .btn-112 .b112-s { display: block; font-size: 10.5px; font-weight: 700; color: #ffdada; line-height: 1.35; margin-top: 1px; }
+    .ai-guide { border: 1px solid #2b2f3a; border-radius: 14px; background: #0d0e12; padding: 11px 12px; margin-bottom: 10px; }
+    .ai-guide .ai-head { font-size: 12px; font-weight: 900; color: var(--mint); margin-bottom: 6px; }
+    .ai-guide .ai-body { font-size: 12px; color: var(--text); line-height: 1.6; }
+    .ai-guide ol { margin: 0; padding-left: 18px; }
+    .ai-guide li { margin-bottom: 4px; }
+    .ai-guide li b { color: var(--accent); }
+    .ai-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .ai-actions .btn { width: auto; min-height: 36px; padding: 6px 10px; font-size: 11.5px; border-radius: 10px; }
+    .ai-timer { display: none; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; padding: 8px 10px; border-radius: 11px; background: rgba(255,107,107,0.10); border: 1px solid rgba(255,107,107,0.4); }
+    .ai-timer.show { display: flex; }
+    #sosTimerDisplay { font-size: 20px; font-weight: 900; color: #ffb3b3; letter-spacing: 1px; font-variant-numeric: tabular-nums; }
+    .pkg-box { margin: 0 0 10px; padding: 10px 11px; border-radius: 12px; background: #0d0e11; border: 1px solid #22252e; color: #e8ecf2; font-size: 11.5px; line-height: 1.55; white-space: pre-wrap; word-break: break-all; max-height: 38vh; overflow-y: auto; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .btn-112-call { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 56px; border-radius: 14px; background: #dc2626; color: #fff; font-size: 18px; font-weight: 900; text-decoration: none; margin-bottom: 8px; }
+    .sos112-sheet { border-color: #ff6b6b !important; }
   </style>
 </head>
 <body>
@@ -174,9 +209,10 @@
 
   <!-- ===== 가입 / 로그인 ===== -->
   <section id="authView">
-    <div class="card">
-      <div class="card-head"><h3>🎉 얼리버드 기사님 모집</h3><span class="badge green">월 이용료 0원</span></div>
-      <p class="tiny" style="margin:0">2027년 1월 말까지 가입하면 <b>평생 월 이용료 0원</b>(이후 가입은 월 10,000원). 수수료는 20% 그대로, 출금은 3만 원 이상 · 하루 1회 무료예요.</p>
+    <div class="card" id="betaIntroCard">
+      <div class="card-head"><h3>🧪 베타테스터 1기 모집</h3><span class="badge green">월 이용료 0원</span></div>
+      <p class="tiny" style="margin:0">2027년 1월 말까지 <b>베타테스터 1기(시범 운영)</b>로 가입하면 <b>평생 월 이용료 0원</b>(이후 가입은 월 10,000원). 수수료는 20% 그대로, 출금은 3만 원 이상 · 하루 1회 무료예요.</p>
+      <p class="tiny" style="margin:8px 0 0;">🙏 시범 운영 초기라 콜이 적거나 오류가 있을 수 있어요. 양해 부탁드려요! 기간 내 <b>실운행 10콜</b>을 달성하면 <b>평생 출금 수수료 무료</b> 혜택을 드려요(잦은 취소 페널티 기간 제외).</p>
     </div>
 
     <div class="seg" id="authSeg">
@@ -217,7 +253,26 @@
           <div style="font-size:12px; color:var(--muted);" id="drvHello">기사님</div>
           <div style="font-size:16px; font-weight:900;" id="drvName">-</div>
         </div>
-        <span class="badge green" id="drvTier">얼리버드 · 월 0원</span>
+        <span class="badge green" id="drvTier">🧪 베타테스터 1기 · 월 0원</span>
+      </div>
+    </div>
+
+    <!-- 🧪 베타테스터 1기 · 10콜 달성 게이지 + 내 이동수단 + 건의함 (v56) -->
+    <div class="card beta-card" id="betaCard">
+      <div class="beta-head-line">
+        <h3>🧪 베타테스터 1기 <span class="badge green">시범 운영</span></h3>
+        <button type="button" class="btn btn-ghost btn-sm" id="btnOpenFeedback" onclick="openFeedback()">📝 건의함</button>
+      </div>
+      <div class="beta-gauge-title" id="betaGaugeTitle">🧪 베타테스터 1기 · 실운행 10콜 달성 게이지 (현재 <b id="betaGaugeCount">0/10</b>)</div>
+      <div class="beta-progress"><div class="beta-bar" id="betaGaugeBar"></div></div>
+      <div class="beta-note" id="betaGaugeNote">기간 내 실운행 10콜을 완료하면 <b>평생 출금 수수료 무료</b>! (단, 잦은 취소 페널티 기간에는 제외)</div>
+      <div class="beta-note" style="margin-top:6px;">🙏 시범 운영 초기라 콜이 적거나 오류가 있을 수 있어요. 불편한 점은 <b>📝 건의함</b>으로 비공개 접수해 주시면 바로 고치겠습니다.</div>
+      <div class="mobility-box">
+        <div class="beta-note">🛵 내 이동수단 <span id="mobilityNow" style="color:var(--mint); font-weight:800;">도보·대중교통</span> · 콜 카드에 표시돼요</div>
+        <div class="mobility-seg" id="mobilitySeg">
+          <button type="button" data-mob="walk" class="on" onclick="setMobility('walk')">🚶 도보·대중교통</button>
+          <button type="button" data-mob="kickboard" onclick="setMobility('kickboard')">🛴 전동킥보드·외발휠</button>
+        </div>
       </div>
     </div>
 
@@ -279,7 +334,9 @@
             · 단순 취소 <b>하루 3회 또는 주간 누적 5회</b>: 당일 배차 제한 + <b>1개월간 무료 출금(하루 1회 0원) 혜택 제외 — 출금 시마다 건당 500원</b><br>
             · 정당 사유(손님 연락 두절·노쇼 / 만취·차량 문제 / 무단 경유·요금 실랑이)는 페널티 없음<br>
             · 손님 취소 수수료: 배정 전·배정 후 5분 내 무료 · 5분 후 3,000원 (배정 후 5분 경과 취소·노쇼 주간 3회 시 24시간 호출 제한)<br>
-            · 안전: 전동킥보드·외발휠 등 이동수단 적재 및 동승 불가 (차량에는 사람만 탑승)
+            · 안전: 전동킥보드·외발휠 등 이동수단 적재 및 동승 불가 (차량에는 사람만 탑승) · 고객이 ‘킥보드·외발휠 없는 기사님’을 요청한 콜은 카드에 표시돼요<br>
+            · 🧪 베타테스터 1기: 기간 내 실운행 10콜 달성 시 <b>평생 출금 수수료 무료</b> (단, 잦은 취소 페널티 기간 제외)<br>
+            · 🛵 내 이동수단 설정(도보·대중교통 / 전동킥보드·외발휠)은 콜 카드와 고객 요청에 표시돼요
           </div>
         </details>
       </div>
@@ -291,11 +348,12 @@
   </section>
 </div>
 
-<!-- MODAL: 📞 상황실 연결 / 신고 (v55) -->
+<!-- MODAL: 📞 AI 상황실 연결 / 신고 (v55 → v56 AI 1차 응대 · 112) -->
 <div class="overlay" id="sosOverlay" onclick="if(event.target===this) closeSos()">
   <div class="sheet">
-    <h3>📞 상황실 연결 / 신고</h3>
+    <h3>📞 AI 상황실 · 긴급 신고</h3>
     <p class="s-sub" id="sosCallInfo">진행 중인 콜 정보가 여기에 표시돼요.</p>
+    <button type="button" class="btn-112" id="sos112Btn" onclick="emergency112()"><span class="b112-ico">🚨</span><span><span class="b112-t">112 긴급 신고</span><span class="b112-s">교통사고·폭언·폭행·위협 → 원터치 전화 + 증거 패키지 자동 생성 · 서버 기록</span></span></button>
     <a id="sosCallLink" class="sos-call-link" href="tel:05000000000">📞 상황실 전화 연결 · 050-0000-0000</a>
     <div class="tiny" style="margin:-4px 0 10px; text-align:center;" id="sosTelNote">기본 안내 번호예요 · 운영 설정 번호가 있으면 그 번호로 연결돼요</div>
     <div style="font-size:12px; font-weight:800; color:var(--muted); margin-bottom:6px;">빠른 사유 선택</div>
@@ -303,13 +361,53 @@
       <button type="button" class="sos-reason" data-kind="fault" data-reason="손님 연락 두절(노쇼)" onclick="pickSosReason(this)">📵 손님 연락 두절<br>(노쇼)</button>
       <button type="button" class="sos-reason" data-kind="fault" data-reason="무단 경유·요금 실랑이" onclick="pickSosReason(this)">💬 무단 경유·<br>요금 실랑이</button>
       <button type="button" class="sos-reason" data-kind="fault" data-reason="만취·차량 문제" onclick="pickSosReason(this)">🍺 만취·<br>차량 문제</button>
+      <button type="button" class="sos-reason" data-kind="fault" data-reason="경로 이탈·목적지 변경" onclick="pickSosReason(this)">🛣️ 경로 이탈·<br>목적지 변경</button>
       <button type="button" class="sos-reason simple" data-kind="simple" data-reason="기사 사정으로 취소(단순 취소)" onclick="pickSosReason(this)">↩️ 기사 사정으로<br>취소(단순 취소)</button>
-      <button type="button" class="sos-reason" data-kind="other" data-reason="기타 문의" onclick="pickSosReason(this)" style="grid-column:1 / -1;">❓ 기타 문의</button>
+      <button type="button" class="sos-reason" data-kind="other" data-reason="기타 문의" onclick="pickSosReason(this)">❓ 기타 문의</button>
     </div>
     <div class="sos-note" id="sosPenaltyNote">사유를 고르면 처리 방법과 페널티 안내가 여기에 표시돼요.</div>
+    <div class="ai-guide" id="sosAiGuide">
+      <div class="ai-head">🤖 AI 상황실 1차 응대</div>
+      <div class="ai-body" id="sosAiBody">상황을 고르면 지금 바로 할 일을 단계별로 안내해 드려요.</div>
+      <div class="ai-actions" id="sosAiActions"></div>
+      <div class="ai-timer" id="sosTimerRow"><span id="sosTimerDisplay">03:00</span><button type="button" class="btn btn-ghost btn-sm" onclick="sosTimerStop()">타이머 정지</button></div>
+      <input type="file" id="sosPhotoInput" accept="image/*" capture="environment" style="display:none" onchange="onSosPhoto(this)" />
+      <div class="tiny" id="sosEvidenceLine" style="margin-top:6px; display:none;"></div>
+    </div>
     <div class="field"><label for="sosMemo">상황실에 전할 메모 (선택)</label><input class="input" id="sosMemo" placeholder="예: 3층 호프집 앞 / 손님 전화 3회 받지 않음" /></div>
     <button type="button" class="btn btn-primary" id="sosSubmitBtn" onclick="submitSos()">상황실에 즉시 접수하기</button>
     <button type="button" class="btn btn-ghost" style="margin-top:8px;" onclick="closeSos()">닫기</button>
+  </div>
+</div>
+
+<!-- MODAL: 🚨 112 긴급 신고 증거 패키지 (v56) -->
+<div class="overlay" id="sos112Overlay" style="z-index:90" onclick="if(event.target===this) close112()">
+  <div class="sheet sos112-sheet">
+    <h3>🚨 112 긴급 신고 · 증거 패키지</h3>
+    <p class="s-sub">아래 <b>증거 패키지</b>가 자동으로 만들어지고 서버에 즉시 기록돼요. 112로 전화하면서 그대로 읽거나 복사해 두세요.</p>
+    <pre class="pkg-box" id="sos112Package"></pre>
+    <a id="sos112CallLink" class="btn-112-call" href="tel:112">📞 112 지금 전화 연결</a>
+    <button type="button" class="btn btn-primary" id="sos112CopyBtn" onclick="copy112Package()">📋 증거 패키지 원터치 복사</button>
+    <div class="tiny" id="sos112LogStatus" style="margin:8px 0 10px;">서버에 긴급 기록 준비 중…</div>
+    <button type="button" class="btn btn-ghost" onclick="close112()">닫기 (상황실로 돌아가기)</button>
+  </div>
+</div>
+
+<!-- MODAL: 📝 비공개 건의함 / 불만사항 접수 (v56) -->
+<div class="overlay" id="feedbackOverlay" onclick="if(event.target===this) closeFeedback()">
+  <div class="sheet">
+    <h3>📝 비공개 건의함</h3>
+    <p class="s-sub">불만사항·불편·기능 건의를 <b>비공개</b>로 접수해요. 운영자(상황실)만 확인합니다. 시범 운영 초기라 작은 불편도 큰 도움이 돼요!</p>
+    <div class="fb-cats" id="fbCats">
+      <button type="button" class="fb-cat on" data-cat="요금·정산" onclick="pickFbCat(this)">💰 요금·정산</button>
+      <button type="button" class="fb-cat" data-cat="배차·앱 오류" onclick="pickFbCat(this)">🚕 배차·앱 오류</button>
+      <button type="button" class="fb-cat" data-cat="기능 건의" onclick="pickFbCat(this)">💡 기능 건의</button>
+      <button type="button" class="fb-cat" data-cat="기타" onclick="pickFbCat(this)">📌 기타</button>
+    </div>
+    <label class="fb-anon"><input type="checkbox" id="fbAnon" checked /> 익명으로 접수 (기사 이름·전화번호 숨김)</label>
+    <div class="field"><label for="fbText">내용</label><textarea class="input" id="fbText" rows="3" maxlength="500" placeholder="예: 출금 수수료가 화면과 다르게 나와요 / 앱이 가끔 멈춰요"></textarea></div>
+    <button type="button" class="btn btn-primary" id="fbSubmitBtn" onclick="submitFeedback()">비공개로 접수하기</button>
+    <button type="button" class="btn btn-ghost" style="margin-top:8px;" onclick="closeFeedback()">닫기</button>
   </div>
 </div>
 
@@ -317,11 +415,11 @@
 
 <script>
 /* ============================================================
-   왔다대리 기사님 앱 (2026-12-28 · v55)
+   왔다대리 기사님 앱 (2026-12-28 · v56)
+   · OLED 리얼 블랙 테마 · 베타테스터 1기 10콜 게이지 · 이동수단 설정
+   · 비공개 건의함 · AI 상황실 1차 응대 · 112 긴급 신고 증거 패키지
    · 같은 Supabase(watdaeri) DB · anon publishable 키 + wd_driver_* RPC
-   · 손님/사장님 index.html 에서 부른 콜(calls.status='requested') 이 여기 대기 콜로 바로 올라온다.
-   · 미니앱 환경은 외부 네트워크가 차단돼 fetch 가 실패한다 → 안내 배너 + 웹 driver.html 링크.
-   ============================================================ */
+   * ============================================================ */
 const SB_URL = 'https://cqbdqdhttthebbntuore.supabase.co';
 const SB_KEY = 'sb_publishable_sLuJyjHkPmUGhZWlKQVBHg_hxJBljKK';
 const DRIVER_KEY = 'wd_driver_profile';
@@ -339,6 +437,24 @@ let SOS_KIND = '';
 let SOS_REASON = '';
 const SITUATION_TEL_DEFAULT = '05000000000';   // 기본 안내 번호(050-0000-0000)
 const SITUATION_TEL_KEY = 'wd_situation_tel';
+/* ---------- v56 ---------- */
+const MOBILITY_KEY = 'wd_driver_mobility';
+const BETA_GOAL = 10;
+const FB_OUTBOX_KEY = 'wd_driver_feedback_outbox';
+const URGENT_OUTBOX_KEY = 'wd_urgent_outbox';
+const LAST_GPS_KEY = 'wd_driver_last_gps';
+let SOS_GUIDE = null;
+let SOS_EVIDENCE = { photos: [], timerDone: '' };
+let SOS_TIMER_INT = null;
+let SOS_TIMER_LEFT = 0;
+let LAST_GPS = null;
+try { LAST_GPS = JSON.parse(localStorage.getItem(LAST_GPS_KEY) || 'null'); } catch (e) { LAST_GPS = null; }
+let SOS112_PKG = '';
+let SOS112_LAT = null;
+let SOS112_LON = null;
+let SOS112_CALL = null;
+let _gps112Done = false;
+let FB_CAT = '요금·정산';
 
 function $(id) { return document.getElementById(id); }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
@@ -451,7 +567,7 @@ async function submitSignup() {
   }
   D = { id: r.id, name: r.name, phone: r.phone };
   saveDriver(D, true);
-  toast(r.early_bird ? '얼리버드 가입 완료! 평생 월 이용료 0원 🎉' : '가입 완료!');
+  toast(r.early_bird ? '🧪 베타테스터 1기 가입 완료! 평생 월 이용료 0원' : '가입 완료!');
   await enterApp();
 }
 async function submitLogin() {
@@ -541,6 +657,10 @@ function openSos(callId) {
   document.querySelectorAll('#sosReasons .sos-reason').forEach(b => b.classList.remove('on'));
   const note = $('sosPenaltyNote');
   if (note) note.textContent = '사유를 고르면 처리 방법과 페널티 안내가 여기에 표시돼요.';
+  SOS_EVIDENCE = { photos: [], timerDone: '' };
+  sosTimerStop();
+  renderSosGuide('');
+  renderSosEvidence();
   const btn = $('sosSubmitBtn'); if (btn) { btn.disabled = false; btn.textContent = '상황실에 즉시 접수하기'; }
   const ov = $('sosOverlay'); if (ov) ov.classList.add('show');
 }
@@ -561,6 +681,7 @@ function pickSosReason(btn) {
       note.innerHTML = '❓ <b>' + esc(SOS_REASON) + '</b>로 접수돼요. 상황실에서 확인 후 연락드려요.';
     }
   }
+  renderSosGuide(SOS_REASON);
 }
 async function submitSos() {
   if (!D) return;
@@ -573,6 +694,8 @@ async function submitSos() {
   let body = tag + ' 사유: ' + SOS_REASON + ' / 기사: ' + (D.name || '') + ' (' + (D.phone || '') + ')';
   if (c) body += ' / 콜: ' + (c.from_addr || '가게') + ' → ' + (c.to_addr || '도착지') + ' · ' + won(c.fare) + ' · #' + String(c.id).slice(0, 8);
   if (memo) body += ' / 메모: ' + memo;
+  if (SOS_EVIDENCE && SOS_EVIDENCE.photos && SOS_EVIDENCE.photos.length) body += ' / 증빙사진(촬영): ' + SOS_EVIDENCE.photos.length + '장 [' + SOS_EVIDENCE.photos.join(', ') + ']';
+  if (SOS_EVIDENCE && SOS_EVIDENCE.timerDone) body += ' / 타이머: ' + SOS_EVIDENCE.timerDone;
   body = body.slice(0, 980);
   const inq = await rpc('wd_submit_inquiry', { p_body: body, p_shop_id: c && c.shop_id ? c.shop_id : '', p_phone: D.phone || '', p_member_id: null });
   if (inq && inq.offline) { if (btn) { btn.disabled = false; btn.textContent = '상황실에 즉시 접수하기'; } renderNetBanner(); toast('서버에 연결할 수 없어 접수하지 못했어요', true); return; }
@@ -596,6 +719,370 @@ async function submitSos() {
   toast(resMsg);
   closeSos();
   await refreshAll();
+}
+
+/* ============================================================
+   v56: 베타테스터 1기 게이지 · 이동수단 · 비공개 건의함
+        · AI 상황실 1차 응대 · 112 긴급 신고 증거 패키지
+   ============================================================ */
+function readLS(k, fb) { try { const v = localStorage.getItem(k); return v == null ? fb : v; } catch (e) { return fb; } }
+function readJSON(k, fb) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch (e) { return fb; } }
+function writeJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+
+/* --- 🛵 내 이동수단 (도보·대중교통 / 전동킥보드·외발휠) --- */
+function mobilityType() {
+  const d = (INFO && INFO.driver) || null;
+  const srv = d && d.mobility_type;
+  if (srv === 'kickboard' || srv === 'walk') return srv;
+  const local = readLS(MOBILITY_KEY, '');
+  return local === 'kickboard' ? 'kickboard' : 'walk';
+}
+function mobilityLabel(m) { return m === 'kickboard' ? '🛴 전동킥보드·외발휠' : '🚶 도보·대중교통'; }
+function renderMobility() {
+  const cur = mobilityType();
+  const now = $('mobilityNow'); if (now) now.textContent = cur === 'kickboard' ? '전동킥보드·외발휠' : '도보·대중교통';
+  try {
+    document.querySelectorAll('#mobilitySeg button').forEach(function (b) { b.classList.toggle('on', b.dataset && b.dataset.mob === cur); });
+  } catch (e) {}
+}
+function setMobility(m) {
+  if (m !== 'kickboard' && m !== 'walk') return;
+  try { localStorage.setItem(MOBILITY_KEY, m); } catch (e) {}
+  if (INFO && INFO.driver) INFO.driver.mobility_type = m;
+  renderMobility();
+  try { renderPending(); renderMine(); } catch (e) {}
+  const label = mobilityLabel(m);
+  if (D && D.id) {
+    rpc('wd_driver_set_mobility', { p_driver_id: D.id, p_mobility: m }).then(function (r) {
+      toast(r && r.ok ? ('내 이동수단을 ' + label + '(으)로 저장했어요') : ('이 기기에 저장됐어요 · ' + label));
+    });
+  } else toast('내 이동수단을 ' + label + '(으)로 저장했어요');
+}
+
+/* --- 🧪 베타테스터 1기 · 실운행 10콜 달성 게이지 --- */
+function betaProgress() {
+  const b = (INFO && INFO.beta) || null;
+  let n = 0;
+  if (b && b.completed != null) n = Number(b.completed) || 0;
+  else if (INFO && Array.isArray(INFO.settlements)) {
+    const seen = {};
+    INFO.settlements.forEach(function (s) { if (s && s.call_id) seen[String(s.call_id)] = 1; });
+    n = Object.keys(seen).length || INFO.settlements.length;
+  }
+  const done = !!((b && b.done) || n >= BETA_GOAL);
+  return { n: n, goal: BETA_GOAL, shown: Math.min(n, BETA_GOAL), done: done };
+}
+function renderBeta() {
+  const card = $('betaCard'); if (!card) return;
+  const bp = betaProgress();
+  const cnt = $('betaGaugeCount'); if (cnt) cnt.textContent = bp.shown + '/' + bp.goal;
+  const bar = $('betaGaugeBar'); if (bar) bar.style.width = Math.min(100, Math.round((bp.shown / bp.goal) * 100)) + '%';
+  const title = $('betaGaugeTitle');
+  const note = $('betaGaugeNote');
+  if (title) title.innerHTML = '🧪 베타테스터 1기 · 실운행 10콜 달성 게이지 (현재 ' + bp.shown + '/' + bp.goal + ')';
+  if (note) {
+    if (bp.done) note.innerHTML = '🎉 <b>10콜 달성!</b> 베타테스터 1기 <b>평생 출금 수수료 무료</b> 혜택이 적용돼요 (단, 잦은 취소 페널티 기간에는 제외).';
+    else note.innerHTML = '기간 내 실운행 10콜을 완료하면 <b>평생 출금 수수료 무료</b>! (단, 잦은 취소 페널티 기간에는 제외) · 남은 <b>' + (bp.goal - bp.shown) + '콜</b>';
+  }
+  card.className = 'card beta-card' + (bp.done ? ' beta-done' : '');
+  renderMobility();
+}
+function isBetaLifetimeFree() { return betaProgress().done && !(PENALTY && PENALTY.free_payout_blocked); }
+
+/* --- 📝 비공개 건의함 / 불만사항 접수 --- */
+function openFeedback() {
+  if (!D) { toast('먼저 로그인해 주세요'); return; }
+  FB_CAT = '요금·정산';
+  try { document.querySelectorAll('#fbCats .fb-cat').forEach(function (b) { b.classList.toggle('on', b.dataset && b.dataset.cat === FB_CAT); }); } catch (e) {}
+  const t = $('fbText'); if (t) t.value = '';
+  const a = $('fbAnon'); if (a) a.checked = true;
+  const btn = $('fbSubmitBtn'); if (btn) { btn.disabled = false; btn.textContent = '비공개로 접수하기'; }
+  const ov = $('feedbackOverlay'); if (ov) ov.classList.add('show');
+}
+function closeFeedback() { const ov = $('feedbackOverlay'); if (ov) ov.classList.remove('show'); }
+function pickFbCat(btn) {
+  if (!btn || !btn.dataset) return;
+  FB_CAT = btn.dataset.cat || '기타';
+  try { document.querySelectorAll('#fbCats .fb-cat').forEach(function (b) { b.classList.toggle('on', b === btn); }); } catch (e) {}
+}
+function submitFeedback() {
+  if (!D) return;
+  const el = $('fbText');
+  const text = ((el && el.value) || '').trim();
+  if (text.length < 2) { toast('내용을 2자 이상 적어 주세요', true); return; }
+  const anon = !$('fbAnon') || $('fbAnon').checked;
+  const cat = FB_CAT || '기타';
+  const who = anon ? '(익명)' : ('(기사 식별: ' + (D.name || '') + ' ' + (D.phone || '') + ')');
+  const body = ('[기사 건의함 · driver_feedback] [' + cat + '] ' + who + ' ' + text).slice(0, 990);
+  const outbox = readJSON(FB_OUTBOX_KEY, []);
+  const item = { at: new Date().toISOString(), category: cat, anonymous: anon, text: text, body: body, sent: false };
+  outbox.unshift(item); writeJSON(FB_OUTBOX_KEY, outbox.slice(0, 30));
+  const btn = $('fbSubmitBtn'); if (btn) { btn.disabled = true; btn.textContent = '접수 중…'; }
+  const payload = { p_body: body, p_category: cat, p_anonymous: anon, p_driver_id: D.id || null, p_phone: anon ? null : (D.phone || null) };
+  const done = function (ok) {
+    if (btn) { btn.disabled = false; btn.textContent = '비공개로 접수하기'; }
+    if (ok) toast('📝 비공개 건의함에 접수됐어요');
+    else toast('기기에 저장했어요 · 연결되면 자동으로 전송돼요');
+    closeFeedback();
+  };
+  rpc('wd_submit_driver_feedback', payload).then(function (r) {
+    if (r && r.ok) { item.sent = true; writeJSON(FB_OUTBOX_KEY, outbox.slice(0, 30)); done(true); return; }
+    if (r && (r.http === 404 || r.http === 400)) {
+      // v56 RPC 미적용 DB 호환: 기존 wd_submit_inquiry로 접수 (본문 태그로 구분)
+      return rpc('wd_submit_inquiry', { p_body: body, p_shop_id: '', p_phone: anon ? '' : (D.phone || ''), p_member_id: null }).then(function (r2) {
+        if (r2 && r2.ok) { item.sent = true; writeJSON(FB_OUTBOX_KEY, outbox.slice(0, 30)); done(true); }
+        else done(false);
+      });
+    }
+    done(false);
+  });
+}
+function flushOutbox() {
+  if (!D || OFFLINE) return;
+  const fb = readJSON(FB_OUTBOX_KEY, []);
+  const pendFb = fb.filter(function (x) { return x && !x.sent; });
+  if (pendFb.length) {
+    const x = pendFb[pendFb.length - 1];
+    rpc('wd_submit_inquiry', { p_body: x.body, p_shop_id: '', p_phone: x.anonymous ? '' : (D.phone || ''), p_member_id: null }).then(function (r) {
+      if (r && r.ok) { x.sent = true; writeJSON(FB_OUTBOX_KEY, fb.slice(0, 30)); }
+    });
+  }
+  const ug = readJSON(URGENT_OUTBOX_KEY, []);
+  const pendUg = ug.filter(function (x) { return x && !x.sent; });
+  if (pendUg.length) {
+    const x = pendUg[pendUg.length - 1];
+    rpc('wd_submit_inquiry', { p_body: x.body, p_shop_id: x.shop_id || '', p_phone: D.phone || '', p_member_id: null }).then(function (r) {
+      if (r && r.ok) { x.sent = true; writeJSON(URGENT_OUTBOX_KEY, ug.slice(0, 30)); }
+    });
+  }
+}
+
+/* --- 🤖 AI 상황실 1차 응대 가이드 --- */
+const AI_GUIDES = {
+  '손님 연락 두절(노쇼)': {
+    timer: 180,
+    script: '손님, 왔다대리 기사입니다. 예약하신 출발지로 도착했는데 연락이 닿지 않아요. 3분 더 기다리겠습니다. 연락 주세요.',
+    steps: [
+      '<b>1단계</b> 손님 번호로 <b>3회 연속 전화</b> — 통화 시도 시각을 메모에 남겨 주세요.',
+      '<b>2단계</b> <b>3분 타이머</b>를 켜고 출발지에 대기 — 노쇼 판정 기준 시간이에요.',
+      '<b>3단계</b> <b>현장 사진 증빙 촬영</b> (가게 입구·간판·대기 화면) — 증빙이 있으면 페널티 없음!',
+      '<b>4단계</b> 타이머 종료 후 <b>[상황실에 즉시 접수]</b> → 콜이 대기 목록으로 돌아가고 기사님 페널티는 없어요.'
+    ],
+    actions: ['callCustomer', 'timer', 'photo', 'speak', 'copy']
+  },
+  '무단 경유·요금 실랑이': {
+    script: '손님, 이 콜은 출발 전 확정된 요금으로 안내된 금액 그대로입니다. 추가 경유지는 1곳당 5,000원이에요.',
+    steps: [
+      '<b>1단계</b> 화면의 <b>확정 요금</b>을 그대로 보여주세요 — 출발 전 안내된 금액이 최종 금액이에요.',
+      '<b>2단계</b> 경유지·목적지 변경은 <b>기사님과 합의 후</b> 앱의 [금액 추가]로만 처리해요 (경유지 1곳 +5,000원).',
+      '<b>3단계</b> 합의가 안 되면 무리하지 말고 <b>[상황실 전화 연결]</b> 또는 아래 접수로 넘겨 주세요.',
+      '<b>4단계</b> 손님 귀책(요금 실랑이)으로 접수하면 <b>기사님 페널티 없음</b>.'
+    ],
+    actions: ['speak', 'copy']
+  },
+  '만취·차량 문제': {
+    script: '손님, 안전한 운행을 위해 차량 탑승이 어렵습니다. 대리기사 상황실에서 안내 도와드릴게요.',
+    steps: [
+      '<b>1단계</b> 손님과 충분히 거리를 두고 <b>차량 문 잠금</b> 상태를 유지해요.',
+      '<b>2단계</b> 폭언·폭행·위협이 있으면 망설이지 말고 <b>🚨 112 긴급 신고</b>를 눌러 주세요.',
+      '<b>3단계</b> 현재 상황(만취·차량 문제)을 <b>[상황실에 즉시 접수]</b> — 손님 귀책으로 기사님 페널티는 없어요.'
+    ],
+    actions: ['speak', 'photo', 'urgent112']
+  },
+  '경로 이탈·목적지 변경': {
+    script: '손님, 목적지가 바뀌면 요금이 달라질 수 있어요. 앱에서 합의 금액을 추가한 뒤 이동하겠습니다.',
+    steps: [
+      '<b>1단계</b> 목적지·경로가 바뀌면 <b>멈춰서 먼저 합의</b>해 주세요 (합의 없는 이동은 요금 분쟁 원인이 돼요).',
+      '<b>2단계</b> 합의 금액은 앱의 <b>[➕ 금액 추가]</b> 또는 경유지(+5,000원/곳)로만 반영해요.',
+      '<b>3단계</b> 현장 합의가 어렵거나 위협이 느껴지면 <b>🚨 112 긴급 신고</b> 또는 상황실 접수.'
+    ],
+    actions: ['speak', 'copy', 'urgent112']
+  },
+  '기사 사정으로 취소(단순 취소)': {
+    timer: 30,
+    script: '',
+    steps: [
+      '<b>30초 이내 오터치</b>는 하루 1회 페널티 면제! 수락 직후라면 지금 바로 취소하세요.',
+      '단순 취소는 <b>주간 2회</b> 주의 + 30분 제한 · <b>하루 3회/주간 5회</b> 당일 제한 + 1개월 무료 출금 혜택 제외.',
+      '손님 귀책(노쇼·만취·실랑이·경로 이탈)은 위 사유를 선택하면 <b>페널티 없음</b>.',
+      '페널티 기준은 아래 접수 후 결과로 안내돼요.'
+    ],
+    actions: ['timer']
+  },
+  '기타 문의': {
+    steps: [
+      '아래 <b>[상황실에 즉시 접수]</b>를 누르면 운영자가 확인 후 연락드려요.',
+      '긴급한 위협·사고라면 <b>🚨 112 긴급 신고</b>를 먼저 눌러 주세요.'
+    ],
+    actions: ['urgent112']
+  }
+};
+function currentSosCall() {
+  const list = (INFO && Array.isArray(INFO.my_calls)) ? INFO.my_calls : [];
+  if (SOS_CALL_ID) { const hit = list.find(function (x) { return String(x.id) === String(SOS_CALL_ID); }); if (hit) return hit; }
+  return list[0] || null;
+}
+function renderSosGuide(reason) {
+  const body = $('sosAiBody'); const acts = $('sosAiActions');
+  const g = (reason && AI_GUIDES[reason]) ? AI_GUIDES[reason] : null;
+  SOS_GUIDE = g ? Object.assign({ reason: reason }, g) : null;
+  if (!body || !acts) return;
+  if (!g) { body.innerHTML = '상황을 고르면 지금 바로 할 일을 단계별로 안내해 드려요.'; acts.innerHTML = ''; const tr0 = $('sosTimerRow'); if (tr0 && tr0.classList) tr0.classList.remove('show'); return; }
+  body.innerHTML = '<ol>' + g.steps.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ol>';
+  const c = currentSosCall();
+  const custPhone = normPhone(c && c.customer_phone);
+  let html = '';
+  if (g.actions.indexOf('callCustomer') >= 0 && custPhone) html += '<a class="btn btn-ghost btn-sm" href="tel:' + esc(custPhone) + '">📞 손님께 전화</a>';
+  if (g.actions.indexOf('timer') >= 0) { const tsec = g.timer || 180; html += '<button type="button" class="btn btn-ghost btn-sm" id="sosTimerStartBtn" onclick="sosTimerStart(' + tsec + ')">⏱ ' + (tsec >= 60 ? Math.round(tsec / 60) + '분' : tsec + '초') + ' 타이머 시작</button>'; }
+  if (g.actions.indexOf('photo') >= 0) html += '<button type="button" class="btn btn-ghost btn-sm" onclick="sosTakePhoto()">📷 증빙 사진 촬영</button>';
+  if (g.actions.indexOf('speak') >= 0 && g.script) html += '<button type="button" class="btn btn-ghost btn-sm" onclick="sosSpeakCurrent()">🔊 안내 문구 읽어주기</button>';
+  if (g.actions.indexOf('copy') >= 0 && g.script) html += '<button type="button" class="btn btn-ghost btn-sm" onclick="sosCopyScript()">📋 문구 복사</button>';
+  if (g.actions.indexOf('urgent112') >= 0) html += '<button type="button" class="btn btn-sm" style="background:#dc2626;color:#fff;border:0;" onclick="emergency112()">🚨 112 긴급 신고</button>';
+  acts.innerHTML = html;
+  const tr = $('sosTimerRow'); if (tr && tr.classList) tr.classList.remove('show');
+}
+function sosSpeakCurrent() { const g = SOS_GUIDE; if (!g || !g.script) { toast('읽어줄 안내 문구가 없어요'); return; } sosSpeak(g.script); }
+function sosSpeak(text) {
+  try {
+    if (typeof speechSynthesis !== 'undefined' && typeof SpeechSynthesisUtterance !== 'undefined') {
+      const u = new SpeechSynthesisUtterance(text); u.lang = 'ko-KR'; u.rate = 0.98; speechSynthesis.cancel(); speechSynthesis.speak(u);
+      toast('🔊 안내 문구를 읽어드려요'); return;
+    }
+  } catch (e) {}
+  toast('🔊 ' + text);
+}
+function sosCopyScript() { const g = SOS_GUIDE; const text = (g && g.script) || ''; if (!text) { toast('복사할 안내 문구가 없어요'); return; } copyText(text, '안내 문구를 복사했어요'); }
+function copyText(text, okMsg) {
+  try {
+    if (navigator && navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { toast(okMsg || '복사했어요'); }, function () {});
+      return;
+    }
+  } catch (e) {}
+  try {
+    const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
+    if (document.execCommand) document.execCommand('copy');
+    if (ta.parentNode) ta.parentNode.removeChild(ta);
+  } catch (e) {}
+  toast(okMsg || '복사했어요');
+}
+function sosTimerStart(sec) {
+  SOS_TIMER_LEFT = Math.max(1, Number(sec) || 180);
+  const row = $('sosTimerRow'); if (row && row.classList) row.classList.add('show');
+  const disp = $('sosTimerDisplay');
+  const render = function () { const m = Math.floor(SOS_TIMER_LEFT / 60), s = SOS_TIMER_LEFT % 60; if (disp) disp.textContent = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0'); };
+  render();
+  clearInterval(SOS_TIMER_INT);
+  SOS_TIMER_INT = setInterval(function () {
+    SOS_TIMER_LEFT = Math.max(0, SOS_TIMER_LEFT - 1); render();
+    if (SOS_TIMER_LEFT <= 0) { sosTimerStop(); SOS_EVIDENCE.timerDone = '타이머 ' + sec + '초 종료 ' + fmtKst(new Date().toISOString()); renderSosEvidence(); toast('⏱ 타이머 종료 — 이제 상황실에 접수하세요'); }
+  }, 1000);
+}
+function sosTimerStop() { if (SOS_TIMER_INT) { clearInterval(SOS_TIMER_INT); SOS_TIMER_INT = null; } const row = $('sosTimerRow'); if (row && row.classList) row.classList.remove('show'); }
+function sosTakePhoto() { const inp = $('sosPhotoInput'); if (inp && inp.click) inp.click(); else toast('이 브라우저에서는 사진 선택을 열 수 없어요'); }
+function onSosPhoto(inp) {
+  const f = inp && inp.files && inp.files[0];
+  if (!f) return;
+  const clean = String(f.name || '증빙사진').replace(/^.*[\\/]/, '').slice(0, 40);
+  SOS_EVIDENCE.photos.push(clean + ' (' + Math.round((f.size || 0) / 1024) + 'KB · ' + fmtKst(new Date().toISOString()) + ')');
+  renderSosEvidence();
+  toast('📷 증빙 사진 ' + SOS_EVIDENCE.photos.length + '장 첨부됨');
+}
+function renderSosEvidence() {
+  const el = $('sosEvidenceLine'); if (!el) return;
+  const parts = [];
+  if (SOS_EVIDENCE.photos.length) parts.push('📷 증빙사진 ' + SOS_EVIDENCE.photos.length + '장');
+  if (SOS_EVIDENCE.timerDone) parts.push('⏱ ' + SOS_EVIDENCE.timerDone);
+  if (parts.length) { el.style.display = 'block'; el.textContent = '첨부됨: ' + parts.join(' · '); }
+  else { el.style.display = 'none'; el.textContent = ''; }
+}
+
+/* --- 🚨 112 긴급 신고 · 증거 패키지 --- */
+function buildEvidencePackage(c, gps) {
+  const nowIso = new Date().toISOString();
+  const lines = [];
+  lines.push('🚨 [긴급 112] 왔다대리 기사 긴급 신고 (교통사고·폭언·폭행·위협)');
+  lines.push('· 일시: ' + fmtKst(nowIso, true) + ' (KST)');
+  lines.push('· 콜 번호: ' + (c ? ('#' + String(c.id)) : '진행 중 콜 없음'));
+  if (c) {
+    lines.push('· 출발지: ' + (c.from_addr || '가게'));
+    lines.push('· 도착지: ' + (c.to_addr || '도착지'));
+    lines.push('· 요금/결제: ' + won(c.fare) + ' · ' + payLabel(c.pay_method) + ' · ' + callerLabel(c.caller_type));
+    lines.push('· 접수/수락 시각: ' + fmtKst(c.requested_at || c.accepted_at) + ' / ' + fmtKst(c.accepted_at || c.requested_at));
+    if (c.shop_name) lines.push('· 가게: ' + c.shop_name + (c.shop_id ? ' (' + c.shop_id + ')' : ''));
+    if (c.customer_phone) lines.push('· 손님 연락처: ' + c.customer_phone);
+  }
+  lines.push('· 기사: ' + ((D && D.name) || '-') + ' · ' + ((D && D.phone) || '-'));
+  lines.push('· 내 이동수단: ' + mobilityLabel(mobilityType()));
+  lines.push('· GPS 좌표: ' + (gps ? (Number(gps.lat).toFixed(6) + ', ' + Number(gps.lon).toFixed(6) + (gps.acc ? ' (±' + Math.round(gps.acc) + 'm)' : '') + ' · ' + gps.at) : '확인 중 — 휴대폰 위치 권한 필요'));
+  lines.push('· 증빙: 사진 ' + SOS_EVIDENCE.photos.length + '장' + (SOS_EVIDENCE.timerDone ? ' · ' + SOS_EVIDENCE.timerDone : ''));
+  return lines.join('\n');
+}
+function render112Panel() {
+  const pre = $('sos112Package'); if (pre) pre.textContent = SOS112_PKG;
+  const link = $('sos112CallLink'); if (link) link.href = 'tel:112';
+  const st = $('sos112LogStatus'); if (st && !(st.dataset && st.dataset.logged)) st.textContent = '서버에 긴급 기록 준비 중…';
+}
+function close112() { const ov = $('sos112Overlay'); if (ov) ov.classList.remove('show'); }
+function emergency112() {
+  if (!D) return;
+  const c = currentSosCall();
+  SOS112_CALL = c;
+  SOS112_LAT = LAST_GPS ? LAST_GPS.lat : null;
+  SOS112_LON = LAST_GPS ? LAST_GPS.lon : null;
+  SOS112_PKG = buildEvidencePackage(c, LAST_GPS);
+  _gps112Done = false;
+  const st0 = $('sos112LogStatus'); if (st0 && st0.dataset) st0.dataset.logged = '';
+  render112Panel();
+  const ov = $('sos112Overlay'); if (ov) ov.classList.add('show');
+  const finish = function () { if (_gps112Done) return; _gps112Done = true; logUrgent112(c, SOS112_PKG, SOS112_LAT, SOS112_LON); };
+  let fired = false;
+  try {
+    if (navigator && navigator.geolocation && typeof navigator.geolocation.getCurrentPosition === 'function') {
+      navigator.geolocation.getCurrentPosition(function (pos) {
+        fired = true;
+        try {
+          const lat = pos.coords.latitude, lon = pos.coords.longitude, acc = pos.coords.accuracy;
+          LAST_GPS = { lat: lat, lon: lon, acc: acc, at: fmtKst(new Date().toISOString()) };
+          try { localStorage.setItem(LAST_GPS_KEY, JSON.stringify(LAST_GPS)); } catch (e) {}
+          SOS112_LAT = lat; SOS112_LON = lon;
+          SOS112_PKG = buildEvidencePackage(c, LAST_GPS);
+          render112Panel();
+        } catch (e) {}
+        finish();
+      }, function () { fired = true; finish(); }, { enableHighAccuracy: true, timeout: 1500, maximumAge: 30000 });
+      setTimeout(function () { if (!fired) finish(); }, 1600);
+    } else { finish(); }
+  } catch (e) { finish(); }
+  // 원터치 tel:112 연결 (다이얼러 앱 열기)
+  try { window.location.href = 'tel:112'; } catch (e) {}
+}
+function logUrgent112(c, pkg, lat, lon) {
+  const st = $('sos112LogStatus');
+  const outbox = readJSON(URGENT_OUTBOX_KEY, []);
+  const item = { at: new Date().toISOString(), body: pkg.slice(0, 990), shop_id: (c && c.shop_id) || '', lat: lat, lon: lon, sent: false };
+  outbox.unshift(item); writeJSON(URGENT_OUTBOX_KEY, outbox.slice(0, 20));
+  const setStatus = function (ok, extra) {
+    if (!st) return;
+    if (st.dataset) st.dataset.logged = '1';
+    st.textContent = ok ? ('✅ 서버에 긴급 기록 완료 — ' + extra + ' · 112 전화 연결 중') : '⚠️ 서버 연결 안 됨 — 기기에 저장했어요(연결되면 자동 전송). 지금은 112에 바로 전화하세요!';
+  };
+  const payload = { p_driver_id: (D && D.id) || null, p_call_id: (c && c.id) || null, p_package: pkg.slice(0, 2000), p_lat: lat, p_lon: lon };
+  rpc('wd_emergency_112', payload).then(function (r) {
+    if (r && r.ok) { item.sent = true; writeJSON(URGENT_OUTBOX_KEY, outbox.slice(0, 20)); setStatus(true, '긴급 로그 #' + (r.id != null ? r.id : 'OK')); return; }
+    if (r && (r.http === 404 || r.http === 400)) {
+      // v56 RPC 미적용 DB 호환: inquiries에 [긴급 112] 접수
+      return rpc('wd_submit_inquiry', { p_body: pkg.slice(0, 990), p_shop_id: (c && c.shop_id) || '', p_phone: (D && D.phone) || '', p_member_id: null }).then(function (r2) {
+        if (r2 && r2.ok) { item.sent = true; writeJSON(URGENT_OUTBOX_KEY, outbox.slice(0, 20)); setStatus(true, '비상 접수 #' + (r2.id != null ? r2.id : 'OK')); }
+        else setStatus(false);
+      });
+    }
+    setStatus(false);
+  });
+}
+function copy112Package() {
+  if (!SOS112_PKG) SOS112_PKG = buildEvidencePackage(currentSosCall(), LAST_GPS);
+  copyText(SOS112_PKG, '📋 증거 패키지를 복사했어요 — 112 신고·상황 설명에 그대로 붙여넣으세요');
 }
 
 /* ---------- app render ---------- */
@@ -662,12 +1149,14 @@ async function refreshAll(silent) {
   if (silent) { renderAll(); return; }
   await refreshPending();
   renderAll();
+  try { flushOutbox(); } catch (e) {}
 }
 
 function renderAll() {
   renderNetBanner();
   renderPenaltyBanner();
   renderHeader();
+  renderBeta();
   renderPending();
   renderMine();
   renderSettles();
@@ -680,7 +1169,7 @@ function renderHeader() {
   $('drvHello').textContent = '반가워요, ' + (d.name || '기사님') + '님';
   $('drvName').textContent = d.phone ? (d.name + ' · ' + d.phone) : d.name;
   const tier = $('drvTier');
-  if (d.plan_tier === 'early_bird_free' || d.early_bird) { tier.textContent = '얼리버드 · 평생 월 0원'; tier.className = 'badge green'; }
+  if (d.plan_tier === 'early_bird_free' || d.early_bird) { tier.textContent = '🧪 베타테스터 1기 · 평생 월 0원'; tier.className = 'badge green'; }
   else { tier.textContent = '일반 · 월 10,000원'; tier.className = 'badge gray'; }
   $('drvBal').textContent = won(d.bal || 0);
   const pend = (INFO && INFO.pending_payout_total) || 0;
@@ -708,6 +1197,7 @@ function renderPending() {
         </div>
         <div class="call-route">🏪 ${esc(c.shop_name || c.shop_id || '가게')} <span style="color:var(--muted);">·</span> ${esc(c.from_addr || '가게')} <span style="color:var(--muted);">→</span> <span class="to">${esc(c.to_addr || '도착지')}</span></div>
         <div class="call-meta">${esc(c.customer_phone ? '손님 연락처 ' + c.customer_phone + ' · ' : '')}${c.used_pt ? '손님 적립금 사용 ' + won(c.used_pt) + ' · ' : ''}현금 콜은 잔액(수수료+보험료)이 있어야 수락돼요.</div>
+        <div class="call-meta" style="margin-top:5px; display:flex; gap:6px; flex-wrap:wrap;"><span class="mob-badge">${mobilityLabel(mobilityType())}</span>${c.no_kickboard ? '<span class="mob-badge warn">🛴 킥보드·외발휠 없는 기사님 요청</span>' : ''}</div>
         <div class="call-fare">${won(c.fare)}</div>
         <div class="call-warn" id="warn-${esc(c.id)}"></div>
         <div class="call-ok" id="ok-${esc(c.id)}"></div>
@@ -774,6 +1264,7 @@ function renderMine() {
       <div class="call-route">${esc(c.from_addr || '가게')} <span style="color:var(--muted);">→</span> <span class="to">${esc(c.to_addr || '도착지')}</span></div>
       <div class="call-fare">${won(c.fare)}</div>
       <div class="call-meta">수락 ${fmtKst(c.accepted_at || c.requested_at)} · 수락 후 30초 내 오터치 취소는 1일 1회 면제</div>
+      <div class="call-meta" style="margin-top:5px; display:flex; gap:6px; flex-wrap:wrap;"><span class="mob-badge">${mobilityLabel(mobilityType())}</span>${c.no_kickboard ? '<span class="mob-badge warn">🛴 킥보드·외발휠 없는 기사님 요청</span>' : ''}</div>
       <div class="spacer"></div>
       <div class="call-actions">
         <button type="button" class="btn btn-danger" data-sos="${esc(c.id)}" onclick="openSos('${esc(c.id)}')">📞 상황실 연결 · 신고 / 취소</button>
@@ -829,9 +1320,11 @@ function renderPayout() {
   $('poToday').textContent = (INFO && INFO.today_payout_count != null ? INFO.today_payout_count : 0) + '회 / 무료 ' + (st.daily_free_payout_limit != null ? st.daily_free_payout_limit : 1) + '회' + (PENALTY && PENALTY.free_payout_blocked ? ' (혜택 제외)' : '');
   let fee = INFO && INFO.next_payout_fee != null ? INFO.next_payout_fee : 0;
   const feeBlocked = !!(PENALTY && PENALTY.free_payout_blocked);
+  const betaFree = betaProgress().done;
   if (feeBlocked) fee = Number(PENALTY.penalty_payout_fee || 500);
+  else if (betaFree) fee = 0;
   const feeEl = $('poFee');
-  feeEl.textContent = feeBlocked ? (won(fee) + ' (페널티 기간 · 건당)') : (fee > 0 ? won(fee) + ' (2회차~)' : '무료 (0원)');
+  feeEl.textContent = feeBlocked ? (won(fee) + ' (페널티 기간 · 건당)') : (betaFree ? '무료 (평생 · 베타 10콜 달성)' : (fee > 0 ? won(fee) + ' (2회차~)' : '무료 (0원)'));
   feeEl.style.color = fee > 0 ? 'var(--accent)' : 'var(--green)';
   const pnote = $('payoutPenaltyNote');
   if (pnote) {

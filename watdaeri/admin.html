@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <title>왔다대리 정산 관리자</title>
-  <meta name="watdaeri-admin-version" content="v55" />
+  <meta name="watdaeri-admin-version" content="v56" />
   <meta name="theme-color" content="#FFD43B" />
   <meta name="robots" content="noindex,nofollow" />
   <link rel="icon" type="image/png" href="icon-192.png" />
@@ -297,6 +297,9 @@
     .toast { border-radius: 14px; }
     :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     button, .btn { touch-action: manipulation; }
+    /* v56: ⑥ 상황실 필터 칩 */
+    #sosFilterBar .sos-filter { min-height: 34px; padding: 6px 10px; font-size: 12px; border-radius: 999px; white-space: nowrap; }
+    #sosFilterBar .sos-filter.on { border-color: var(--accent); color: var(--accent); background: rgba(245,183,39,0.14); }
   </style>
 </head>
 <body>
@@ -310,7 +313,7 @@
       </div>
     </div>
     <div class="top-actions">
-      <a class="btn btn-ghost btn-sm" href="https://wjdeo8288-lang.github.io/kkultem-picks/watdaeri/driver.html?v=55" target="_blank" rel="noopener" style="text-decoration:none;">🚕 기사님 앱</a>
+      <a class="btn btn-ghost btn-sm" href="https://wjdeo8288-lang.github.io/kkultem-picks/watdaeri/driver.html?v=56" target="_blank" rel="noopener" style="text-decoration:none;">🚕 기사님 앱</a>
       <button id="btnRefresh" class="btn btn-ghost btn-sm" hidden>↻ 새로고침</button>
       <button id="btnLogout" class="btn btn-ghost btn-sm" hidden>로그아웃</button>
     </div>
@@ -417,7 +420,7 @@
               <p class="tiny">현금 콜은 기사님이 수수료·보험료만큼 잔액이 있어야 받을 수 있어요. 부족하면 아래에 빨간 경고가 떠요.</p>
             </div>
             <div class="checks">
-              <label><input id="simEarly" type="checkbox" checked /> 얼리버드 (월 이용료 0원)</label>
+              <label><input id="simEarly" type="checkbox" checked /> 베타테스터 1기 (월 이용료 0원)</label>
               <label><input id="simGroup" type="checkbox" /> 단체보험 (건당 보험료 0원)</label>
             </div>
           </div>
@@ -542,14 +545,21 @@
       </div>
     </section>
 
-    <!-- ⑥ 상황실·문의 접수 + 기사 취소 페널티 현황 (v55) -->
+    <!-- ⑥ 상황실·문의 접수 + 기사 비공개 건의함 · 112 긴급 + 기사 취소 페널티 현황 (v55 → v56) -->
     <section id="tab-sos" class="tab-pane" hidden>
       <div class="card">
         <div class="card-head">
           <h3>📞 상황실·문의 접수 <span class="badge gray" id="sosCount"></span></h3>
           <button class="btn btn-ghost btn-sm" id="btnSosReload" type="button">↻ 새로고침</button>
         </div>
-        <p class="tiny" style="margin-bottom:10px">기사님 앱 <b>[📞 상황실 연결 / 신고]</b>(손님 노쇼·만취·실랑이·단순 취소·기타)와 손님 앱 <b>문의 접수</b>가 모두 여기(inquiries 테이블)에 쌓여요. 본문 앞 태그 <b>[기사 상황실 · 손님귀책 / 단순취소 / 문의]</b>로 구분돼요.</p>
+        <p class="tiny" style="margin-bottom:10px">기사님 앱의 <b>[📞 AI 상황실 · 긴급 신고]</b> · <b>[🚨 112 긴급 신고 증거 패키지]</b> · <b>[📝 비공개 건의함]</b>과 손님 앱 <b>문의 접수</b>가 모두 여기(inquiries 테이블)에 쌓여요. 아래 필터로 구분해서 조회하세요.</p>
+        <div id="sosFilterBar" style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
+          <button type="button" class="btn btn-ghost btn-sm sos-filter on" data-fk="all" onclick="setSosFilter('all')">전체</button>
+          <button type="button" class="btn btn-ghost btn-sm sos-filter" data-fk="urgent_112" onclick="setSosFilter('urgent_112')">🚨 긴급 112</button>
+          <button type="button" class="btn btn-ghost btn-sm sos-filter" data-fk="driver_feedback" onclick="setSosFilter('driver_feedback')">📝 기사 건의함</button>
+          <button type="button" class="btn btn-ghost btn-sm sos-filter" data-fk="sos" onclick="setSosFilter('sos')">📞 기사 상황실</button>
+          <button type="button" class="btn btn-ghost btn-sm sos-filter" data-fk="guest" onclick="setSosFilter('guest')">💬 손님 문의</button>
+        </div>
         <div id="sosList"></div>
       </div>
 
@@ -595,6 +605,7 @@ let SIM = { pay: 'cash', caller: 'member' };
 let lastPayoutActionId = null;
 let SOS = null;            // v55: 상황실/문의 접수 목록
 let PENALTY_OV = null;     // v55: 기사 취소 페널티 현황
+let SOS_FILTER = 'all';    // v56: all | urgent_112 | driver_feedback | sos | guest
 
 const DEFAULT_SETTINGS = {
   commission_rate: 0.20, owner_pt_rate: 0.03, guest_cash_rate: 0.07, guest_card_rate: 0.05,
@@ -821,21 +832,59 @@ async function loadSos(showToast) {
   renderSos();
   if (showToast && inq && inq.ok) toast('상황실·페널티 현황을 새로 불러왔어요');
 }
+function sosKindOf(q) {
+  const body = String((q && q.body) || '');
+  const k = (q && q.kind) || '';
+  if (k === 'urgent_112' || body.indexOf('[긴급 112') === 0 || body.indexOf('🚨 [긴급 112]') === 0) return 'urgent_112';
+  if (k === 'driver_feedback' || body.indexOf('[기사 건의함') === 0) return 'driver_feedback';
+  if (k === 'sos' || body.indexOf('[기사 상황실') === 0) return 'sos';
+  return 'guest';
+}
+function setSosFilter(fk) {
+  SOS_FILTER = fk || 'all';
+  try {
+    document.querySelectorAll('#sosFilterBar .sos-filter').forEach(function (b) { b.classList.toggle('on', b.dataset && b.dataset.fk === SOS_FILTER); });
+  } catch (e) {}
+  renderSos();
+}
 function renderSos() {
   const cnt = document.getElementById('sosCount');
-  const list = (SOS && Array.isArray(SOS.inquiries)) ? SOS.inquiries : [];
-  if (cnt) cnt.textContent = list.length + '건';
+  const all = (SOS && Array.isArray(SOS.inquiries)) ? SOS.inquiries : [];
+  const kinds = { all: all.length, urgent_112: 0, driver_feedback: 0, sos: 0, guest: 0 };
+  all.forEach(function (q) { kinds[sosKindOf(q)] += 1; });
+  if (cnt) cnt.textContent = (SOS_FILTER === 'all' ? all.length : (kinds[SOS_FILTER] || 0)) + '건' + (SOS_FILTER === 'all' ? '' : ' / 전체 ' + all.length + '건');
+  try {
+    document.querySelectorAll('#sosFilterBar .sos-filter').forEach(function (b) {
+      const fk = b.dataset ? b.dataset.fk : 'all';
+      b.classList.toggle('on', fk === SOS_FILTER);
+      if (fk && fk === 'urgent_112') b.textContent = '🚨 긴급 112 ' + (kinds.urgent_112 || 0);
+      else if (fk === 'driver_feedback') b.textContent = '📝 기사 건의함 ' + (kinds.driver_feedback || 0);
+      else if (fk === 'sos') b.textContent = '📞 기사 상황실 ' + (kinds.sos || 0);
+      else if (fk === 'guest') b.textContent = '💬 손님 문의 ' + (kinds.guest || 0);
+      else if (fk === 'all') b.textContent = '전체 ' + all.length;
+    });
+  } catch (e) {}
+  const list = all.filter(function (q) { return SOS_FILTER === 'all' || sosKindOf(q) === SOS_FILTER; });
   const box = document.getElementById('sosList');
   if (box) {
-    if (!list.length) box.innerHTML = '<div class="tiny" style="padding:14px 0;">아직 접수된 상황실 신고·문의가 없어요.</div>';
+    if (!all.length) box.innerHTML = '<div class="tiny" style="padding:14px 0;">아직 접수된 상황실 신고·문의가 없어요.</div>';
+    else if (!list.length) box.innerHTML = '<div class="tiny" style="padding:14px 0;">이 분류의 접수 내역이 없어요.</div>';
     else box.innerHTML = list.map(function (q) {
       const body = String(q.body || '');
-      const isSos = body.indexOf('[기사 상황실') === 0;
-      const kindCls = body.indexOf('단순취소') >= 0 ? 'red' : (body.indexOf('손님귀책') >= 0 ? 'green' : (isSos ? '' : 'blue'));
-      return '<div class="kv" style="align-items:flex-start;">' +
+      const kind = sosKindOf(q);
+      let badge = '<span class="badge blue" style="margin-right:4px;">손님 문의</span>';
+      if (kind === 'urgent_112') badge = '<span class="badge red" style="margin-right:4px;">🚨 긴급 112</span>';
+      else if (kind === 'driver_feedback') badge = '<span class="badge" style="margin-right:4px;">📝 기사 건의함</span>';
+      else if (kind === 'sos') badge = '<span class="badge ' + (body.indexOf('단순취소') >= 0 ? 'red' : (body.indexOf('손님귀책') >= 0 ? 'green' : 'gray')) + '" style="margin-right:4px;">📞 기사 상황실</span>';
+      const extra = [];
+      if (q.category) extra.push('분류: ' + esc(q.category));
+      if (kind === 'driver_feedback') extra.push((q.anonymous || body.indexOf('(익명)') >= 0) ? '익명 접수' : '기사 식별');
+      if (q.lat != null && q.lon != null) extra.push('GPS ' + Number(q.lat).toFixed(5) + ', ' + Number(q.lon).toFixed(5));
+      const rowStyle = kind === 'urgent_112' ? 'border-left:3px solid #ff6b6b; padding-left:8px;' : '';
+      return '<div class="kv" style="align-items:flex-start;' + rowStyle + '">' +
         '<div class="grow"><div style="font-weight:800; font-size:13px; line-height:1.45; white-space:pre-wrap; word-break:break-all;">' +
-        '<span class="badge ' + kindCls + '" style="margin-right:4px;">' + (isSos ? '기사 상황실' : '문의') + '</span>' + esc(body) + '</div>' +
-        '<div class="tiny" style="margin-top:3px;">' + fmtKst(q.created_at, true) + (q.phone ? ' · ' + esc(q.phone) : '') + (q.shop_id ? ' · 가게 ' + esc(q.shop_id) : '') + ' · #' + esc(q.id) + '</div></div></div>';
+        badge + esc(body) + '</div>' +
+        '<div class="tiny" style="margin-top:3px;">' + (extra.length ? extra.join(' · ') + ' · ' : '') + fmtKst(q.created_at, true) + (q.phone ? ' · ' + esc(q.phone) : '') + (q.shop_id ? ' · 가게 ' + esc(q.shop_id) : '') + ' · #' + esc(q.id) + '</div></div></div>';
     }).join('');
   }
   const dt = document.getElementById('penaltyDriversTable');
@@ -1032,7 +1081,7 @@ function renderSim() {
       <hr>
       <div class="r-row total"><span>기사님 정산 (${inp.pay === 'card' ? '카드 · 회사가 입금' : '현금 · 잔액에서 차감'})</span><b class="${r.delta < 0 ? 'neg' : ''}" style="${r.delta >= 0 ? 'color:var(--green)' : ''}">${signedWon(r.delta)}</b></div>
       <div class="r-row total"><span>회사 순수익</span><b>${won(r.net)}</b></div>
-      <div class="r-row"><span>기사 월 이용료 (${inp.early ? '얼리버드 · 평생 0원' : '일반 · 월 ' + won(sx.driver_monthly_fee)})</span><b>${inp.early ? '0원' : won(sx.driver_monthly_fee) + ' 별도'}</b></div>
+      <div class="r-row"><span>기사 월 이용료 (${inp.early ? '베타테스터 1기 · 평생 0원' : '일반 · 월 ' + won(sx.driver_monthly_fee)})</span><b>${inp.early ? '0원' : won(sx.driver_monthly_fee) + ' 별도'}</b></div>
     </div>
     <p class="tiny">${inp.pay === 'cash' && r.used > 0 ? `현금 콜에서 적립금 ${won(r.used)} 사용분은 기사님 정산에 +${won(r.used)}로 보전돼요. ` : ''}${inp.pay === 'card' ? '카드 콜은 회사가 기사님께 ' + won(r.delta) + '을 입금하고, 그 잔액은 기사님 출금 재원이 돼요.' : '현금 콜은 기사님이 수수료·보험료만큼 회사에 정산하는 구조예요.'}</p>`;
 
@@ -1303,7 +1352,7 @@ function renderPayouts() {
   } else {
     dl.innerHTML = drivers.map(d => {
       const bal = Number(d.bal || 0);
-      const tier = d.plan_tier === 'early_bird_free' ? ['green', '얼리버드 · 월 0원'] : ['gray', '일반 · 월 ' + won(sx.driver_monthly_fee)];
+      const tier = d.plan_tier === 'early_bird_free' ? ['green', '베타테스터 1기 · 월 0원'] : ['gray', '일반 · 월 ' + won(sx.driver_monthly_fee)];
       const ins = d.insurance_type === 'group' ? ['blue', '단체보험'] : ['gray', '건당 보험료'];
       return `
       <div class="drv-row">
@@ -1380,7 +1429,7 @@ function renderPolicy(override) {
       ${F('p_ins_fee_per_call', '건당 보험료 (기사 부담)', sx.ins_fee_per_call, '원', '(추정 · 단체보험은 0원)', '100')}
       ${F('p_min_point_use', '적립금 최소 사용 보유액', sx.min_point_use, '원', '', '1000')}
       ${F('p_min_pay_after_point', '적립금 사용 후 최소 결제액', sx.min_pay_after_point, '원', '(0원 결제 허용)', '1000')}
-      ${F('p_driver_monthly_fee', '일반 기사 월 이용료', sx.driver_monthly_fee, '원', '(얼리버드 0원)', '1000')}
+      ${F('p_driver_monthly_fee', '일반 기사 월 이용료', sx.driver_monthly_fee, '원', '(베타테스터 1기 0원)', '1000')}
     </div>
     <div class="policy-sec">출금 규칙</div>
     <div class="policy-grid">

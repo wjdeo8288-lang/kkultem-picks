@@ -4,8 +4,8 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <title>왔다대리</title>
-  <meta name="watdaeri-version" content="v55" />
-  <!-- watdaeri v55 (2026-12-28): 고객/사장님 모드 완전 분리 · 3탭(대리 부르기·포인트·내역·내 정보) · 컴팩트 랜딩 · 공통 빠른배정(+1,000 누적→[적용]→확인 1회 반영) · 경유지(+5,000) · 전국 표준요금 A안(체감단가·조건부 외곽·할증 상한) · 취소수수료 완화(5분 후 3,000) -->
+  <meta name="watdaeri-version" content="v56" />
+  <!-- watdaeri v56 (2026-12-28): 베타테스터 1기 콘셉트 · 10콜 달성 평생 출금 무료(기사 앱) · 킥보드 옵션을 호출 화면으로 이동 · 사장님 QR 카드 정리 · 사장님 매장정보의 기사앱 링크 제거 -->
   <link rel="manifest" href="manifest.webmanifest" />
   <meta name="theme-color" content="#FFD43B" />
   <link rel="icon" type="image/png" href="icon-192.png" />
@@ -140,6 +140,16 @@
     .perk-chip.green { background: rgba(56,211,159,0.10); color: var(--green); border-color: rgba(56,211,159,0.28); }
     .safety-note { display: flex; align-items: flex-start; gap: 6px; font-size: 11.5px; font-weight: 700; color: #aab4c6; line-height: 1.45; background: rgba(255,255,255,0.035); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; }
     .safety-note b { color: #dbe3ef; }
+    .beta-landing-note { font-size: 11.5px; font-weight: 700; color: #c7d2e5; line-height: 1.45; background: rgba(94,234,212,0.07); border: 1px solid rgba(94,234,212,0.30); border-radius: 12px; padding: 8px 10px; }
+    .beta-landing-note b { color: #86efac; }
+    .opt-check { display: flex; align-items: flex-start; gap: 8px; padding: 10px 11px; border-radius: 13px; background: var(--surface-2); border: 1px solid var(--line); font-size: 12.5px; font-weight: 800; color: var(--text); cursor: pointer; line-height: 1.4; }
+    .opt-check input { width: 19px; height: 19px; margin: 1px 0 0; accent-color: var(--mint, #5eead4); flex-shrink: 0; }
+    .opt-check .opt-sub { display: block; font-size: 11px; font-weight: 600; color: var(--muted); margin-top: 2px; line-height: 1.4; }
+    details.qr-url-more { margin-top: 6px; }
+    details.qr-url-more > summary { list-style: none; cursor: pointer; font-size: 12px; font-weight: 800; color: var(--muted); padding: 8px 2px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    details.qr-url-more > summary::-webkit-details-marker { display: none; }
+    details.qr-url-more > summary::after { content: '▾'; color: var(--accent); font-size: 13px; }
+    details.qr-url-more[open] > summary::after { content: '▴'; }
 
     .morning-card { display: none; position: relative; background: linear-gradient(135deg, rgba(255,212,59,0.16), rgba(56,211,159,0.10)); border: 1.5px solid rgba(255,212,59,0.55); border-radius: 17px; padding: 11px 12px; margin: 0 0 10px; text-align: left; }
     .morning-card .mc-title { font-size: 15.5px; font-weight: 900; color: var(--accent); letter-spacing: -0.02em; padding-right: 22px; }
@@ -462,7 +472,7 @@
           <span class="perk-chip green">전국 230개 시·군·구 표준요금</span>
         </div>
 
-        <div class="safety-note"><span aria-hidden="true">🚫</span><span><b>전동킥보드·외발휠 등 이동수단 적재 및 동승 불가</b> — 안전한 대리운전 이용을 위해 협조해 주세요.</span></div>
+        <div class="beta-landing-note">🧪 <b>베타테스터 1기 시범 운영 중</b> — 초기라 기사님이 없거나 오류가 있을 수 있어요. 양해 부탁드려요!</div>
       </section>
 
       <!-- ② 호출 흐름 (게이트 선택 후 진입) -->
@@ -552,6 +562,12 @@
               <button type="button" id="stopRemoveBtn" onclick="removeStop()">빼기</button>
             </span>
           </div>
+
+          <!-- 🛴 킥보드·외발휠 없는 기사님 요청 (v56: 랜딩 문구 → 호출 옵션으로 이동) -->
+          <label class="opt-check" for="noKickboardChk" style="margin-bottom:10px;">
+            <input type="checkbox" id="noKickboardChk" onchange="setNoKickboard(this.checked)" />
+            <span><b>🛴 킥보드·외발휠 없는 기사님 요청</b><span class="opt-sub">이동수단 없이 오는 기사님(도보·대중교통) 우선 배정</span></span>
+          </label>
 
           <div class="pay-row">
             <button class="pay-opt active big-pay" id="payCashBtn" onclick="setPay('cash')">
@@ -706,10 +722,10 @@
           <button type="button" class="mini-mic" title="음성 입력" onclick="voiceFill('inquiryInput')"><svg class="v-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor" stroke="none"/><path d="M5 11a7 7 0 0 0 14 0"/><line x1="12" y1="18" x2="12" y2="21"/><line x1="9" y1="21" x2="15" y2="21"/></svg></button>
         </div>
         <button class="btn btn-ghost btn-sm" style="margin-top:8px" onclick="submitInquiry()">✉️ 문의 접수</button>
-        <a class="btn btn-ghost btn-sm" style="margin-top:8px; text-decoration:none;" href="https://wjdeo8288-lang.github.io/kkultem-picks/watdaeri/driver.html?v=55" target="_blank" rel="noopener">🚕 기사님이신가요? 기사님 앱(driver.html) 열기</a>
+          <a class="btn btn-ghost btn-sm" style="margin-top:8px; text-decoration:none;" href="https://wjdeo8288-lang.github.io/kkultem-picks/watdaeri/driver.html?v=56" target="_blank" rel="noopener">🚕 기사님이신가요? 기사님 앱(driver.html) 열기</a>
       </section>
 
-      <div class="safety-note"><span aria-hidden="true">🚫</span><span><b>전동킥보드·외발휠 등 이동수단 적재 및 동승 불가</b> — 대리기사님 차량에는 사람만 탑승할 수 있어요.</span></div>
+        <div class="safety-note"><span aria-hidden="true">🚫</span><span><b>전동킥보드·외발휠 등 이동수단 적재 및 동승 불가</b> — 대리기사님 차량에는 사람만 탑승할 수 있어요.</span></div>
     </main>
 
     <!-- ============================================================
@@ -778,13 +794,19 @@
             <strong id="shopCodeText" style="font-size:17px; letter-spacing:1px; color:var(--accent);">WD-000000</strong>
             <span class="badge green">자동생성</span>
           </div>
-          <div id="shopAddrLine" class="sim-note" style="margin-bottom:8px;"></div>
-          <input class="input" id="shopLinkInput" readonly onclick="this.select()" style="margin-bottom:8px; font-size:12px;" aria-label="가게 전용 링크" />
-          <div id="shareTextBox" style="background:var(--surface-2); border:1px solid var(--line); border-radius:12px; padding:10px 12px; font-size:12px; color:var(--muted); margin-bottom:8px; user-select:text; -webkit-user-select:text;"></div>
-          <div class="sim-note" style="margin-bottom:10px;">링크·문구는 길게 눌러 복사한 뒤 카톡·문자에 붙여넣어 보내세요. (또는 위 🔗 링크 복사 버튼)</div>
+          <div id="shopAddrLine" class="sim-note" style="margin-bottom:6px;"></div>
+          <!-- v56: 잘린 URL·긴 복붙 안내는 접어서 치우고(링크 복사 버튼 있음), 스티커·인쇄 시안을 기본 펼침으로 -->
+          <details class="qr-url-more" id="qrLinkMore">
+            <summary>🔗 링크 직접 복사 · 공유 문구 보기</summary>
+            <div style="margin-top:4px;">
+              <input class="input" id="shopLinkInput" readonly onclick="this.select()" style="margin-bottom:8px; font-size:12px;" aria-label="가게 전용 링크" />
+              <div id="shareTextBox" style="background:var(--surface-2); border:1px solid var(--line); border-radius:12px; padding:10px 12px; font-size:12px; color:var(--muted); margin-bottom:8px; user-select:text; -webkit-user-select:text;"></div>
+              <div class="sim-note" style="margin-bottom:6px;">길게 눌러 복사하거나 위 🔗 링크 복사 버튼을 쓰세요.</div>
+            </div>
+          </details>
 
-          <details class="more">
-            <summary>🎁 무료 스티커 · 인쇄 시안 보기 (오픈 이벤트 3건)</summary>
+          <details class="more" id="stickerDetails" open>
+            <summary>🎁 무료 스티커 · 인쇄 시안 (베타테스터 1기 이벤트)</summary>
             <div class="more-body">
               <div style="margin-bottom:10px;">
                 <img src="watdaeri-print-mockup.png" alt="왔다대리 인쇄 시안" style="width:100%; border-radius:12px; border:1px solid var(--line); background:#fff; display:block;" />
@@ -792,11 +814,11 @@
               </div>
               <div style="background:var(--surface-2); border:1px solid var(--line); border-radius:14px; padding:12px;">
                 <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-                  <strong style="font-size:13px">🎁 <s style="color:var(--muted)">10건</s> → 오픈 이벤트 3건 무료 스티커</strong>
+                  <strong style="font-size:13px">🎁 <s style="color:var(--muted)">10건</s> → 베타테스터 1기 3건 무료 스티커</strong>
                   <span class="badge" id="stickerCountBadge">0 / 3건</span>
                 </div>
                 <div class="progress-wrap"><div class="progress-bar" id="stickerProgress" style="width:0%"></div></div>
-                <div style="font-size:12px; color:var(--muted); line-height:1.5;" id="stickerGoalText">원래 누적 10건 혜택이지만 <b>왔다대리 오픈 이벤트로 3건만</b> 달성해도 <b>① 입구 + ② 계산대 앞 + ③ 테이블 미니 스티커</b>를 무료 발송해 드려요!</div>
+                <div style="font-size:12px; color:var(--muted); line-height:1.5;" id="stickerGoalText">원래 누적 10건 혜택이지만 <b>왔다대리 베타테스터 1기(시범 운영) 이벤트로 3건만</b> 달성해도 <b>① 입구 + ② 계산대 앞 + ③ 테이블 미니 스티커</b>를 무료 발송해 드려요!<br><span style="color:var(--muted);">🙏 시범 운영 중이라 스티커 제작·발송이 조금 늦어질 수 있어요.</span></div>
                 <div class="in-mic-row" style="margin-top:8px">
                   <input class="input" id="stickerTables" inputmode="numeric" placeholder="테이블 개수 (예: 8 · 최대 20장)" disabled />
                   <button type="button" class="mini-mic" title="음성 입력" onclick="voiceFill('stickerTables','8')"><svg class="v-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor" stroke="none"/><path d="M5 11a7 7 0 0 0 14 0"/><line x1="12" y1="18" x2="12" y2="21"/><line x1="9" y1="21" x2="15" y2="21"/></svg></button>
@@ -870,6 +892,11 @@
             <input type="range" id="proxyKmSlider" min="0" max="30" step="0.5" value="5" oninput="setProxyKm(Number(this.value))" />
           </div>
 
+          <label class="opt-check" for="proxyNoKickboardChk" style="margin-bottom:10px;">
+            <input type="checkbox" id="proxyNoKickboardChk" onchange="setNoKickboard(this.checked)" />
+            <span><b>🛴 킥보드·외발휠 없는 기사님 요청</b><span class="opt-sub">이동수단 없이 오는 기사님(도보·대중교통) 우선 배정</span></span>
+          </label>
+
           <button class="btn btn-primary" onclick="submitProxyCall()" style="min-height:64px; padding:16px; font-size:19px; font-weight:900;">🚕 왔다 대리 호출하기</button>
           <div class="safety-note" style="margin-top:10px;"><span aria-hidden="true">🚫</span><span><b>전동킥보드·외발휠 등 이동수단 적재 및 동승 불가</b></span></div>
         </section>
@@ -909,7 +936,6 @@
             <button class="btn btn-ghost" onclick="editShopPrompt()">가게명·주소 수정</button>
             <button class="btn btn-ghost" onclick="openBigQR()">대형 QR 띄우기</button>
           </div>
-          <a class="btn btn-ghost" style="margin-top:8px; text-decoration:none;" href="https://wjdeo8288-lang.github.io/kkultem-picks/watdaeri/driver.html?v=55" target="_blank" rel="noopener">🚕 기사님 앱(driver.html) 열기</a>
         </section>
 
         <section class="card" id="ownerWithdrawCard">
@@ -977,7 +1003,7 @@
             </div>
             <div style="background:var(--surface-2); border:1px solid var(--line); border-radius:14px; padding:13px;">
               <div style="font-size:15px; font-weight:900; color:var(--accent);">2. 가입비 · 월 유지비 0원</div>
-              <div style="font-size:13px; color:var(--text); margin-top:4px; line-height:1.5;">부담 제로! 오픈 이벤트로 <b>3건만 채워도 입구·계산대·테이블 미니 스티커</b>를 무료로 보내 드려요.</div>
+              <div style="font-size:13px; color:var(--text); margin-top:4px; line-height:1.5;">부담 제로! 베타테스터 1기 이벤트로 <b>3건만 채워도 입구·계산대·테이블 미니 스티커</b>를 무료로 보내 드려요.</div>
             </div>
             <div style="background:var(--surface-2); border:1px solid var(--line); border-radius:14px; padding:13px;">
               <div style="font-size:15px; font-weight:900; color:var(--text);">3. 손님도 좋아해서 알아서 찍어요</div>
@@ -1446,7 +1472,8 @@
         · 확정 요금: 출발 전에 정해진 금액 그대로<br>
         · 빠른 배정: +1,000원 단위로 금액을 올려 더 빨리 배정받아요<br>
         · 경유지: 1곳당 +5,000원<br>
-        · 톨게이트·주차비·주유비: 고객 부담 (현장 별도)<br><br>
+        · 톨게이트·주차비·주유비: 고객 부담 (현장 별도)<br>
+        · 🧪 베타테스터 1기(시범 운영) 기간에는 콜이 적거나 오류가 있을 수 있어요 — 양해 부탁드려요!<br><br>
         <b>결제</b><br>
         · 현금: 기사님께 현장 지급<br>
         · 카드: 앱에 등록한 카드로 자동결제 (기사님은 카드 단말기를 쓰지 않아요)<br>
@@ -1455,8 +1482,10 @@
         · <b>배정 전·배정 후 5분 내 무료 · 5분 후 3,000원</b><br><br>
         <b>상습 취소·노쇼 페널티</b><br>
         · 배정 후 5분 경과 취소·노쇼가 주간 3회 이상 누적되면 <b>24시간 호출 제한</b> (카드 미수금은 다음 호출 전 정산 필요)<br><br>
-        <b>안전</b><br>
+        <b>안전 · 기사님 이동수단</b><br>
         · 전동킥보드·외발휠 등 이동수단 적재 및 동승 불가<br>
+        · 호출 화면의 <b>🛴 킥보드·외발휠 없는 기사님 요청</b>을 고르면 이동수단 없이 오는 기사님(도보·대중교통)을 우선 배정해요<br>
+        · 기사님 이동수단(도보·대중교통 / 전동킥보드·외발휠)은 콜 카드에 표시돼요<br>
         · 고객님 번호는 기사님께 안심번호로만 보여요<br>
         · 운행 중 '안심 공유'로 출발·도착·기사 정보를 보낼 수 있어요
       </div>
@@ -1543,7 +1572,8 @@
       ownerLogin: 'daeri_owner_login',
       ownerBank: 'daeri_owner_bank',
       ownerShopId: 'daeri_owner_shop_id',
-      scanShop: 'daeri_scan_shop'
+      scanShop: 'daeri_scan_shop',
+      noKickboard: 'daeri_no_kickboard'
     };
     const won = (n) => Math.round(n).toLocaleString('ko-KR') + '원';
     const loadJSON = (k, fb) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch { return fb; } };
@@ -1839,6 +1869,7 @@
       boost: 0,
       inCall: false,
       stops: 0,
+      noKickboard: localStorage.getItem('daeri_no_kickboard') === '1',
       loginOK: false,
       fareMode: 'cheap',
       directFare: 0,
@@ -2908,6 +2939,20 @@
       const upr = document.getElementById('usePointRow'); if (upr) upr.style.display = isMember ? 'flex' : 'none';
       const la = document.getElementById('landAuthLabel');
       if (la) la.textContent = (state.member && state.member.phone && state.loginOK) ? `${state.member.name}님 · 내 정보` : (state.member && state.member.phone ? '회원 로그인' : '간편 회원가입 / 로그인');
+      try { renderNoKickboardUI(); } catch (e) {}
+    }
+
+    /* ---------- v56: 🛴 킥보드·외발휠 없는 기사님 요청 옵션 (호출 화면) ---------- */
+    function renderNoKickboardUI() {
+      const on = !!state.noKickboard;
+      ['noKickboardChk', 'proxyNoKickboardChk'].forEach(function (id) {
+        const el = document.getElementById(id); if (el) el.checked = on;
+      });
+    }
+    function setNoKickboard(v) {
+      state.noKickboard = !!v;
+      try { localStorage.setItem(K.noKickboard, state.noKickboard ? '1' : '0'); } catch (e) {}
+      renderNoKickboardUI();
     }
 
     function renderChat() {
@@ -4326,6 +4371,7 @@
       const dest = (state.dest || '').replace('🎤 ', '');
       if (!dest) { toast('도착지를 먼저 알려 주세요!'); return; }
       const driverNote = isMember ? '' : '출발전 고객님께 연락후 출발';
+      const noKick = !!state.noKickboard;
       const usePt = isMember && document.getElementById('usePointChk').checked && state.guestBal >= MIN_POINT_USE;
       const used = usePt ? Math.min(state.guestBal, Math.max(0, f - MIN_PAY_AFTER_POINT)) : 0;
       const earnBase = Math.max(0, f - used);   // 적립금으로 낸 부분은 적립 제외
@@ -4344,6 +4390,7 @@
         pay: state.pay, caller: isMember ? 'member' : 'nonmember',
         ownerPt, guestPt, net, driverNote, usedPt: used, earnBase, cardFee,
         stops: Number(state.stops || 0), boost: Number(state.boost || 0),
+        noKickboard: noKick,
         serverCallId: ''
       };
       state.history.unshift(histItem);
@@ -4363,6 +4410,7 @@
         p_card_label: state.cardMethod || '',
         p_used_pt: used
       };
+      if (noKick) createPayload.p_no_kickboard = true;
       bumpCallCount();
       document.getElementById('usePointChk').checked = false;
       renderKit();
@@ -4386,9 +4434,23 @@
     }
 
     // 서버 호출 접수 (성공 시 call_id 저장 후 상태 폴링 시작 · 오프라인이면 5초마다 재시도)
+    function cleanRpcBody(payload) {
+      const out = {};
+      Object.keys(payload || {}).forEach(function (k) { if (k.charAt(0) !== '_' && payload[k] !== undefined) out[k] = payload[k]; });
+      return out;
+    }
     function submitServerCall(payload, histItem) {
       if (typeof fetch !== 'function') return;
-      wdRpc('wd_create_call', payload).then(r => {
+      const useV56 = Object.prototype.hasOwnProperty.call(payload, 'p_no_kickboard') && !payload._noV56;
+      const fn = useV56 ? 'wd_create_call_v56' : 'wd_create_call';
+      wdRpc(fn, cleanRpcBody(payload)).then(r => {
+        // v56 RPC가 아직 DB에 없으면(404/400) 기존 wd_create_call로 자동 폴백 (킥보드 옵션만 빼고 접수)
+        if (useV56 && r && !r.ok && r.status && r.status >= 400 && r.status < 500) {
+          const p1 = Object.assign({}, payload, { _noV56: true });
+          delete p1.p_no_kickboard;
+          submitServerCall(p1, histItem);
+          return;
+        }
         if (r && r.ok && r.call_id) {
           histItem.serverCallId = r.call_id;
           try { localStorage.setItem(K.history, JSON.stringify(state.history.slice(0, 30))); } catch (e) {}
@@ -4714,6 +4776,7 @@
       const phone = document.getElementById('proxyPhone').value.trim();
       if (!dest) return toast('도착지를 입력해 주세요!');
       const driverNote = '사장님 대신호출 · 출발전 손님께 연락후 출발' + (phone ? ' (' + phone + ')' : '');
+      const noKick = !!state.noKickboard;
       const f = state.proxyFare;
       const ownerPt = Math.round(f * OWNER_PT_RATE);
       state.proxyPay = 'cash';   // v55: 대신호출은 현금 고정 (카드 결제 없음)
@@ -4727,7 +4790,7 @@
         id: 'p' + Date.now(), at: now.getTime(), time: '대신호출 ' + ts,
         dest: `${dest}${phone ? ` (${phone})` : ''}`,
         fare: f, pay: state.proxyPay, caller: 'proxy',
-        ownerPt, guestPt: 0, net, driverNote, serverCallId: ''
+        ownerPt, guestPt: 0, net, driverNote, noKickboard: noKick, serverCallId: ''
       };
       state.history.unshift(histItem);
       localStorage.setItem(K.ownerBal, String(state.ownerBal));
@@ -4749,6 +4812,7 @@
         p_fare_mode: state.proxyBoost > 0 ? 'fast' : 'cheap', p_pay: 'cash',
         p_card_label: '', p_used_pt: 0
       };
+      if (noKick) createPayload.p_no_kickboard = true;
       pendingCall.createPayload = createPayload;
       pendingCall.histItem = histItem;
       submitServerCall(createPayload, histItem);
@@ -4889,7 +4953,7 @@
         btn.disabled = false;
         btn.textContent = '무료 스티커 신청';
       } else {
-        goalText.innerHTML = `원래 <s>10건</s> → <b>오픈 이벤트 ${goal}건만</b> 달성해도 <b>① 입구 + ② 계산대 앞 + ③ 테이블 미니 스티커</b> 무료 발송 (${goal - cnt}건 남음)`;
+        goalText.innerHTML = `원래 <s>10건</s> → <b>베타테스터 1기 ${goal}건만</b> 달성해도 <b>① 입구 + ② 계산대 앞 + ③ 테이블 미니 스티커</b> 무료 발송 (${goal - cnt}건 남음 · 시범 운영)`;
         if (tables) tables.disabled = true;
         addr.disabled = true;
         btn.disabled = true;
