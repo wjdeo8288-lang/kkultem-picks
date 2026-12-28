@@ -2311,7 +2311,8 @@
 
     // ===== v52: 전국 시·군·구 대리 단가·할증 엔진 (2026-12-28) =====
     const FARE_SRC_NAMES = ['업체 실측', '카카오 약관', '권역 추정'];
-    const DEFAULT_FARE_REGION = { code: '11680', sido: '서울특별시', sigungu: '강남구', tier: 'S', base_fare: 15000, base_km: 0, per_km_fare: 1000, outer_surcharge: 0, source_type: 'kakao_tier' };
+    // 기본 가게(아산 탕정포차 · MAP_SHOP 아산 탕정) 기준 폴백 — 주소가 비어 있을 때 쓴다
+    const DEFAULT_FARE_REGION = { code: '44200', sido: '충청남도', sigungu: '아산시', tier: 'B', base_fare: 15000, base_km: 5, per_km_fare: 1000, outer_surcharge: 0, source_type: 'direct' };
     function fareRowObj(r) {
       if (!Array.isArray(r)) return { code: r.code, sido: r.sido, sigungu: r.sigungu, tier: r.tier || 'B', base_fare: Number(r.base_fare), base_km: Number(r.base_km), per_km_fare: Number(r.per_km_fare), outer_surcharge: Number(r.outer_surcharge || 0), source_type: r.source_type || 'region_est', is_active: r.is_active !== false };
       return { code: r[0], sido: FARE_SIDOS[r[1]], sigungu: r[2], tier: r[8] || 'B', base_fare: Number(r[3]), base_km: Number(r[4]), per_km_fare: Number(r[5]), outer_surcharge: Number(r[6] || 0), source_type: ['direct', 'kakao_tier', 'region_est'][r[7]] || 'region_est', is_active: true };
@@ -2474,7 +2475,7 @@
     const FARE_RULE_SHORT = { time_peak: '피크', time_midnight: '심야', time_dawn: '새벽', day_fri_sat: '금·토밤', weather_rain: '우천', weather_snow: '폭설', season_yearend: '연말', season_holiday: '명절', special_cross_sido: '시계외', special_commute: '출퇴근' };
     function fareRuleShort(rule) { return FARE_RULE_SHORT[rule.rule_key] || String(rule.label || '').split(' ')[0]; }
     function fareBreakdownText(b, boost) {
-      const parts = ['기본 ' + won(b.base)];
+      const parts = ['기본 ' + won(b.base) + (b.region && Number(b.region.base_km) > 0 ? '(' + Number(b.region.base_km) + 'km 포함)' : '')];
       if (b.distAmt > 0) parts.push('거리 ' + won(Math.round(b.distAmt / 1000) * 1000) + '(' + b.km.toFixed(1) + 'km)');
       const rates = b.applied.filter(function (r) { return Number(r.rate_pct) > 0; });
       if (rates.length) parts.push(rates.map(function (r) { return fareRuleShort(r) + ' +' + Number(r.rate_pct) + '%'; }).join(' ') + ' ' + won(b.rateAmt));
