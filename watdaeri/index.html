@@ -374,6 +374,14 @@
     .morning-card .mc-line { font-size: 13px; font-weight: 700; color: var(--text); margin-top: 4px; line-height: 1.45; }
     .morning-card .mc-sub { font-size: 12px; font-weight: 700; color: var(--muted); margin-top: 3px; line-height: 1.4; }
     .morning-card .mc-close { position: absolute; top: 6px; right: 6px; background: none; border: none; color: var(--muted); font-size: 15px; font-weight: 900; padding: 6px 8px; cursor: pointer; }
+    .owner-score { background: linear-gradient(135deg, rgba(56,211,159,0.20), rgba(245,183,39,0.10)); border: 1.5px solid rgba(56,211,159,0.55); border-radius: 18px; padding: 16px 16px 14px; margin: 0 0 12px; text-align: left; }
+    .owner-score .os-kicker { font-size: 12px; font-weight: 800; color: var(--muted); }
+    .owner-score .os-big { font-size: 36px; font-weight: 900; color: var(--green); letter-spacing: -0.03em; line-height: 1.15; margin-top: 3px; }
+    .owner-score .os-sub { font-size: 13px; font-weight: 700; color: var(--text); margin-top: 5px; line-height: 1.4; }
+    .owner-score .os-row { display: flex; gap: 8px; margin-top: 10px; }
+    .owner-score .os-chip { flex: 1; background: rgba(0,0,0,0.20); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; }
+    .owner-score .os-chip .n { font-size: 16px; font-weight: 900; color: var(--text); }
+    .owner-score .os-chip .l { font-size: 11px; font-weight: 700; color: var(--muted); margin-top: 1px; }
     .brand-ico { width: 42px; height: 42px; border-radius: 12px; object-fit: cover; flex-shrink: 0; }
     .brand-ico.ico-fast { width: 60px; height: 60px; border-radius: 16px; }
     .land-bottom { display: flex; flex-direction: column; gap: 14px; }
@@ -732,6 +740,16 @@
     <main class="view" id="view-owner">
       <!-- 메뉴 홈 -->
       <div id="ownerPane-home">
+        <!-- 📊 이번 달 우리 가게 QR 성적표: 사장님 적립금을 맨 위 크게 -->
+        <section class="owner-score" id="ownerScoreCard" aria-live="polite">
+          <div class="os-kicker">📊 이번 달 우리 가게 QR 성적표</div>
+          <div class="os-big" id="ownerMonthPt">0원</div>
+          <div class="os-sub" id="ownerMonthLine">이번 달 사장님 적립금</div>
+          <div class="os-row">
+            <div class="os-chip"><div class="n" id="ownerMonthCalls">0건</div><div class="l">이번 달 QR 호출</div></div>
+            <div class="os-chip"><div class="n" id="ownerMonthFare">0원</div><div class="l">불러드린 대리비</div></div>
+          </div>
+        </section>
         <div style="display:flex; flex-direction:column; gap:10px; margin-top:4px;">
           <button type="button" class="card" onclick="openOwnerScreen('call')" style="margin:0; width:100%; text-align:left; cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:20px 18px; border-color:rgba(245,183,39,0.45);">
             <div>
@@ -3010,6 +3028,26 @@
       if (el) el.style.display = 'none';
     }
 
+    function _monthKey(ms) { const d = new Date(ms); return d.getFullYear() + '-' + (d.getMonth() + 1); }
+    function renderOwnerScore() {
+      const mKey = _monthKey(Date.now());
+      const items = (state.history || []).filter(function (h) {
+        return h && h.at && h.pay !== 'withdraw' && _monthKey(h.at) === mKey;
+      });
+      const pt = items.reduce(function (s, h) { return s + (h.ownerPt || 0); }, 0);
+      const fare = items.reduce(function (s, h) { return s + (h.fare || 0); }, 0);
+      const big = document.getElementById('ownerMonthPt');
+      const ln = document.getElementById('ownerMonthLine');
+      const cs = document.getElementById('ownerMonthCalls');
+      const fs = document.getElementById('ownerMonthFare');
+      if (big) big.textContent = won(pt);
+      if (ln) ln.textContent = items.length
+        ? '이번 달 사장님 적립금 (건당 3%) · ' + items.length + '건 불렀어요'
+        : '이번 달 기록이 아직 없어요 — 첫 호출부터 3%씩 여기에 쌓여요';
+      if (cs) cs.textContent = items.length + '건';
+      if (fs) fs.textContent = won(fare);
+    }
+
     function resetToLanding() {
       guestVoiceFails = 0;
       state.gpsMode = false;
@@ -3752,7 +3790,7 @@
       const now = new Date();
       const ts = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
       state.history.unshift({
-        id: 'p' + Date.now(), time: '대신호출 ' + ts,
+        id: 'p' + Date.now(), at: now.getTime(), time: '대신호출 ' + ts,
         dest: `${dest}${phone ? ` (${phone})` : ''}`,
         fare: f, pay: state.proxyPay, caller: 'proxy',
         ownerPt, guestPt: 0, net, driverNote
@@ -3786,6 +3824,7 @@
       document.getElementById('heroOwnerBal').textContent = won(state.ownerBal);
       renderKit();
       document.getElementById('ownerModeBal').textContent = won(state.ownerBal);
+      renderOwnerScore();
       document.getElementById('ownerProxyCount').textContent = state.history.filter(h => h.caller === 'proxy').length + '건';
       document.getElementById('walletGuestBal').textContent = won(state.guestBal);
       const wgn = document.getElementById('walletGuestNote');
@@ -4252,6 +4291,7 @@
       const bb = document.getElementById('ownerBackBar');
       if (bb) bb.style.display = (name === 'home') ? 'none' : 'block';
       if (name === 'kit') renderKit();
+      if (name === 'home') renderOwnerScore();
     }
     function switchOwnerMenu(name) { openOwnerScreen(name); }
 
