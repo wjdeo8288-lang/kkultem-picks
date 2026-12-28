@@ -887,12 +887,13 @@
         <div style="font-size:20px; font-weight:900; margin-bottom:14px;">📞 손님 대신 불러주기</div>
 
         <div class="field" style="margin-bottom:14px;">
-          <label style="font-size:13px;">도착지</label>
-          <div class="composer">
-            <button class="mic-btn" id="proxyMicBtn" title="AI 음성 인식" onclick="triggerProxyVoice()" style="width:52px; height:52px; font-size:22px;"><svg class="v-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor" stroke="none"/><path d="M5 11a7 7 0 0 0 14 0"/><line x1="12" y1="18" x2="12" y2="21"/><line x1="9" y1="21" x2="15" y2="21"/></svg></button>
-            <input class="input" id="proxyDest" placeholder="예: 잠실역 리센츠 203동" style="font-size:16px; padding:14px 12px;" />
+          <div class="card-title" style="margin-bottom:6px;"><span>어디로 갈까요?</span><span class="badge">손님 대신</span></div>
+          <button class="mic-big" id="proxyMicBtn" onclick="triggerProxyVoice()" aria-label="도착지 말하기" style="width:100%; display:flex; align-items:center; justify-content:center; gap:8px; padding:12px 14px;"><svg class="v-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor" stroke="none"/><path d="M5 11a7 7 0 0 0 14 0"/><line x1="12" y1="18" x2="12" y2="21"/><line x1="9" y1="21" x2="15" y2="21"/></svg><span>말하기</span><span style="font-size:11px; font-weight:600; color:var(--muted); margin-left:4px; line-height:1.2;">주변환경에 따라 인식을<br>못할수도 있어요</span></button>
+          <div class="composer" style="margin-top:6px">
+            <input class="input" id="proxyDest" placeholder="동·아파트 이름을 적어 주세요" style="min-height:60px; font-size:18px" oninput="onProxyDestInput(this.value)" onkeydown="if(event.key==='Enter') proxyDestSubmit()" />
+            <button class="send-btn" id="proxyDestConfirmBtn" style="min-height:60px; font-size:17px" onclick="proxyDestSubmit()">확인</button>
           </div>
-          <button type="button" style="background:none; border:none; padding:6px 0 0; color:var(--accent); font-size:12px; font-weight:800; text-decoration:underline; cursor:pointer;" onclick="openProxyAddrFinder()">🔍 주소 목록에서 찾기</button>
+          <div class="addr-list" id="proxyAddrSuggest"></div>
         </div>
 
         <div style="background:var(--surface-2); border:1px solid var(--line); border-radius:16px; padding:16px; text-align:center; margin-bottom:14px;">
@@ -3787,7 +3788,9 @@
           btn.classList.remove('listening');
           const dest = (text || '').trim();
           if (!dest) { toast('잘 못 들었어요. 한 번 더 말해 주세요!'); return; }
-          setProxyPreset(dest, 0);
+          const inp = document.getElementById('proxyDest');
+          if (inp) inp.value = dest;
+          showProxySuggest(dest);
         },
         () => { btn.classList.remove('listening'); toast('잘 못 들었어요. 한 번 더 말해 주세요!'); }
       )) { toast('듣고 있어요... 도착지를 말해 주세요'); return; }
@@ -3796,6 +3799,45 @@
         btn.classList.remove('listening');
         setProxyPreset('잠실역 리센츠 203동 후문', 20000);
       }, 950);
+    }
+
+    function showProxySuggest(text) {
+      const said = String(text || '').trim();
+      const box = document.getElementById('proxyAddrSuggest');
+      if (!box) return;
+      if (!said) { box.style.display = 'none'; box.innerHTML = ''; return; }
+      addrAutocomplete(said, function (items, final) {
+        if (!final) return;
+        if (!items.length) {
+          box.innerHTML = '<div class="addr-item" style="opacity:.75"><div class="a-main">일치하는 주소가 없어요</div><div class="a-sub">동·읍·면까지 다시 말하거나 적어 주세요</div></div>';
+          box.style.display = 'flex';
+          return;
+        }
+        box.innerHTML = items.map(function (h) {
+          const road = String(h.main).replace(/'/g, "\\'");
+          const s2 = (h.sub || '') + (h.km ? ' · 약 ' + Number(h.km).toFixed(1) + 'km' : '');
+          return '<button type="button" class="addr-item" onclick="pickProxySuggest(\'' + road + '\')"><div class="a-main">' + h.main + '</div><div class="a-sub">' + s2 + '</div></button>';
+        }).join('');
+        box.style.display = 'flex';
+      });
+    }
+    function onProxyDestInput(val) {
+      const box = document.getElementById('proxyAddrSuggest');
+      const q = String(val || '').trim();
+      if (!q) { if (box) { box.style.display = 'none'; box.innerHTML = ''; } return; }
+      showProxySuggest(q);
+    }
+    function proxyDestSubmit() {
+      const el = document.getElementById('proxyDest');
+      const v = (el && el.value || '').trim();
+      if (!v) return toast('도착지를 적어 주세요 (예: 역삼동 래미안아파트)');
+      showProxySuggest(v);
+    }
+    function pickProxySuggest(road) {
+      const box = document.getElementById('proxyAddrSuggest');
+      if (box) { box.style.display = 'none'; box.innerHTML = ''; }
+      setProxyPreset(road, 0);
+      toast('도착지 설정 완료!');
     }
 
     function submitProxyCall() {
