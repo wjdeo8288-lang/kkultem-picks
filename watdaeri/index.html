@@ -1307,6 +1307,7 @@
   </div>
 
   <!-- MODAL 4B: 기사 연결 완료 (연락처 · 우리 가게 지도 1개) -->
+  <button type="button" id="dispatchResumeBtn" onclick="reopenDispatch()" style="display:none; position:fixed; left:12px; right:12px; bottom:78px; z-index:9500; padding:14px 16px; border-radius:16px; border:1.5px solid rgba(56,211,159,0.65); background:#123024; color:#d7ffe9; font-size:15px; font-weight:900; box-shadow:0 8px 24px rgba(0,0,0,0.45); cursor:pointer;">🚗 박지훈 기사님 오고 있어요 · 화면 다시 보기</button>
   <div class="overlay" id="dispatchOverlay" onclick="if(event.target===this) closeDispatch()">
     <div class="sheet">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
@@ -1889,6 +1890,19 @@
     }
     window.addEventListener('popstate', function (e) {
       const st0 = (e && e.state) || {};
+      // 배정된 기사님/운행 중 화면은 뒤로가기로 닫히지 않게 다시 띄운다
+      try {
+        const keep = ['dispatchOverlay', 'tripOverlay'].filter(function (id) {
+          const el = document.getElementById(id); return !!(el && el.classList.contains('show'));
+        })[0];
+        if (keep) {
+          closeOverlays();
+          const el = document.getElementById(keep); if (el) el.classList.add('show');
+          try { pushNav({ ov: keep }); } catch (err) {}
+          toast(keep === 'tripOverlay' ? '운행 중이에요 — 종료는 화면 아래 버튼으로 해 주세요' : '기사님이 오고 있어요 — 닫으려면 "지도만 닫기"를 눌러 주세요');
+          return;
+        }
+      } catch (err) {}
       if (st0.ov) {
         try { closeOverlays(); } catch (err) {}
         return;
@@ -3447,6 +3461,7 @@
         }
       }, 1600);
       document.getElementById('dispatchOverlay').classList.add('show');
+      try { pushNav({ ov: 'dispatchOverlay' }); } catch (e) {}
     }
 
     // ===== 배정 후 흐름: 운행 중 → 종료·결제 → 평가 → 이용기록 =====
@@ -3454,6 +3469,7 @@
       clearInterval(dispatchTimer);
       if (!pendingCall) { toast('호출 정보가 없어요.'); return; }
       trip = { historyId: pendingCall.historyId, dest: pendingCall.dest, fare: pendingCall.fare, baseFare: pendingCall.fare, stops: 0, pay: state.pay, method: state.cardMethod || '', from: (state.gpsMode ? (state.pickupAddr || '내 위치') : state.shop) };
+      const rb0 = document.getElementById('dispatchResumeBtn'); if (rb0) rb0.style.display = 'none';
       closeOverlays();
       document.getElementById('tripFareText').textContent = won(trip.fare);
       document.getElementById('tripDestText').textContent = trip.dest;
@@ -3635,6 +3651,14 @@
     function closeDispatch() {
       clearInterval(dispatchTimer);
       document.getElementById('dispatchOverlay').classList.remove('show');
+      const rb = document.getElementById('dispatchResumeBtn');
+      if (rb) rb.style.display = (pendingCall && !trip) ? 'block' : 'none';
+    }
+
+    function reopenDispatch() {
+      if (!pendingCall) { toast('진행 중인 호출이 없어요'); return; }
+      const rb = document.getElementById('dispatchResumeBtn'); if (rb) rb.style.display = 'none';
+      openDispatchMap(pendingCall.dest, pendingCall.fare, pendingCall.driverNote || '');
     }
 
     function submitCall() {
