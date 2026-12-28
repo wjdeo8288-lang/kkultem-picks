@@ -200,7 +200,9 @@
     .addr-item .a-main { font-size: 16px; font-weight: 800; }
     .addr-item .a-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
     .guest-req-pill { display: none; margin-top: 8px; padding: 9px 12px; border-radius: 12px; border: 1px solid rgba(245,183,39,0.45); background: rgba(245,183,39,0.10); color: var(--accent); font-size: 12px; font-weight: 700; }
-    .guest-voice-stage { display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; min-height: 70vh; padding: 28px 18px 20px; }
+    .guest-voice-stage { display: none; }
+    .guest-voice-stage .guest-voice-confirm, .guest-voice-stage .guest-voice-cancel { text-align: center; }
+    .guest-voice-stage .addr-item { font: inherit; }
     .guest-voice-title { font-size: 28px; font-weight: 900; letter-spacing: -0.02em; margin: 0 0 10px; line-height: 1.25; }
     .guest-voice-sub { font-size: 16px; color: var(--muted); min-height: 44px; line-height: 1.45; margin-bottom: 28px; max-width: 280px; }
     .guest-mic-btn { width: 196px; height: 196px; border-radius: 50%; border: 4px solid var(--accent); background: radial-gradient(circle at 35% 30%, rgba(245,183,39,0.28), rgba(245,183,39,0.08)); color: var(--accent); font-size: 72px; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 0 0 0 rgba(245,183,39,0.35), 0 14px 40px rgba(0,0,0,0.45); transition: transform .15s ease; }
@@ -567,23 +569,22 @@
     <!-- TAB 2: 호출 화면 (회원 집주소 자동 / 비회원 마일리지 0원) -->
     <main class="view" id="view-call">
       <!-- 술취한 손님도 한눈에: 도착지 · 요금 · 현금/카드 · 큰 버튼 하나 -->
-      <!-- 비회원(갔다 멤버) 전용: 왕 마이크 하나만 -->
-      <section class="guest-voice-stage" id="guestVoiceStage">
-        <div class="guest-voice-title" id="guestVoiceTitle">목적지를 말해주세요</div>
-        <div class="guest-voice-sub" id="guestVoiceSub">가운데 마이크를 누르고<br>동과 아파트 이름만 말해 주세요</div>
-        <button class="guest-mic-btn" id="guestMicCircle" onclick="guestMicTap()" aria-label="목적지 말하기"><svg class="v-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor" stroke="none"/><path d="M5 11a7 7 0 0 0 14 0"/><line x1="12" y1="18" x2="12" y2="21"/><line x1="9" y1="21" x2="15" y2="21"/></svg></button>
-        <div style="display:flex; gap:10px; width:100%; max-width:340px; margin-top:10px;">
-          <button class="btn btn-primary" style="flex:1; min-height:62px; font-size:19px; font-weight:900; display:inline-flex; align-items:center; justify-content:center; gap:6px;" onclick="guestMicTap()"><svg class="v-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor" stroke="none"/><path d="M5 11a7 7 0 0 0 14 0"/><line x1="12" y1="18" x2="12" y2="21"/><line x1="9" y1="21" x2="15" y2="21"/></svg>말하기</button>
-          <button class="btn btn-ghost" style="flex:1; min-height:62px; font-size:19px; font-weight:900;" onclick="openGuestAddrFinder()">🔍 주소 찾기</button>
+      <!-- 비회원(갔다 멤버) 전용: 왔다 멤버의 '다른 목적지 설정'과 똑같은 화면 -->
+      <section class="card guest-voice-stage" id="guestVoiceStage" style="display:none;">
+        <div class="card-title">
+          <span id="guestVoiceTitle">어디로 갈까요?</span>
+          <span class="badge" id="guestVoiceBadge">갔다 멤버</span>
         </div>
-        <div id="guestRecent" style="display:none; width:100%; max-width:340px; flex-wrap:wrap; gap:8px; margin-top:10px; justify-content:center;"></div>
-        <div id="guestTypeRow" style="width:100%; max-width:340px; display:flex; gap:8px; margin-top:10px;">
-          <input class="input" id="guestDestInput" placeholder="직접 적기 (예: 역삼동 래미안아파트)" style="min-height:54px; font-size:16px" oninput="onGuestDestInput(this.value)" onkeydown="if(event.key==='Enter') guestTypeSubmit()" />
-          <button class="send-btn" style="min-height:54px; font-size:16px" onclick="guestTypeSubmit()">확인</button>
+        <button class="mic-big" id="guestMicCircle" onclick="guestMicTap()" aria-label="목적지 말하기" style="width:100%; display:flex; align-items:center; justify-content:center; gap:8px; padding:12px 14px;"><svg class="v-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor" stroke="none"/><path d="M5 11a7 7 0 0 0 14 0"/><line x1="12" y1="18" x2="12" y2="21"/><line x1="9" y1="21" x2="15" y2="21"/></svg><span>말하기</span><span style="font-size:11px; font-weight:600; color:var(--muted); margin-left:4px; line-height:1.2;">주변환경에 따라 인식을<br>못할수도 있어요</span></button>
+        <div class="sim-note" id="guestVoiceSub" style="margin-top:4px; text-align:center; line-height:1.4;"></div>
+        <div class="composer" id="guestTypeRow" style="margin-top:6px">
+          <input class="input" id="guestDestInput" placeholder="동·아파트 이름을 적어 주세요" style="min-height:60px; font-size:18px" oninput="onGuestDestInput(this.value)" onkeydown="if(event.key==='Enter') guestTypeSubmit()" />
+          <button class="send-btn" id="guestConfirmBtn" style="min-height:60px; font-size:17px" onclick="guestTypeSubmit()">확인</button>
         </div>
-        <div style="font-size:12px; color:var(--muted); font-weight:700; margin-top:10px; text-align:center;">말하기 힘드시면 <b style="color:var(--accent)">사장님께 불러 달라고</b> 하세요</div>
-        <div id="guestAddrSuggest" style="display:none; width:100%; max-width:340px; flex-direction:column; gap:8px; margin-top:6px;"></div>
-        <div class="guest-voice-confirm" id="guestVoiceConfirm" style="display:none; flex-direction:column; align-items:center; gap:14px; width:100%; max-width:320px;">
+        <div class="addr-list" id="guestAddrSuggest"></div>
+        <div class="guest-req-pill" id="guestReqPill2" style="display:block;">📞 동 입력 후 최소 15,000원부터 · 요청 자동: 출발전 고객님께 연락후 출발</div>
+        <div id="guestRecent" style="display:none; flex-wrap:wrap; gap:8px; margin-top:10px;"></div>
+        <div class="guest-voice-confirm" id="guestVoiceConfirm" style="display:none; flex-direction:column; gap:12px; width:100%; margin-top:12px;">
           <div style="font-size:15px; color:var(--muted); font-weight:700;">인식된 목적지</div>
           <div id="guestConfirmAddr" style="font-size:21px; font-weight:900; line-height:1.35; color:var(--accent); background:var(--surface-2); border:2px solid rgba(245,183,39,0.5); border-radius:18px; padding:18px 16px; width:100%; word-break:keep-all;">서울특별시 강남구 역삼동</div>
           <button class="btn btn-primary" style="min-height:66px; font-size:22px; font-weight:900; width:100%;" onclick="confirmGuestAddr(true)">✅ 네, 맞아요!</button>
@@ -1757,7 +1758,7 @@
             if (sub) sub.innerHTML = '주소창 왼쪽 자물쇠에서 마이크를 허용한 뒤<br>다시 눌러 주세요. 아래 칸에 직접 적어도 돼요.';
           } else {
             if (title) title.textContent = '못 알아들었어요';
-            if (sub) sub.innerHTML = '다시 말하거나 🔍 주소 찾기 해 주세요';
+            if (sub) sub.innerHTML = '다시 말하거나 아래 칸에 주소를 적어 주세요';
           }
         },
         {
@@ -2605,14 +2606,14 @@
       const sub = document.getElementById('guestVoiceSub');
       if (sh) sh.style.display = 'none';
       if (dp) dp.style.display = 'none';
-      if (gv) gv.style.display = 'flex';
+      if (gv) gv.style.display = 'block';
       try { renderGuestRecent(); } catch (e) {}
       if (mic) { mic.style.display = 'flex'; mic.classList.remove('listening'); }
       const confBox = document.getElementById('guestVoiceConfirm'); if (confBox) confBox.style.display = 'none';
       if (cancelBox) cancelBox.style.display = 'none';
       if (simBar) simBar.style.display = 'flex';
-      if (title) title.textContent = '목적지를 말해주세요';
-      if (sub) sub.innerHTML = '가운데 마이크를 누르고<br>동과 아파트 이름만 말해 주세요';
+      if (title) title.textContent = '어디로 갈까요?';
+      if (sub) sub.innerHTML = '';
       const tr = document.getElementById('guestTypeRow'); if (tr) tr.style.display = 'flex';
       const ti = document.getElementById('guestDestInput'); if (ti) ti.value = '';
       const sg = document.getElementById('guestAddrSuggest'); if (sg) { sg.style.display = 'none'; sg.innerHTML = ''; }
@@ -2630,7 +2631,7 @@
       const tr = document.getElementById('guestTypeRow');
       if (confAddr) confAddr.textContent = addrText;
       if (title) title.textContent = '여기가 맞습니까?';
-      if (sub) sub.innerHTML = '주소 전체가 맞는지<br>꼭 확인해 주세요';
+      if (sub) sub.innerHTML = '주소 전체가 맞는지 꼭 확인해 주세요';
       if (mic) mic.style.display = 'none';
       if (tr) tr.style.display = 'none';
       if (simBar) simBar.style.display = 'none';
@@ -2643,7 +2644,7 @@
     function guestSuggestButtons(hits) {
       return hits.map(function (h) {
         var road = String(h.road).replace(/'/g, "\\'");
-        return '<button type="button" class="btn btn-ghost" style="text-align:left; padding:12px 14px; font-size:15px; line-height:1.35;" onclick="pickGuestSuggest(\'' + road + '\')"><b>' + h.road + '</b><br><span style="font-size:12px; color:var(--muted); font-weight:600;">' + h.sub + '</span></button>';
+        return '<button type="button" class="addr-item" onclick="pickGuestSuggest(\'' + road + '\')"><div class="a-main">' + h.road + '</div><div class="a-sub">' + (h.sub || '') + '</div></button>';
       }).join('');
     }
 
@@ -2662,7 +2663,7 @@
         box.innerHTML = items.map(function (h, i) {
           const road = String(h.main).replace(/'/g, "\\'");
           const sub = h.sub + (h.km ? ' · 약 ' + Number(h.km).toFixed(1) + 'km' : '');
-          return '<button type="button" class="btn btn-ghost" style="text-align:left; padding:12px 14px; font-size:15px; line-height:1.35;" onclick="pickGuestSuggest(\'' + road + '\')"><b>' + h.main + '</b><br><span style="font-size:12px; color:var(--muted); font-weight:600;">' + sub + '</span></button>';
+          return '<button type="button" class="addr-item" onclick="pickGuestSuggest(\'' + road + '\')"><div class="a-main">' + h.main + '</div><div class="a-sub">' + sub + '</div></button>';
         }).join('');
         box.style.display = 'flex';
       });
@@ -2822,7 +2823,7 @@
       const tr = document.getElementById('guestTypeRow');
       const render = function (list) {
         if (title) title.textContent = '이 중에 어디인가요?';
-        if (sub) sub.innerHTML = '말씀하신 주소와 비슷한 곳이에요<br>맞는 곳을 눌러 주세요';
+        if (sub) sub.innerHTML = '말씀하신 주소와 비슷한 곳이에요 · 맞는 곳을 눌러 주세요';
         if (mic) mic.style.display = 'none';
         if (simBar) simBar.style.display = 'none';
         if (tr) tr.style.display = 'none';
@@ -2893,7 +2894,7 @@
         guestVoiceFails += 1;
         if (guestVoiceFails === 1) {
           if (title) title.textContent = '한 번 더 말씀해 주세요';
-          if (sub) sub.innerHTML = '잘 못 알아들었어요.<br>마이크를 누르고 다시 말해 주세요!';
+          if (sub) sub.innerHTML = '잘 못 알아들었어요. 말하기를 누르고 다시 말해 주세요!';
         } else {
           if (title) title.textContent = '';
           if (sub) sub.innerHTML = '';
@@ -2947,7 +2948,7 @@
         guestVoiceFails += 1;
         if (guestVoiceFails === 1) {
           if (title) title.textContent = '한 번 더 말씀해 주세요';
-          if (sub) sub.innerHTML = '잘 못 알아들었어요.<br>마이크를 누르고 다시 말해 주세요!';
+          if (sub) sub.innerHTML = '잘 못 알아들었어요. 말하기를 누르고 다시 말해 주세요!';
         } else {
           if (title) title.textContent = '';
           if (sub) sub.innerHTML = '';
@@ -2991,7 +2992,7 @@
         if (cancelBox) cancelBox.style.display = 'flex';
       } else {
         if (title) title.textContent = '한 번 더 말씀해 주세요';
-        if (sub) sub.innerHTML = '가운데 마이크를 누르고<br>주소 전체를 다시 말해 주세요';
+        if (sub) sub.innerHTML = '말하기를 누르고 주소 전체를 다시 말해 주세요';
         if (mic) mic.style.display = 'flex';
         if (simBar) simBar.style.display = 'flex';
         const tr2 = document.getElementById('guestTypeRow'); if (tr2) tr2.style.display = 'flex';
@@ -4213,7 +4214,7 @@
       const pc = document.getElementById('pickupCard');
       if (!pc) return;
       const gv = document.getElementById('guestVoiceStage');
-      const gvShown = !!(gv && gv.style.display === 'flex');
+      const gvShown = !!(gv && gv.style.display === 'block');
       pc.style.display = (state.gpsMode && !gvShown) ? 'block' : 'none';
     }
 
