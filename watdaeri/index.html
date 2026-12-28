@@ -3745,6 +3745,8 @@
       try {
         const a = JSON.parse(raw);
         if (!a || !a.savedAt || (Date.now() - Number(a.savedAt)) > 6 * 3600 * 1000) { clearActiveCall(); return false; }
+        state.inCall = true;   // v55: 진행 중 호출 복원 시 랜딩이 아닌 호출 화면 상태로
+        try { renderLandingState(); } catch (e) {}
         if (a.stage === 'riding' && a.trip) {
           pendingCall = a.pendingCall || { dest: a.trip.dest, fare: a.trip.fare, driverNote: '' };
           trip = a.trip;
