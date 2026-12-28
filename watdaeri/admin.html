@@ -4,6 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <title>왔다대리 정산 관리자</title>
+  <meta name="watdaeri-admin-version" content="v51" />
   <meta name="theme-color" content="#FFD43B" />
   <meta name="robots" content="noindex,nofollow" />
   <link rel="icon" type="image/png" href="icon-192.png" />
@@ -272,6 +273,7 @@
       </div>
     </div>
     <div class="top-actions">
+      <a class="btn btn-ghost btn-sm" href="https://wjdeo8288-lang.github.io/kkultem-picks/watdaeri/driver.html" target="_blank" rel="noopener" style="text-decoration:none;">🚕 기사님 앱</a>
       <button id="btnRefresh" class="btn btn-ghost btn-sm" hidden>↻ 새로고침</button>
       <button id="btnLogout" class="btn btn-ghost btn-sm" hidden>로그아웃</button>
     </div>
@@ -399,6 +401,16 @@
 
     <!-- ③ 출금 신청 -->
     <section id="tab-payout" class="tab-pane" hidden>
+      <div class="card" id="payoutScheduleCard">
+        <div class="card-head"><h3>⏰ 출금 마감 · 일괄 입금</h3><span class="badge green">매일 반복</span></div>
+        <div class="rule-big">새벽 05:00 마감 → 오전 09:00 일괄 입금</div>
+        <p class="tiny">한국 시간(KST) 기준 · <b>05:00 이전 신청은 당일 09:00</b>, 05:00 이후 신청은 <b>익일 09:00</b> 입금이에요. 기사님·사장님 출금을 한 파일로 묶어 아래 CSV를 은행 대량 이체에 올리면 돼요.</p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:10px;">
+          <button id="btnPayoutCsv" class="btn btn-primary btn-sm" type="button">⬇ 은행 대량 이체용 CSV 내려받기</button>
+          <span class="tiny" id="payoutCsvNote" style="margin:0;"></span>
+        </div>
+        <p class="tiny" style="margin-top:8px">컬럼: 은행명, 계좌번호, 예금주, 실입금액, 신청금액, 수수료, 구분, 메모 (UTF-8 BOM · 대기/승인 건만)</p>
+      </div>
       <div class="card rule-card" id="payoutRule"></div>
       <div class="card">
         <div class="card-head"><h3>대기 중 출금 신청</h3><span class="badge" id="pendingCount"></span></div>
@@ -456,7 +468,7 @@ let lastPayoutActionId = null;
 const DEFAULT_SETTINGS = {
   commission_rate: 0.20, owner_pt_rate: 0.03, guest_cash_rate: 0.07, guest_card_rate: 0.05,
   pg_fee_rate: 0.036, ins_fee_per_call: 1200, min_point_use: 5000, min_pay_after_point: 0,
-  min_payout: 30000, payout_fee: 0, driver_monthly_fee: 10000, daily_free_payout_limit: 1, extra_payout_fee: 500
+  min_payout: 30000, payout_fee: 0, owner_min_payout: 20000, driver_monthly_fee: 10000, daily_free_payout_limit: 1, extra_payout_fee: 500
 };
 
 /* ---------- helpers ---------- */
@@ -485,9 +497,14 @@ function fmtKst(ts, withYear) {
   return (withYear ? `${p.year}-` : '') + `${p.month}-${p.day} ${hm}`;
 }
 function todayStampKst() {
-  const p = {};
-  new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date()).forEach(x => { p[x.type] = x.value; });
-  return `${p.year}${p.month}${p.day}`;
+  try {
+    const p = {};
+    new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date()).forEach(x => { p[x.type] = x.value; });
+    return `${p.year}${p.month}${p.day}`;
+  } catch (e) {
+    const k = new Date(Date.now() + 9 * 3600 * 1000);
+    return String(k.getUTCFullYear()) + String(k.getUTCMonth() + 1).padStart(2, '0') + String(k.getUTCDate()).padStart(2, '0');
+  }
 }
 function S() { return SETTINGS || DEFAULT_SETTINGS; }
 let toastTimer = null;
@@ -706,6 +723,7 @@ function renderSummary() {
       <div>· 부가세 예정 <b>${won(c.vat_reserve)}</b> · 보험료 수금 <b>${won(c.insurance_collected)}</b> 을 빼고 남는 돈 = <b>${signedWon(c.after_vat_and_insurance)}</b> (누적 회사 순수익 <b>${signedWon(c.company_net_cumulative)}</b>)</div>
       <div>· 기사님 미수금(잔액이 음수인 기사님이 회사에 낼 돈) <b>${won(c.driver_receivable)}</b> — 보수적으로 빼면 <b>${signedWon(c.available_net_cash - c.driver_receivable)}</b></div>
       <div>· 출금 대기(신청·승인) <b>${won(l.pending_payout_total)}</b> — 이미 기사 잔액 부채(⑥)에 포함돼 있어요.</div>
+      <div>· 손님 적립금 유효기간 <b>적립일로부터 2년</b> (경과 시 자동 소멸) · 차감 순서 <b>먼저 적립된 순(선입선출, FIFO)</b></div>
     </div>`;
 
   const t = OV.today, pr = OV.period, cu = OV.cumulative;
@@ -887,6 +905,62 @@ function downloadCsv() {
 }
 
 /* ---------- payouts ---------- */
+function payoutKstParts(ts) {
+  const d = new Date(ts);
+  if (isNaN(d.getTime())) return null;
+  const p = {};
+  try {
+    new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Seoul', hour12: false, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })
+      .formatToParts(d).forEach(x => { p[x.type] = x.value; });
+    p.hour = Number(p.hour) % 24;
+    return p;
+  } catch (e) {
+    const k = new Date(d.getTime() + 9 * 3600 * 1000);
+    return { year: String(k.getUTCFullYear()), month: String(k.getUTCMonth() + 1).padStart(2, '0'), day: String(k.getUTCDate()).padStart(2, '0'), hour: k.getUTCHours(), minute: String(k.getUTCMinutes()).padStart(2, '0') };
+  }
+}
+// KST 신청 시각으로 판정: 05:00 이전 → 당일 09:00 입금 / 05:00 이후 → 익일 09:00 입금
+function payoutCutoffBadge(ts) {
+  const p = payoutKstParts(ts);
+  if (!p) return '';
+  const before5 = p.hour < 5;
+  const base = new Date(Date.UTC(Number(p.year), Number(p.month) - 1, Number(p.day)));
+  if (!before5) base.setUTCDate(base.getUTCDate() + 1);
+  const md = String(base.getUTCMonth() + 1).padStart(2, '0') + '.' + String(base.getUTCDate()).padStart(2, '0');
+  return before5
+    ? `<span class="badge green">당일 09:00</span> <span class="tiny" style="margin:0">${md} 09:00 입금</span>`
+    : `<span class="badge gray">익일 09:00</span> <span class="tiny" style="margin:0">${md} 09:00 입금</span>`;
+}
+function payoutHolder(p) { return (p && (p.bank_holder || p.owner_name || p.owner_id)) || ''; }
+function downloadPayoutCsv() {
+  const pending = (OV && Array.isArray(OV.pending_payouts)) ? OV.pending_payouts : [];
+  const list = pending.filter(p => p.status === 'requested' || p.status === 'approved');
+  if (!list.length) { toast('대기·승인 중인 출금 신청이 없어요'); return; }
+  const head = ['은행명', '계좌번호', '예금주', '실입금액', '신청금액', '수수료', '구분', '메모'];
+  const cell = v => { const s = String(v == null ? '' : v); return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const lines = [head.join(',')];
+  list.forEach(p => {
+    const fee = Number(p.fee || 0);
+    const net = Number(p.net_amount != null ? p.net_amount : (p.amount - fee));
+    lines.push([
+      p.bank_name || '', p.bank_account || '', payoutHolder(p),
+      net, Number(p.amount || 0), fee,
+      p.owner_type === 'driver' ? '기사' : '사장님',
+      p.memo || ''
+    ].map(cell).join(','));
+  });
+  const BOM = String.fromCharCode(0xFEFF), EOL = String.fromCharCode(13) + String.fromCharCode(10);
+  const blob = new Blob([BOM + lines.join(EOL)], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `watdaeri_bank_transfer_${todayStampKst()}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => { try { URL.revokeObjectURL(url); } catch (e) {} }, 1500);
+  toast(`은행 대량 이체용 CSV ${list.length}건 내려받았어요`);
+}
 function statusBadge(st) {
   const map = { requested: ['blue', '신청'], approved: ['', '승인'], paid: ['green', '입금완료'], rejected: ['red', '반려'] };
   const m = map[st] || ['gray', st || '-'];
@@ -907,7 +981,14 @@ function renderPayouts() {
     <div class="kv-row"><span class="k">하루 무료 출금 횟수</span><span class="v">${Number(sx.daily_free_payout_limit)}회</span></div>
     <div class="kv-row"><span class="k">추가 출금 수수료 <span class="tiny">(추정 · 설정 가능)</span></span><span class="v">${won(sx.extra_payout_fee)}</span></div>
     <div class="kv-row"><span class="k">사장님 출금 수수료</span><span class="v">${won(sx.payout_fee)}</span></div>
-    <p class="tiny">같은 날(KST) 첫 출금은 ${won(sx.min_payout)} 이상이면 수수료 0원, 하루 ${Number(sx.daily_free_payout_limit)}회를 넘는 추가 출금은 건당 ${won(sx.extra_payout_fee)}을 차감하고 입금해요. (반려된 신청은 무료 횟수에 세지 않아요)</p>`;
+    <div class="kv-row"><span class="k">사장님 최소 출금 금액</span><span class="v">${won(sx.owner_min_payout != null ? sx.owner_min_payout : 20000)}</span></div>
+    <div class="kv-row"><span class="k">출금 마감 · 일괄 입금</span><span class="v">새벽 05:00 마감 → 오전 09:00</span></div>
+    <p class="tiny">같은 날(KST) 첫 출금은 ${won(sx.min_payout)} 이상이면 수수료 0원, 하루 ${Number(sx.daily_free_payout_limit)}회를 넘는 추가 출금은 건당 ${won(sx.extra_payout_fee)}을 차감하고 입금해요. (반려된 신청은 무료 횟수에 세지 않아요 · 사장님 출금은 수수료 0원)</p>`;
+
+  const csvList = pending.filter(p => p.status === 'requested' || p.status === 'approved');
+  const csvNet = csvList.reduce((a, p) => a + Number(p.net_amount != null ? p.net_amount : (p.amount - Number(p.fee || 0))), 0);
+  const csvNote = document.getElementById('payoutCsvNote');
+  if (csvNote) csvNote.textContent = csvList.length ? `대기·승인 ${csvList.length}건 · 실입금 합계 ${won(csvNet)}` : '대기·승인 건이 없어요';
 
   document.getElementById('pendingCount').textContent = `${pending.length}건 · ${won(pendingTotal)}`;
   const pl = document.getElementById('pendingList');
@@ -926,8 +1007,8 @@ function renderPayouts() {
         <div class="pc-amount">${won(p.amount)}
           <span class="fee-badge ${fee > 0 ? 'warn' : ''}">${fee > 0 ? '수수료 ' + won(fee) + ' 차감' : '수수료 무료'}</span>
         </div>
-        <div class="tiny" style="margin-top:0">실입금 <b>${won(net)}</b> · ${esc(p.bank_name || '-')} ${esc(p.bank_account || '')}</div>
-        <div class="tiny">신청 ${fmtKst(p.requested_at, true)}${p.memo ? ' · 메모: ' + esc(p.memo) : ''}</div>
+        <div class="tiny" style="margin-top:0">실입금 <b>${won(net)}</b> · ${esc(p.bank_name || '-')} ${esc(p.bank_account || '')} · 예금주 ${esc(payoutHolder(p))}</div>
+        <div class="tiny">신청 ${fmtKst(p.requested_at, true)} · ${payoutCutoffBadge(p.requested_at)}${p.memo ? ' · 메모: ' + esc(p.memo) : ''}</div>
         <div class="pc-actions">
           ${p.status === 'requested' ? `<button class="btn btn-ghost btn-sm" data-act="approved" data-id="${p.id}">승인</button>` : ''}
           <button class="btn btn-green btn-sm" data-act="paid" data-id="${p.id}">입금완료</button>
@@ -948,7 +1029,7 @@ function renderPayouts() {
       <div class="po-row">
         <div class="po-main">
           ${ownerTypeBadge(p.owner_type)} <b>${esc(p.owner_name || p.owner_id)}</b> ${statusBadge(p.status)}
-          <span class="tiny" style="margin:0">${fmtKst(p.requested_at, true)}</span>
+          <span class="tiny" style="margin:0">${fmtKst(p.requested_at, true)}</span> ${payoutCutoffBadge(p.requested_at)}
         </div>
         <div class="num" style="text-align:right">
           <b>${won(p.amount)}</b> <span class="tiny" style="margin:0">${fee > 0 ? '· 수수료 ' + won(fee) + ' · 실입금 ' + won(net) : '· 수수료 0원'}</span>
@@ -1046,11 +1127,13 @@ function renderPolicy(override) {
     <div class="policy-sec">출금 규칙</div>
     <div class="policy-grid">
       ${F('p_min_payout', '최소 출금 금액', sx.min_payout, '원', '', '1000')}
+      ${F('p_owner_min_payout', '사장님 최소 출금 금액', sx.owner_min_payout != null ? sx.owner_min_payout : 20000, '원', '', '1000')}
       ${F('p_daily_free_payout_limit', '기사 하루 무료 출금 횟수', sx.daily_free_payout_limit, '회', '(3만 원 이상 · 하루 1회 무료)', '1')}
       ${F('p_extra_payout_fee', '추가 출금 수수료 (무료 횟수 초과 시)', sx.extra_payout_fee, '원', '(추정)', '100')}
       ${F('p_payout_fee', '사장님 출금 수수료', sx.payout_fee, '원', '', '100')}
     </div>
-    <p class="tiny">출금 규칙: <b>기사님 3만 원 이상 · 하루 ${Number(sx.daily_free_payout_limit)}회 출금 수수료 무료 (추가 건당 ${won(sx.extra_payout_fee)} · 추정)</b> — 2회차부터 신청 금액에서 수수료를 차감하고 입금해요.</p>`;
+    <p class="tiny">출금 규칙: <b>기사님 3만 원 이상 · 하루 ${Number(sx.daily_free_payout_limit)}회 출금 수수료 무료 (추가 건당 ${won(sx.extra_payout_fee)} · 추정)</b> — 2회차부터 신청 금액에서 수수료를 차감하고 입금해요.</p>
+    <p class="tiny" style="margin-top:6px;">🎟️ 손님 적립금 유효기간: <b>적립일로부터 2년 (먼저 쌓인 순 차감, FIFO)</b> — 경과 시 자동 소멸 · 표시 전용 안내</p>`;
 }
 function clearPolicyMsg() { const m = document.getElementById('policyMsg'); if (m) m.hidden = true; }
 function policyMsg(text, ok) {
@@ -1070,6 +1153,7 @@ async function savePolicy() {
     min_point_use: Math.round(num(g('p_min_point_use'))),
     min_pay_after_point: Math.round(num(g('p_min_pay_after_point'))),
     min_payout: Math.round(num(g('p_min_payout'))),
+    owner_min_payout: Math.round(num(g('p_owner_min_payout'))),
     payout_fee: Math.round(num(g('p_payout_fee'))),
     driver_monthly_fee: Math.round(num(g('p_driver_monthly_fee'))),
     daily_free_payout_limit: Math.round(num(g('p_daily_free_payout_limit'))),
@@ -1147,6 +1231,7 @@ function bind() {
   });
 
   document.getElementById('btnCsv').addEventListener('click', downloadCsv);
+  document.getElementById('btnPayoutCsv').addEventListener('click', downloadPayoutCsv);
 
   document.getElementById('pendingList').addEventListener('click', e => {
     const b = e.target.closest('button[data-act]');

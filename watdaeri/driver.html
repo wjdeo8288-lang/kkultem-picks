@@ -1,0 +1,640 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>왔다대리 기사님</title>
+  <meta name="watdaeri-driver-version" content="v51" />
+  <meta name="theme-color" content="#FFD43B" />
+  <meta name="robots" content="noindex,nofollow" />
+  <link rel="icon" type="image/png" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <style>
+    :root {
+      --bg: #0f131a; --surface: #171d27; --surface-2: #1f2735; --line: rgba(255,255,255,0.09);
+      --text: #f3f6fb; --muted: #98a4b8; --accent: #f5b727; --accent-ink: #16181e;
+      --green: #38d39f; --blue: #58a6ff; --red: #ff6b6b; --radius: 18px;
+    }
+    @media (prefers-color-scheme: light) {
+      :root { --bg:#f4f6fa; --surface:#ffffff; --surface-2:#f1f4f9; --line: rgba(20,30,50,0.10); --text:#141b26; --muted:#5c6a80; --accent:#f0a500; }
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; }
+    body { padding-bottom: calc(28px + env(safe-area-inset-bottom)); }
+    .app { max-width: 560px; margin: 0 auto; padding: 14px 14px 0; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-mark { width: 40px; height: 40px; border-radius: 12px; background: var(--accent); color: var(--accent-ink); font-weight: 900; font-size: 18px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .brand h1 { font-size: 17px; margin: 0; font-weight: 900; letter-spacing: -0.2px; }
+    .brand p { font-size: 11.5px; margin: 1px 0 0; color: var(--muted); }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; margin-bottom: 12px; }
+    .card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .card-head h3 { margin: 0; font-size: 15px; font-weight: 800; }
+    .badge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; background: rgba(245,183,39,0.16); color: var(--accent); white-space: nowrap; }
+    .badge.green { background: rgba(56,211,159,0.16); color: var(--green); }
+    .badge.blue { background: rgba(88,166,255,0.16); color: var(--blue); }
+    .badge.red { background: rgba(255,107,107,0.16); color: var(--red); }
+    .badge.gray { background: rgba(128,140,160,0.16); color: var(--muted); }
+    .tiny { font-size: 11.5px; color: var(--muted); line-height: 1.55; }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
+    .input { width: 100%; padding: 13px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-2); color: var(--text); font-size: 15px; font-weight: 600; outline: none; }
+    .input:focus { border-color: var(--accent); }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; border: 0; border-radius: 14px; font-size: 15px; font-weight: 800; cursor: pointer; padding: 12px 14px; text-decoration: none; }
+    .btn:active { transform: scale(0.985); }
+    .btn[disabled] { opacity: 0.55; cursor: default; }
+    .btn-primary { background: var(--accent); color: var(--accent-ink); }
+    .btn-green { background: var(--green); color: #081c15; }
+    .btn-ghost { background: transparent; color: var(--text); border: 1px solid var(--line); }
+    .btn-danger { background: rgba(255,107,107,0.14); color: var(--red); border: 1px solid rgba(255,107,107,0.35); }
+    .btn-sm { min-height: 40px; font-size: 13px; padding: 8px 12px; width: auto; border-radius: 11px; }
+    .row { display: flex; gap: 8px; align-items: center; }
+    .grow { flex: 1; min-width: 0; }
+    .tabs { display: flex; gap: 6px; background: var(--surface-2); padding: 4px; border-radius: 14px; margin-bottom: 12px; }
+    .tabs button { flex: 1; border: 0; background: transparent; color: var(--muted); padding: 10px 6px; border-radius: 11px; font-size: 13px; font-weight: 800; cursor: pointer; }
+    .tabs button.on { background: var(--surface); color: var(--text); box-shadow: 0 2px 10px rgba(0,0,0,0.18); }
+    .hero-bal { font-size: 34px; font-weight: 900; letter-spacing: -0.6px; color: var(--accent); margin: 2px 0 0; }
+    .call-card { background: var(--surface-2); border: 1px solid var(--line); border-radius: 14px; padding: 13px; margin-bottom: 9px; }
+    .call-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .call-route { font-size: 14px; font-weight: 800; line-height: 1.45; word-break: keep-all; }
+    .call-route .to { color: var(--accent); }
+    .call-meta { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .call-fare { font-size: 20px; font-weight: 900; margin-top: 6px; }
+    .call-warn { margin-top: 8px; padding: 9px 11px; border-radius: 10px; background: rgba(255,107,107,0.14); border: 1px solid rgba(255,107,107,0.4); color: var(--red); font-size: 13px; font-weight: 800; display: none; line-height: 1.45; }
+    .call-ok { margin-top: 8px; padding: 9px 11px; border-radius: 10px; background: rgba(56,211,159,0.14); border: 1px solid rgba(56,211,159,0.35); color: var(--green); font-size: 12.5px; font-weight: 800; display: none; }
+    .empty { padding: 22px 10px; text-align: center; color: var(--muted); font-size: 13px; line-height: 1.6; }
+    .kv { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px dashed var(--line); font-size: 13px; }
+    .kv:last-child { border-bottom: 0; }
+    .kv .k { color: var(--muted); }
+    .kv .v { font-weight: 800; text-align: right; }
+    .note-box { padding: 10px 12px; border-radius: 12px; background: rgba(245,183,39,0.10); border: 1px solid rgba(245,183,39,0.35); font-size: 12.5px; line-height: 1.55; margin-bottom: 10px; }
+    .net-banner { display: none; padding: 12px 14px; border-radius: 14px; background: rgba(255,107,107,0.14); border: 1px solid rgba(255,107,107,0.4); color: var(--red); font-size: 13px; font-weight: 800; line-height: 1.5; margin-bottom: 12px; }
+    .net-banner a { color: var(--accent); }
+    .msg { font-size: 13px; font-weight: 700; margin: 8px 0 0; }
+    .msg.err { color: var(--red); }
+    .msg.ok { color: var(--green); }
+    .toast { position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: #11151e; color: #fff; padding: 11px 18px; border-radius: 999px; font-size: 13px; font-weight: 800; z-index: 99; box-shadow: 0 12px 30px rgba(0,0,0,0.4); max-width: 92vw; text-align: center; }
+    .toast.err { background: #b91c1c; }
+    .sched { margin-top: 4px; }
+    .seg { display: flex; gap: 6px; margin-bottom: 12px; }
+    .seg button { flex: 1; min-height: 44px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-2); color: var(--muted); font-weight: 800; font-size: 14px; cursor: pointer; }
+    .seg button.on { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+    .spacer { height: 8px; }
+    .pill-rate { display:inline-block; padding:2px 7px; border-radius:999px; background:rgba(56,211,159,0.16); color:var(--green); font-size:11px; font-weight:800; }
+    .spinner { display:none; }
+  </style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">🚕</div>
+      <div>
+        <h1>왔다대리 기사님</h1>
+        <p>콜 수락 · 정산 · 출금 한 곳에서</p>
+      </div>
+    </div>
+    <div id="topActions" class="row" style="gap:6px;"></div>
+  </header>
+
+  <div id="netBanner" class="net-banner"></div>
+
+  <!-- ===== 가입 / 로그인 ===== -->
+  <section id="authView">
+    <div class="card">
+      <div class="card-head"><h3>🎉 얼리버드 기사님 모집</h3><span class="badge green">월 이용료 0원</span></div>
+      <p class="tiny" style="margin:0">2027년 1월 말까지 가입하면 <b>평생 월 이용료 0원</b>(이후 가입은 월 10,000원). 수수료는 20% 그대로, 출금은 3만 원 이상 · 하루 1회 무료예요.</p>
+    </div>
+
+    <div class="seg" id="authSeg">
+      <button type="button" data-m="signup" class="on">가입하기</button>
+      <button type="button" data-m="login">로그인</button>
+    </div>
+
+    <div class="card" id="signupCard">
+      <div class="field"><label for="suName">이름</label><input class="input" id="suName" placeholder="예: 홍길동" autocomplete="name" /></div>
+      <div class="field"><label for="suPhone">휴대폰 번호 (로그인 아이디)</label><input class="input" id="suPhone" inputmode="tel" placeholder="예: 010-1234-5678" autocomplete="tel" /></div>
+      <div class="field"><label for="suPw">비밀번호 (숫자 4~6자리)</label><input class="input" id="suPw" type="password" inputmode="numeric" maxlength="6" placeholder="숫자 4~6자리" autocomplete="new-password" /></div>
+      <div class="field"><label for="suBank">본인 명의 은행</label><input class="input" id="suBank" placeholder="예: 토스뱅크 / 국민은행" /></div>
+      <div class="field"><label for="suAcct">본인 명의 계좌번호 (정산 입금 계좌 · 1계좌 고정)</label><input class="input" id="suAcct" inputmode="numeric" placeholder="예: 1000-1234-5678" /></div>
+      <div class="field"><label for="suHolder">예금주 (비우면 이름과 동일)</label><input class="input" id="suHolder" placeholder="예: 홍길동" /></div>
+      <button type="button" class="btn btn-primary" id="btnSignup">가입하고 시작하기</button>
+      <p class="msg err" id="signupMsg" hidden></p>
+      <p class="tiny" style="margin-top:10px">※ 실제 1원 계좌인증은 준비 중이라 현재는 계좌번호 저장까지만 해요. 정산 입금은 05:00 마감 후 09:00 일괄 이체로 진행돼요.</p>
+    </div>
+
+    <div class="card" id="loginCard" hidden>
+      <div class="field"><label for="liPhone">휴대폰 번호</label><input class="input" id="liPhone" inputmode="tel" placeholder="예: 010-1234-5678" autocomplete="tel" /></div>
+      <div class="field"><label for="liPw">비밀번호 (숫자 4~6자리)</label><input class="input" id="liPw" type="password" inputmode="numeric" maxlength="6" placeholder="숫자 4~6자리" autocomplete="current-password" /></div>
+      <button type="button" class="btn btn-primary" id="btnLogin">로그인</button>
+      <p class="msg err" id="loginMsg" hidden></p>
+    </div>
+  </section>
+
+  <!-- ===== 기사님 앱 본문 ===== -->
+  <section id="appView" hidden>
+    <div class="card" style="padding:14px 16px;">
+      <div class="row" style="justify-content:space-between;">
+        <div class="grow">
+          <div style="font-size:12px; color:var(--muted);" id="drvHello">기사님</div>
+          <div style="font-size:16px; font-weight:900;" id="drvName">-</div>
+        </div>
+        <span class="badge green" id="drvTier">얼리버드 · 월 0원</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h3>💰 출금 가능 잔액</h3><button type="button" class="btn btn-ghost btn-sm" id="btnRefresh">↻ 새로고침</button></div>
+      <div class="hero-bal" id="drvBal">0원</div>
+      <div class="tiny" id="drvBalSub" style="margin-top:4px;"></div>
+      <div class="note-box sched" style="margin-bottom:0; margin-top:10px;">⏰ <b>새벽 5시 이전 신청 → 당일 오전 9시 일괄 입금</b><br><span class="tiny">5시 이후 신청은 다음 날 오전 9시 입금 · 3만 원 이상 · 하루 1회 출금 수수료 무료 (2회차부터 500원 차감)</span></div>
+    </div>
+
+    <div class="tabs" id="tabBar">
+      <button type="button" data-tab="calls" class="on">대기 콜</button>
+      <button type="button" data-tab="mine">내 콜 · 정산</button>
+      <button type="button" data-tab="payout">출금</button>
+    </div>
+
+    <!-- 대기 콜 -->
+    <section id="tab-calls">
+      <div class="card">
+        <div class="card-head"><h3>📞 대기 중인 콜</h3><span class="badge" id="pendingCount">0건</span></div>
+        <p class="tiny" style="margin:0 0 10px;">손님·사장님이 부른 콜이 실시간으로 올라와요. <b>현금 콜은 수락 전에 잔액(수수료+보험료)이 있어야 해요.</b> 부족하면 수락이 막혀요.</p>
+        <div id="pendingList" class="spinner"></div>
+      </div>
+    </section>
+
+    <!-- 내 콜 · 정산 -->
+    <section id="tab-mine" hidden>
+      <div class="card">
+        <div class="card-head"><h3>🚗 수락한 콜</h3><span class="badge blue" id="myCallsCount">0건</span></div>
+        <p class="tiny" style="margin:0 0 10px;">운행을 마치면 <b>[운행 완료 · 정산]</b>을 누르세요. 정산 전표가 자동으로 만들어지고 잔액에 반영돼요.</p>
+        <div id="myCallsList"></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>🧾 최근 정산 내역</h3></div>
+        <div id="settleList"></div>
+      </div>
+    </section>
+
+    <!-- 출금 -->
+    <section id="tab-payout" hidden>
+      <div class="card">
+        <div class="card-head"><h3>💸 출금 신청</h3><span class="badge" id="payoutRuleBadge">3만 원 이상</span></div>
+        <div class="kv"><span class="k">출금 가능 잔액</span><span class="v" id="poBal">0원</span></div>
+        <div class="kv"><span class="k">출금 대기 중</span><span class="v" id="poPending">0원</span></div>
+        <div class="kv"><span class="k">오늘 출금 횟수</span><span class="v" id="poToday">0회</span></div>
+        <div class="kv"><span class="k">이번 신청 수수료</span><span class="v" id="poFee">0원</span></div>
+        <div class="kv"><span class="k">입금 계좌 (등록 계좌)</span><span class="v" id="poBank">-</span></div>
+        <div class="spacer"></div>
+        <div class="field"><label for="poAmount">출금 신청 금액 (원)</label><input class="input" id="poAmount" type="number" inputmode="numeric" min="0" step="1000" placeholder="예: 50000" /></div>
+        <button type="button" class="btn btn-green" id="btnPayout">출금 신청하기</button>
+        <p class="msg" id="payoutMsg" hidden></p>
+        <p class="tiny" style="margin-top:10px;">⏰ <b>새벽 5시 이전 신청 → 당일 오전 9시 일괄 입금</b> · 5시 이후는 익일 09:00 · 사장님과 같은 은행 대량이체 파일로 함께 입금돼요.</p>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>📋 출금 신청 내역</h3></div>
+        <div id="payoutList"></div>
+      </div>
+    </section>
+  </section>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+
+<script>
+/* ============================================================
+   왔다대리 기사님 앱 (2026-12-28 · v51)
+   · 같은 Supabase(watdaeri) DB · anon publishable 키 + wd_driver_* RPC
+   · 손님/사장님 index.html 에서 부른 콜(calls.status='requested') 이 여기 대기 콜로 바로 올라온다.
+   · 미니앱 환경은 외부 네트워크가 차단돼 fetch 가 실패한다 → 안내 배너 + 웹 driver.html 링크.
+   ============================================================ */
+const SB_URL = 'https://cqbdqdhttthebbntuore.supabase.co';
+const SB_KEY = 'sb_publishable_sLuJyjHkPmUGhZWlKQVBHg_hxJBljKK';
+const DRIVER_KEY = 'wd_driver_profile';
+const WEB_DRIVER_URL = 'https://wjdeo8288-lang.github.io/kkultem-picks/watdaeri/driver.html';
+
+let D = null;          // driver { id, name, phone, ... }
+let INFO = null;       // wd_driver_get 응답
+let PENDING = [];      // 대기 콜
+let TAB = 'calls';
+let OFFLINE = false;
+let pollTimer = null;
+
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function won(n) { return Math.round(Number(n) || 0).toLocaleString('ko-KR') + '원'; }
+function signedWon(n) { n = Math.round(Number(n) || 0); return (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n).toLocaleString('ko-KR') + '원'; }
+function normPhone(v) { return String(v || '').replace(/[^0-9]/g, ''); }
+function fmtKst(ts, withYear) {
+  if (!ts) return '-';
+  const d = new Date(ts); if (isNaN(d.getTime())) return '-';
+  const opts = { timeZone: 'Asia/Seoul', hour12: false, month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' };
+  if (withYear) opts.year = 'numeric';
+  const p = {};
+  new Intl.DateTimeFormat('en-GB', opts).formatToParts(d).forEach(x => { p[x.type] = x.value; });
+  const hm = String(Number(p.hour) % 24).padStart(2, '0') + ':' + p.minute;
+  return (withYear ? p.year + '-' : '') + p.month + '-' + p.day + ' ' + hm;
+}
+function kstHourNow(d) {
+  try {
+    const p = {};
+    new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Seoul', hour12: false, hour: '2-digit' }).formatToParts(d || new Date()).forEach(x => { p[x.type] = x.value; });
+    return Number(p.hour) % 24;
+  } catch (e) {
+    const k = new Date((d ? new Date(d).getTime() : Date.now()) + 9 * 3600 * 1000);
+    return k.getUTCHours();
+  }
+}
+function payoutScheduleText() { return kstHourNow() < 5 ? '오늘(당일) 오전 9시 일괄 입금 예정' : '내일(익일) 오전 9시 일괄 입금 예정'; }
+
+let toastTimer = null;
+function toast(msg, isErr) {
+  const el = $('toast'); el.textContent = msg; el.className = 'toast' + (isErr ? ' err' : ''); el.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.hidden = true; }, 2600);
+}
+
+async function rpc(fn, body) {
+  if (typeof fetch !== 'function') { OFFLINE = true; return { ok: false, offline: true }; }
+  let timer = null, ctrl = null;
+  try {
+    if (typeof AbortController !== 'undefined') { ctrl = new AbortController(); timer = setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, 8000); }
+    const opts = { method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) };
+    if (ctrl) opts.signal = ctrl.signal;
+    const res = await fetch(SB_URL + '/rest/v1/rpc/' + fn, opts);
+    if (!res.ok) {
+      OFFLINE = (res.status >= 500 || res.status === 0);
+      let data = null; try { data = await res.json(); } catch (e) {}
+      return { ok: false, http: res.status, message: (data && (data.message || data.hint || data.error)) || ('요청 실패 (' + res.status + ')') };
+    }
+    OFFLINE = false;
+    return (await res.json()) || { ok: false };
+  } catch (e) {
+    OFFLINE = true;
+    return { ok: false, offline: true };
+  } finally { if (timer) clearTimeout(timer); }
+}
+
+function renderNetBanner() {
+  const b = $('netBanner');
+  if (!OFFLINE) { b.style.display = 'none'; b.innerHTML = ''; return; }
+  b.style.display = 'block';
+  b.innerHTML = '⚠️ 지금 서버에 연결할 수 없어요. 미니앱 화면에서는 외부 연결이 차단돼 있어 기사님 웹앱으로 열어야 실시간 수락·정산이 돼요.<br><a href="' + WEB_DRIVER_URL + '" target="_blank" rel="noopener">▶ 기사님 웹앱(driver.html) 열기</a> · <span style="text-decoration:underline; cursor:pointer" onclick="refreshAll()">다시 시도</span>';
+}
+
+/* ---------- auth ---------- */
+function loadSavedDriver() {
+  try { const v = localStorage.getItem(DRIVER_KEY); if (!v) return null; const d = JSON.parse(v); return (d && d.id) ? d : null; } catch (e) { return null; }
+}
+function saveDriver(d) { try { localStorage.setItem(DRIVER_KEY, JSON.stringify(d)); } catch (e) {} }
+function clearDriver() { try { localStorage.removeItem(DRIVER_KEY); } catch (e) {} }
+
+function setAuthMode(mode) {
+  document.querySelectorAll('#authSeg button').forEach(b => b.classList.toggle('on', b.dataset.m === mode));
+  $('signupCard').hidden = (mode !== 'signup');
+  $('loginCard').hidden = (mode !== 'login');
+}
+function authMsg(id, text) { const el = $(id); el.textContent = text || ''; el.hidden = !text; }
+
+async function submitSignup() {
+  authMsg('signupMsg', '');
+  const name = ($('suName').value || '').trim();
+  const phone = normPhone($('suPhone').value);
+  const pw = ($('suPw').value || '').trim();
+  const bank = ($('suBank').value || '').trim();
+  const acct = ($('suAcct').value || '').trim();
+  const holder = ($('suHolder').value || '').trim();
+  if (!/^01[0-9]{8,9}$/.test(phone)) return authMsg('signupMsg', '휴대폰 번호를 다시 확인해 주세요.');
+  if (!/^[0-9]{4,6}$/.test(pw)) return authMsg('signupMsg', '비밀번호는 숫자 4~6자리로 정해 주세요.');
+  if (!name) return authMsg('signupMsg', '이름을 입력해 주세요.');
+  if (!bank || !acct) return authMsg('signupMsg', '본인 명의 은행·계좌번호를 입력해 주세요.');
+  const btn = $('btnSignup'); btn.disabled = true; btn.textContent = '가입 중…';
+  const r = await rpc('wd_driver_signup', { p_phone: phone, p_name: name, p_pw: pw, p_bank_name: bank, p_bank_account: acct, p_bank_holder: holder || null });
+  btn.disabled = false; btn.textContent = '가입하고 시작하기';
+  if (!r || !r.ok) {
+    if (r && r.offline) renderNetBanner();
+    authMsg('signupMsg', (r && (r.message || r.error)) || '가입하지 못했어요. 잠시 후 다시 시도해 주세요.');
+    return;
+  }
+  D = { id: r.id, name: r.name, phone: r.phone };
+  saveDriver(D);
+  toast(r.early_bird ? '얼리버드 가입 완료! 평생 월 이용료 0원 🎉' : '가입 완료!');
+  await enterApp();
+}
+async function submitLogin() {
+  authMsg('loginMsg', '');
+  const phone = normPhone($('liPhone').value);
+  const pw = ($('liPw').value || '').trim();
+  if (!phone || !pw) return authMsg('loginMsg', '휴대폰 번호와 비밀번호를 입력해 주세요.');
+  const btn = $('btnLogin'); btn.disabled = true; btn.textContent = '로그인 중…';
+  const r = await rpc('wd_driver_login', { p_phone: phone, p_pw: pw });
+  btn.disabled = false; btn.textContent = '로그인';
+  if (!r || !r.ok) {
+    if (r && r.offline) renderNetBanner();
+    authMsg('loginMsg', (r && (r.message || r.error)) || '로그인하지 못했어요.');
+    return;
+  }
+  D = { id: r.id, name: r.name, phone: r.phone };
+  saveDriver(D);
+  toast('로그인했어요');
+  await enterApp();
+}
+function logout() {
+  clearDriver(); D = null; INFO = null; PENDING = [];
+  clearInterval(pollTimer); pollTimer = null;
+  renderTop(); $('appView').hidden = true; $('authView').hidden = false;
+  setAuthMode('login');
+  toast('로그아웃했어요');
+}
+function renderTop() {
+  const el = $('topActions');
+  if (D) el.innerHTML = '<button type="button" class="btn btn-ghost btn-sm" onclick="logout()">로그아웃</button>';
+  else el.innerHTML = '';
+}
+
+/* ---------- app render ---------- */
+async function enterApp() {
+  $('authView').hidden = true; $('appView').hidden = false;
+  renderTop();
+  await refreshAll();
+  clearInterval(pollTimer);
+  pollTimer = setInterval(() => { if (D && TAB === 'calls') refreshPending(); }, 8000);
+}
+
+async function refreshPending() {
+  const r = await rpc('wd_driver_pending_calls', {});
+  if (r && r.ok && Array.isArray(r.calls)) { PENDING = r.calls; OFFLINE = false; }
+  else if (r && r.offline) { OFFLINE = true; }
+  renderNetBanner();
+  renderPending();
+}
+
+async function refreshAll() {
+  if (!D) return;
+  const my = await rpc('wd_driver_get', { p_driver_id: D.id });
+  if (my && my.ok) { INFO = my; OFFLINE = false; D.name = my.driver.name; saveDriver(D); }
+  else if (my && my.offline) { OFFLINE = true; }
+  else if (my && my.error === 'driver_not_found') { toast('기사님 정보를 찾을 수 없어요. 다시 가입해 주세요.', true); logout(); return; }
+  await refreshPending();
+  renderAll();
+}
+
+function renderAll() {
+  renderNetBanner();
+  renderHeader();
+  renderPending();
+  renderMine();
+  renderSettles();
+  renderPayout();
+}
+
+function renderHeader() {
+  if (!D) return;
+  const d = (INFO && INFO.driver) || D;
+  $('drvHello').textContent = '반가워요, ' + (d.name || '기사님') + '님';
+  $('drvName').textContent = d.phone ? (d.name + ' · ' + d.phone) : d.name;
+  const tier = $('drvTier');
+  if (d.plan_tier === 'early_bird_free' || d.early_bird) { tier.textContent = '얼리버드 · 평생 월 0원'; tier.className = 'badge green'; }
+  else { tier.textContent = '일반 · 월 10,000원'; tier.className = 'badge gray'; }
+  $('drvBal').textContent = won(d.bal || 0);
+  const pend = (INFO && INFO.pending_payout_total) || 0;
+  $('drvBalSub').innerHTML = '수수료 20% · 건당 보험료 ' + won((INFO && INFO.settings && INFO.settings.ins_fee_per_call) || 1200) + ' (기사 부담)' + (pend > 0 ? ' · 출금 대기 ' + won(pend) : '');
+}
+
+function payLabel(p) { return p === 'card' ? '카드' : '현금'; }
+function callerLabel(c) { return c === 'proxy' ? '사장님 대신호출' : (c === 'member' ? '회원' : '비회원'); }
+
+function renderPending() {
+  const box = $('pendingList'); if (!box) return;
+  $('pendingCount').textContent = PENDING.length + '건';
+  if (!PENDING.length) {
+    box.innerHTML = '<div class="empty">지금은 대기 중인 콜이 없어요.<br>새 콜이 들어오면 8초마다 자동으로 새로고침돼요.</div>';
+    return;
+  }
+  box.innerHTML = PENDING.map(c => {
+    const pay = c.pay_method === 'card' ? '카드' : '현금';
+    return `
+      <div class="call-card" data-call="${esc(c.id)}">
+        <div class="call-top">
+          <div class="row" style="gap:6px;"><span class="badge ${c.pay_method === 'card' ? 'blue' : ''}">${pay}</span><span class="badge gray">${esc(callerLabel(c.caller_type))}</span></div>
+          <span class="tiny" style="margin:0">${fmtKst(c.requested_at)}</span>
+        </div>
+        <div class="call-route">🏪 ${esc(c.shop_name || c.shop_id || '가게')} <span style="color:var(--muted);">·</span> ${esc(c.from_addr || '가게')} <span style="color:var(--muted);">→</span> <span class="to">${esc(c.to_addr || '도착지')}</span></div>
+        <div class="call-meta">${c.used_pt ? '손님 적립금 사용 ' + won(c.used_pt) : '현금 콜은 잔액(수수료+보험료)이 있어야 수락돼요.'}</div>
+        <div class="call-fare">${won(c.fare)}</div>
+        <div class="call-warn" id="warn-${esc(c.id)}"></div>
+        <div class="call-ok" id="ok-${esc(c.id)}"></div>
+        <div class="spacer"></div>
+        <button type="button" class="btn btn-primary" data-accept="${esc(c.id)}" onclick="acceptCall('${esc(c.id)}', this)">수락하기</button>
+      </div>`;
+  }).join('');
+}
+
+async function acceptCall(callId, btn) {
+  if (!D) return;
+  const warn = $('warn-' + callId), okBox = $('ok-' + callId);
+  if (warn) { warn.style.display = 'none'; warn.textContent = ''; }
+  if (okBox) { okBox.style.display = 'none'; okBox.textContent = ''; }
+  const c = PENDING.find(x => String(x.id) === String(callId));
+  if (!c) { toast('이미 사라진 콜이에요'); await refreshAll(); return; }
+  if (btn) { btn.disabled = true; btn.textContent = '확인 중…'; }
+  try {
+    // 1) 현금 콜 수락 전 실제 잔액 체크 RPC (잔액 부족 시 수락 차단)
+    const chk = await rpc('wd_check_driver_cash_call', { p_driver_id: D.id, p_fare: c.fare, p_used_pt: c.used_pt || 0, p_pay_method: c.pay_method || 'cash' });
+    if (chk && chk.ok === false && chk.error === 'need_topup') {
+      if (warn) {
+        warn.style.display = 'block';
+        warn.innerHTML = `🚫 <b>${esc(chk.message || '적립금을 채워주세요')}</b> (부족 ${won(chk.shortfall || 0)})<br><span style="font-weight:600; font-size:12px;">이 콜을 받으려면 잔액이 ${won(chk.required || 0)} 필요해요 · 내 잔액 ${won(chk.current_bal || 0)}<br>현금 콜을 받아 정산이 쌓이면 잔액이 늘어나요.</span>`;
+      }
+      toast((chk.message || '적립금을 채워주세요') + ' (부족 ' + won(chk.shortfall || 0) + ')', true);
+      return;
+    }
+    if (!chk || chk.offline) { renderNetBanner(); toast('서버에 연결할 수 없어 수락하지 못했어요', true); return; }
+    if (chk && chk.ok === false && chk.error) {
+      toast(chk.message || '잔액 확인에 실패했어요', true); return;
+    }
+    // 2) 실제 콜 수락 (status → assigned, 기사님 기록)
+    const r = await rpc('wd_driver_accept_call', { p_driver_id: D.id, p_call_id: c.id });
+    if (!r || !r.ok) {
+      if (r && r.error === 'need_topup') {
+        if (warn) { warn.style.display = 'block'; warn.innerHTML = `🚫 <b>${esc(r.message || '적립금을 채워주세요')}</b> (부족 ${won(r.shortfall || 0)})`; }
+      }
+      toast((r && (r.message || r.error)) || '수락하지 못했어요', true);
+      await refreshAll();
+      return;
+    }
+    if (okBox) { okBox.style.display = 'block'; okBox.textContent = '✅ 수락 완료! [내 콜 · 정산] 탭에서 운행을 시작하세요.'; }
+    toast('콜을 수락했어요!');
+    await refreshAll();
+    setTab('mine');
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '수락하기'; }
+  }
+}
+
+function renderMine() {
+  const list = (INFO && Array.isArray(INFO.my_calls)) ? INFO.my_calls : [];
+  $('myCallsCount').textContent = list.length + '건';
+  const box = $('myCallsList');
+  if (!list.length) { box.innerHTML = '<div class="empty">수락한 콜이 없어요.<br>[대기 콜] 탭에서 콜을 수락하면 여기에 나와요.</div>'; return; }
+  box.innerHTML = list.map(c => `
+    <div class="call-card">
+      <div class="call-top">
+        <div class="row" style="gap:6px;"><span class="badge ${c.pay_method === 'card' ? 'blue' : ''}">${payLabel(c.pay_method)}</span><span class="badge gray">${esc(callerLabel(c.caller_type))}</span></div>
+        <span class="tiny" style="margin:0">${fmtKst(c.accepted_at || c.requested_at)} 수락</span>
+      </div>
+      <div class="call-route">${esc(c.from_addr || '가게')} <span style="color:var(--muted);">→</span> <span class="to">${esc(c.to_addr || '도착지')}</span></div>
+      <div class="call-fare">${won(c.fare)}</div>
+      <div class="spacer"></div>
+      <button type="button" class="btn btn-green" data-settle="${esc(c.id)}" onclick="completeCall('${esc(c.id)}', this)">운행 완료 · 정산하기</button>
+    </div>`).join('');
+}
+
+async function completeCall(callId, btn) {
+  if (!D) return;
+  if (btn) { btn.disabled = true; btn.textContent = '정산 중…'; }
+  try {
+    const r = await rpc('wd_settle_call', { p_call_id: callId, p_driver_id: D.id });
+    if (!r || !r.ok) {
+      if (r && r.offline) renderNetBanner();
+      toast((r && (r.message || r.error)) || '정산하지 못했어요', true);
+      if (btn) { btn.disabled = false; btn.textContent = '운행 완료 · 정산하기'; }
+      return;
+    }
+    if (r.duplicate) toast('이미 정산된 콜이에요');
+    else toast('정산 완료! ' + signedWon(r.settlement && r.settlement.driver_delta) + ' 반영');
+    await refreshAll();
+  } finally {
+    if (btn && document.body.contains(btn)) { btn.disabled = false; btn.textContent = '운행 완료 · 정산하기'; }
+  }
+}
+
+function renderSettles() {
+  const list = (INFO && Array.isArray(INFO.settlements)) ? INFO.settlements : [];
+  const box = $('settleList');
+  if (!list.length) { box.innerHTML = '<div class="empty">아직 정산 전표가 없어요.</div>'; return; }
+  box.innerHTML = list.map(s => {
+    const delta = Number(s.driver_delta || 0);
+    return `
+      <div class="kv" style="align-items:flex-start;">
+        <div class="grow">
+          <div style="font-weight:800; font-size:13px;">${esc(s.from_addr || '가게')} → ${esc(s.to_addr || '도착지')}</div>
+          <div class="tiny" style="margin-top:2px;">${fmtKst(s.settled_at)} · ${payLabel(s.pay_method)} ${won(s.fare + (s.extra_fare || 0))} · 수수료 ${won(s.commission_amt)} · 보험 ${won(s.ins_fee)}${s.used_pt ? ' · 적립금 ' + won(s.used_pt) : ''}</div>
+        </div>
+        <div class="v" style="color:${delta >= 0 ? 'var(--green)' : 'var(--red)'}; white-space:nowrap;">${signedWon(delta)}</div>
+      </div>`;
+  }).join('');
+}
+
+function renderPayout() {
+  const d = (INFO && INFO.driver) || D || {};
+  const st = (INFO && INFO.settings) || {};
+  const bal = Number(d.bal || 0);
+  const pend = Number((INFO && INFO.pending_payout_total) || 0);
+  const avail = Math.max(0, bal - pend);
+  $('poBal').textContent = won(bal);
+  $('poPending').textContent = won(pend);
+  $('poToday').textContent = (INFO && INFO.today_payout_count != null ? INFO.today_payout_count : 0) + '회 / 무료 ' + (st.daily_free_payout_limit != null ? st.daily_free_payout_limit : 1) + '회';
+  const fee = INFO && INFO.next_payout_fee != null ? INFO.next_payout_fee : 0;
+  const feeEl = $('poFee');
+  feeEl.textContent = fee > 0 ? won(fee) + ' (2회차~)' : '무료 (0원)';
+  feeEl.style.color = fee > 0 ? 'var(--accent)' : 'var(--green)';
+  $('poBank').textContent = (d.bank_name || '-') + ' ' + (d.bank_account_masked || '') + (d.bank_holder ? ' · ' + d.bank_holder : '');
+  const minP = Number(st.min_payout || 30000);
+  $('payoutRuleBadge').textContent = minP.toLocaleString('ko-KR') + '원 이상';
+  const inp = $('poAmount');
+  if (!inp.dataset.touched) {
+    inp.value = avail >= minP ? String(avail) : '';
+    inp.placeholder = avail >= minP ? String(avail) : ('최소 ' + minP.toLocaleString('ko-KR') + '원');
+  }
+
+  const list = (INFO && Array.isArray(INFO.payouts)) ? INFO.payouts : [];
+  const box = $('payoutList');
+  if (!list.length) { box.innerHTML = '<div class="empty">아직 출금 신청 내역이 없어요.</div>'; return; }
+  const stMap = { requested: ['blue', '신청'], approved: ['', '승인'], paid: ['green', '입금완료'], rejected: ['red', '반려'] };
+  box.innerHTML = list.map(p => {
+    const m = stMap[p.status] || ['gray', p.status || '-'];
+    const b5 = kstHourNow(p.requested_at) < 5;
+    return `
+      <div class="kv" style="align-items:flex-start;">
+        <div class="grow">
+          <div style="font-weight:800; font-size:13px;">${won(p.amount)} <span class="badge ${m[0]}" style="margin-left:4px;">${m[1]}</span></div>
+          <div class="tiny" style="margin-top:2px;">신청 ${fmtKst(p.requested_at, true)} · ${b5 ? '당일 09:00' : '익일 09:00'} 입금 · 실입금 ${won(p.net_amount != null ? p.net_amount : (p.amount - (p.fee || 0)))}${p.fee > 0 ? ' (수수료 ' + won(p.fee) + ')' : ''}</div>
+          ${p.memo ? '<div class="tiny">' + esc(p.memo) + '</div>' : ''}
+        </div>
+      </div>`;
+  }).join('');
+}
+
+async function submitPayout() {
+  if (!D || !INFO) return;
+  const msg = $('payoutMsg'); msg.hidden = true; msg.textContent = '';
+  const st = INFO.settings || {};
+  const minP = Number(st.min_payout || 30000);
+  const bal = Number(INFO.driver.bal || 0);
+  const pend = Number(INFO.pending_payout_total || 0);
+  const avail = Math.max(0, bal - pend);
+  const amt = Math.round(Number(String($('poAmount').value || '').replace(/[^0-9]/g, '')) || 0);
+  if (!amt || amt < minP) { msg.className = 'msg err'; msg.textContent = minP.toLocaleString('ko-KR') + '원 이상부터 출금할 수 있어요.'; msg.hidden = false; return; }
+  if (amt > avail) { msg.className = 'msg err'; msg.textContent = '출금 가능 금액은 ' + won(avail) + '이에요.'; msg.hidden = false; return; }
+  const btn = $('btnPayout'); btn.disabled = true; btn.textContent = '신청 중…';
+  const r = await rpc('wd_request_payout', { p_owner_type: 'driver', p_owner_id: D.id, p_amount: amt, p_bank_name: '', p_bank_account: '', p_memo: null });
+  btn.disabled = false; btn.textContent = '출금 신청하기';
+  if (!r || !r.ok) {
+    if (r && r.offline) renderNetBanner();
+    msg.className = 'msg err'; msg.textContent = (r && (r.message || r.error)) || '출금 신청을 하지 못했어요.'; msg.hidden = false;
+    return;
+  }
+  msg.className = 'msg ok';
+  msg.textContent = '출금 신청 완료! 신청 ' + won(amt) + ' · 수수료 ' + won(r.payout.fee) + ' · 실입금 ' + won(r.net_amount) + ' · ' + payoutScheduleText();
+  msg.hidden = false;
+  $('poAmount').dataset.touched = '';
+  $('poAmount').value = '';
+  toast('출금 신청 완료! ' + payoutScheduleText());
+  await refreshAll();
+}
+
+/* ---------- tabs / events ---------- */
+function setTab(tab) {
+  TAB = tab;
+  document.querySelectorAll('#tabBar button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  $('tab-calls').hidden = (tab !== 'calls');
+  $('tab-mine').hidden = (tab !== 'mine');
+  $('tab-payout').hidden = (tab !== 'payout');
+}
+
+function bind() {
+  document.getElementById('authSeg').addEventListener('click', e => {
+    const b = e.target.closest('button[data-m]'); if (!b) return;
+    setAuthMode(b.dataset.m);
+  });
+  $('btnSignup').addEventListener('click', submitSignup);
+  $('btnLogin').addEventListener('click', submitLogin);
+  $('liPw').addEventListener('keydown', e => { if (e.key === 'Enter') submitLogin(); });
+  $('tabBar').addEventListener('click', e => {
+    const b = e.target.closest('button[data-tab]'); if (!b) return;
+    setTab(b.dataset.tab);
+    if (b.dataset.tab === 'calls') refreshPending();
+  });
+  $('btnRefresh').addEventListener('click', async () => { await refreshAll(); toast('새로 불러왔어요'); });
+  $('btnPayout').addEventListener('click', submitPayout);
+  $('poAmount').addEventListener('input', () => { $('poAmount').dataset.touched = '1'; });
+}
+
+async function boot() {
+  bind();
+  D = loadSavedDriver();
+  if (D) {
+    $('authView').hidden = true; $('appView').hidden = false;
+    renderTop();
+    await enterApp();
+  } else {
+    renderTop();
+    setAuthMode('signup');
+  }
+}
+boot();
+</script>
+</body>
+</html>

@@ -4,6 +4,8 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <title>왔다대리</title>
+  <meta name="watdaeri-version" content="v51" />
+  <!-- watdaeri v51 (2026-12-28): 사장님 출금 계좌 1회 등록·재출금 계좌 선택 · 새벽 05:00 마감/오전 09:00 일괄 입금 · wd_settle_call 자동 전표 · 손님 적립금 유효기간 2년 -->
   <link rel="manifest" href="manifest.webmanifest" />
   <meta name="theme-color" content="#FFD43B" />
   <link rel="icon" type="image/png" href="icon-192.png" />
@@ -732,7 +734,7 @@
 
           <label id="usePointRow" style="display:flex; align-items:center; gap:8px; font-size:13px; margin-bottom:12px; cursor:pointer;">
             <input type="checkbox" id="usePointChk" onchange="renderSplit()" style="width:18px; height:18px; accent-color:var(--accent);" />
-            <span>보유 손님 마일리지 사용 (<strong id="availGuestPt">0원</strong>) · <span id="ptUseLimitNote" style="color:var(--muted); font-size:11px;">사용한 적립금은 적립 제외</span></span>
+            <span>보유 손님 마일리지 사용 (<strong id="availGuestPt">0원</strong>) · <span id="ptUseLimitNote" style="color:var(--muted); font-size:11px;">사용한 적립금은 적립 제외 · 유효기간 2년 · 먼저 쌓인 순 차감</span></span>
           </label>
         </section>
       </details>
@@ -826,6 +828,7 @@
         </div>
         <div id="manageShopInfo" style="margin-top:10px; font-size:12px; color:var(--muted); line-height:1.6;"></div>
         <button class="btn btn-green" style="margin-top:8px" onclick="switchTab('wallet')">2만 원↑ 출금 · 내역 보기</button>
+        <a class="btn btn-ghost" style="margin-top:8px; text-decoration:none;" href="https://wjdeo8288-lang.github.io/kkultem-picks/watdaeri/driver.html" target="_blank" rel="noopener">🚕 기사님 앱(driver.html) 열기</a>
       </section>
       </div>
 
@@ -988,7 +991,7 @@
         <div class="kpi">
           <div class="k">손님 마일리지 (회원 전용)</div>
           <div class="v" style="color:var(--green)" id="walletGuestBal">0원</div>
-          <div id="walletGuestNote" style="font-size:11px; color:var(--muted); margin-top:2px; line-height:1.4;">5,000원 이상 모이면 사용 가능</div>
+          <div id="walletGuestNote" style="font-size:11px; color:var(--muted); margin-top:2px; line-height:1.4;">5,000원 이상 모이면 사용 가능 · 유효기간 2년 · 먼저 쌓인 순 차감</div>
         </div>
         <div class="kpi">
           <div class="k">사장님 마일리지 (2만↑ 출금)</div>
@@ -996,22 +999,47 @@
         </div>
       </div>
 
-      <section class="card">
+      <section class="card" id="ownerWithdrawCard">
         <div class="card-title">
           <span>사장님 현금 출금</span>
           <span class="badge" id="withdrawStatusBadge">20,000원부터 가능</span>
         </div>
         <div style="font-size:13px; color:var(--muted);" id="withdrawGoalText"></div>
         <div class="progress-wrap"><div class="progress-bar" id="withdrawProgress" style="width:0%"></div></div>
-        <div class="field" style="margin-top:10px">
-          <label>입금 계좌 (테스트용)</label>
-          <div class="in-mic-row">
-            <input class="input" id="bankInput" placeholder="예: 토스뱅크 1000-xxxx-xxxx" />
-            <button type="button" class="mini-mic" title="음성 입력" onclick="voiceFill('bankInput','토스뱅크 1000-1234-5678')"><svg class="v-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor" stroke="none"/><path d="M5 11a7 7 0 0 0 14 0"/><line x1="12" y1="18" x2="12" y2="21"/><line x1="9" y1="21" x2="15" y2="21"/></svg></button>
+        <div id="withdrawScheduleNote" style="margin-top:10px; padding:10px 12px; border-radius:12px; background:rgba(245,183,39,0.10); border:1px solid rgba(245,183,39,0.35); font-size:12.5px; color:var(--text); line-height:1.55;">
+          ⏰ <b>새벽 5시 이전 신청 → 당일 오전 9시 일괄 입금</b><br>
+          <span style="color:var(--muted); font-size:11.5px;">새벽 5시 이후 신청은 다음 날 오전 9시에 입금돼요 · 사장님 출금 수수료 0원</span>
+        </div>
+
+        <div id="ownerBankSaved" style="display:none; margin-top:10px; padding:12px; border-radius:12px; background:var(--surface-2); border:1px solid var(--line);">
+          <div style="font-size:11px; color:var(--muted);">받을 계좌 (등록됨)</div>
+          <div id="ownerBankSummary" style="font-size:14px; font-weight:900; margin-top:3px; line-height:1.45;"></div>
+          <div style="display:flex; gap:8px; margin-top:10px;">
+            <button type="button" class="btn btn-green" id="ownerUseBankBtn" onclick="requestWithdraw()" style="flex:1; min-height:48px; font-weight:900; padding:12px 8px;">이 계좌로 받기</button>
+            <button type="button" class="btn btn-ghost" id="ownerChangeBankBtn" onclick="openOwnerBankEdit()" style="flex:1; min-height:48px; font-weight:800; padding:12px 8px;">다른 계좌로 변경</button>
           </div>
         </div>
-        <button class="btn btn-green" id="withdrawBtn" onclick="requestWithdraw()">20,000원 현금 출금 신청</button>
-        <div class="sim-note">실서비스 시 3.3% 원천징수 또는 세금계산서 처리</div>
+
+        <div id="ownerBankForm" style="margin-top:10px;">
+          <div id="ownerBankFormTitle" class="sim-note" style="margin:0 0 8px;">첫 출금이에요 — 받을 계좌를 한 번만 등록해 주세요.</div>
+          <div class="field" style="margin-bottom:8px;">
+            <label>은행</label>
+            <input class="input" id="ownerBankName" placeholder="예: 토스뱅크 / 국민은행" />
+          </div>
+          <div class="field" style="margin-bottom:8px;">
+            <label>계좌번호</label>
+            <input class="input" id="ownerBankAccount" inputmode="numeric" placeholder="예: 1000-1234-5678" />
+          </div>
+          <div class="field" style="margin-bottom:10px;">
+            <label>예금주</label>
+            <input class="input" id="ownerBankHolder" placeholder="예: 홍길동 (사업자명 가능)" />
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn btn-green" id="withdrawBtn" onclick="requestWithdraw(true)" style="flex:1; min-height:48px; font-weight:900;">계좌 저장하고 출금 신청</button>
+            <button type="button" class="btn btn-ghost" id="ownerBankCancelBtn" onclick="cancelOwnerBankEdit()" style="display:none; flex:0 0 auto; min-height:48px;">취소</button>
+          </div>
+        </div>
+        <div class="sim-note">사장님 출금 수수료 0원 · 실입금 = 신청 금액 전액 (세금 처리는 추후 별도 안내)</div>
       </section>
 
       <section class="card">
@@ -1052,6 +1080,7 @@
           <button type="button" class="mini-mic" title="음성 입력" onclick="voiceFill('inquiryInput','어제 호출 적립이 안 보여요')"><svg class="v-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor" stroke="none"/><path d="M5 11a7 7 0 0 0 14 0"/><line x1="12" y1="18" x2="12" y2="21"/><line x1="9" y1="21" x2="15" y2="21"/></svg></button>
         </div>
         <button class="btn btn-ghost btn-sm" style="margin-top:8px" onclick="submitInquiry()">✉️ 문의 접수</button>
+        <a class="btn btn-ghost btn-sm" style="margin-top:8px; text-decoration:none;" href="https://wjdeo8288-lang.github.io/kkultem-picks/watdaeri/driver.html" target="_blank" rel="noopener">🚕 기사님이신가요? 기사님 앱(driver.html) 열기</a>
       </section>
     </main>
   </div>
@@ -1561,7 +1590,8 @@
       shopId: 'daeri_shop_code',
       shopAddr: 'daeri_shop_addr',
       ownerAcct: 'daeri_owner_acct',
-      ownerLogin: 'daeri_owner_login'
+      ownerLogin: 'daeri_owner_login',
+      ownerBank: 'daeri_owner_bank'
     };
     const won = (n) => Math.round(n).toLocaleString('ko-KR') + '원';
     const loadJSON = (k, fb) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch { return fb; } };
@@ -1600,6 +1630,27 @@
       } finally {
         if (timer) clearTimeout(timer);
       }
+    }
+    // ===== 서버 정산 설정 불러오기 (settlement_settings → 앱 상수 덮어쓰기) =====
+    function applySettlementSettings(s) {
+      if (!s) return;
+      const numOr = (v, fb) => { const n = Number(v); return isFinite(n) && n >= 0 ? n : fb; };
+      COMMISSION_RATE = numOr(s.commission_rate, COMMISSION_RATE);
+      OWNER_PT_RATE = numOr(s.owner_pt_rate, OWNER_PT_RATE);
+      GUEST_CASH_RATE = numOr(s.guest_cash_rate, GUEST_CASH_RATE);
+      GUEST_CARD_RATE = numOr(s.guest_card_rate, GUEST_CARD_RATE);
+      CARD_FEE_RATE = numOr(s.pg_fee_rate, CARD_FEE_RATE);
+      MIN_POINT_USE = numOr(s.min_point_use, MIN_POINT_USE);
+      MIN_PAY_AFTER_POINT = numOr(s.min_pay_after_point, MIN_PAY_AFTER_POINT);
+      INS_FEE_PER_CALL = numOr(s.ins_fee_per_call, INS_FEE_PER_CALL);
+      try { renderSplit(); renderWallet(); renderSim(); } catch (e) {}
+    }
+    async function syncSettlementSettings() {
+      if (typeof fetch !== 'function') return;
+      try {
+        const r = await wdRpc('wd_get_settlement_settings', {});
+        if (r && r.ok && r.settings) applySettlementSettings(r.settings);
+      } catch (e) {}
     }
     async function syncMemberFromServer() {
       if (!state.member || !state.member.phone || typeof fetch !== 'function') return;
@@ -1812,6 +1863,7 @@
       dest: '',
       guestBal: Number(localStorage.getItem(K.guestBal) || 1400),
       ownerBal: Number(localStorage.getItem(K.ownerBal) || 16800),
+      ownerBank: loadJSON(K.ownerBank, null),
       callCount: Number(localStorage.getItem(K.callCount) || 0),
       stickerClaimed: localStorage.getItem(K.stickerClaimed) === '1',
       cardMethod: localStorage.getItem(K.cardMethod) || '',
@@ -3217,15 +3269,16 @@
       toast('현금/계좌이체로 바꿨어요!');
     }
 
-    // ===== 정산·적립 정책 상수 (콜마너 회신 후 여기만 바꾸면 전체 앱 반영) =====
-    const COMMISSION_RATE = 0.20;        // 총 대리 중개수수료 20%
-    const OWNER_PT_RATE = 0.03;          // 사장님 적립률 3% (할인 전 원요금 기준)
-    const GUEST_CASH_RATE = 0.07;        // 회원 현금 적립률 7%
-    const GUEST_CARD_RATE = 0.05;        // 회원 카드 적립률 5%
-    const CARD_FEE_RATE = 0.028;         // PG 카드 수수료율 (신규 0.036 가능 — 월요일 확인)
-    const MIN_POINT_USE = 5000;          // 적립금 사용 최소 보유액
-    const MIN_PAY_AFTER_POINT = 0;       // 전액 적립금 결제 허용 (2026-12-28)
-    const PROVIDER_FEE_PER_CALL = 1000;  // 콜마너 이용료(콜당) 가정치 — 월요일 통화 후 실제 값 입력
+    // ===== 정산·적립 정책 상수 (서버 settlement_settings 로드 시 덮어씀 · 오프라인 기본값) =====
+    let COMMISSION_RATE = 0.20;          // 총 대리 중개수수료 20%
+    let OWNER_PT_RATE = 0.03;            // 사장님 적립률 3% (할인 전 원요금 기준)
+    let GUEST_CASH_RATE = 0.07;          // 회원 현금 적립률 7%
+    let GUEST_CARD_RATE = 0.05;          // 회원 카드 적립률 5%
+    let CARD_FEE_RATE = 0.036;           // PG 카드 수수료율 3.6% (추정)
+    let MIN_POINT_USE = 5000;            // 적립금 사용 최소 보유액
+    let MIN_PAY_AFTER_POINT = 0;         // 전액 적립금 결제 허용 (2026-12-28)
+    let INS_FEE_PER_CALL = 1200;         // 건당 보험료 (자체 기사망 · 기사 부담 · 추정)
+    const PROVIDER_FEE_PER_CALL = 0;     // 발주사 이용료 없음 (자체 기사망)
     const MIN_COMPANY_MARGIN = 100;      // 회사 최소 몫(원) — 참고용
     function maxPtUse(f) {
       const guestRate = state.pay === 'cash' ? GUEST_CASH_RATE : GUEST_CARD_RATE;
@@ -3247,7 +3300,7 @@
       const cardFee = state.pay === 'card' ? Math.round(earnBase * CARD_FEE_RATE) : 0;
       const net = Math.round(gross - PROVIDER_FEE_PER_CALL - ownerPt - guestPt - cardFee);
       const limEl = document.getElementById('ptUseLimitNote');
-      if (limEl) limEl.textContent = state.guestBal >= MIN_POINT_USE ? `${won(MIN_POINT_USE)} 이상부터 사용 가능 · 사용한 적립금은 적립 제외` : (`${won(MIN_POINT_USE)} 이상 모이면 사용 가능 (` + won(MIN_POINT_USE - state.guestBal) + ' 남음)');
+      if (limEl) limEl.textContent = (state.guestBal >= MIN_POINT_USE ? `${won(MIN_POINT_USE)} 이상부터 사용 가능 · 사용한 적립금은 적립 제외` : (`${won(MIN_POINT_USE)} 이상 모이면 사용 가능 (` + won(MIN_POINT_USE - state.guestBal) + ' 남음)')) + ' · 유효기간 2년 · 먼저 쌓인 순 차감';
 
       const cashPtShow = isMember ? Math.round(earnBase * GUEST_CASH_RATE) : 0;
       const cardPtShow = isMember ? Math.round(earnBase * GUEST_CARD_RATE) : 0;
@@ -3294,15 +3347,15 @@
       document.getElementById('availGuestPt').textContent = won(state.guestBal);
       document.getElementById('splitNote').textContent = isMember
         ? `회원 호출 · 직접 발주사 기준${cardFee ? ` (카드 수수료 ${won(cardFee)} 제외)` : ''}`
-        : `비회원 호출! 손님 마일리지 안 나가서 내 회사 몫이 +${won(Math.round(f * (state.pay === 'cash' ? 0.07 : 0.05)))} 더 커졌어요!`;
+        : `비회원 호출! 손님 마일리지 안 나가서 내 회사 몫이 +${won(Math.round(f * (state.pay === 'cash' ? GUEST_CASH_RATE : GUEST_CARD_RATE)))} 더 커졌어요!`;
 
       try {
         let bank = 0;
         (state.history || []).forEach(function (h) {
-          bank += Math.round((h.fare || 0) * 0.2) - PROVIDER_FEE_PER_CALL - (h.ownerPt || 0) - (h.guestPt || 0) - (h.cardFee || 0) - (h.usedPt || 0);
+          bank += Math.round((h.fare || 0) * COMMISSION_RATE) - PROVIDER_FEE_PER_CALL - (h.ownerPt || 0) - (h.guestPt || 0) - (h.cardFee || 0) - (h.usedPt || 0);
         });
         const led = document.getElementById('companyLedgerNote');
-        if (led) led.innerHTML = `🏦 회사 장부(가정: 콜마너 ${won(PROVIDER_FEE_PER_CALL)}/건) · 통장 <b>${won(bank)}</b> = 손님 마일리지 예치 <b style="color:var(--accent)">${won(state.guestBal)}</b> + 순수익 <b style="color:var(--green)">${won(bank - state.guestBal)}</b>`;
+        if (led) led.innerHTML = `🏦 회사 장부 · 자체 정산 (카드 PG ${(CARD_FEE_RATE * 100).toFixed(1)}% 추정 · 건당 보험료 ${won(INS_FEE_PER_CALL)} 기사 부담 · 부가세 별도) · 통장 <b>${won(bank)}</b> = 손님 마일리지 예치 <b style="color:var(--accent)">${won(state.guestBal)}</b> + 순수익 <b style="color:var(--green)">${won(bank - state.guestBal)}</b>`;
       } catch (e) {}
     }
 
@@ -3334,6 +3387,62 @@
     let trip = null;
     let ratedStars = 0;
 
+    // ===== 진행 중인 콜 자동 복원 (새로고침·앱 종료 후 6시간 이내 재접속 시 이어서) =====
+    const ACTIVE_CALL_KEY = 'daeri_active_call';
+    function saveActiveCall(stage) {
+      try {
+        if (!pendingCall && !trip) return;
+        const data = {
+          stage: stage || (trip ? 'riding' : (pendingCall ? 'dispatched' : 'waiting')),
+          pendingCall: pendingCall || null,
+          trip: trip || null,
+          pay: state.pay,
+          savedAt: Date.now()
+        };
+        localStorage.setItem(ACTIVE_CALL_KEY, JSON.stringify(data));
+      } catch (e) {}
+    }
+    function clearActiveCall() { try { localStorage.removeItem(ACTIVE_CALL_KEY); } catch (e) {} }
+    function restoreActiveCall() {
+      let raw = null;
+      try { raw = localStorage.getItem(ACTIVE_CALL_KEY); } catch (e) {}
+      if (!raw) return false;
+      try {
+        const a = JSON.parse(raw);
+        if (!a || !a.savedAt || (Date.now() - Number(a.savedAt)) > 6 * 3600 * 1000) { clearActiveCall(); return false; }
+        if (a.stage === 'riding' && a.trip) {
+          pendingCall = a.pendingCall || { dest: a.trip.dest, fare: a.trip.fare, driverNote: '' };
+          trip = a.trip;
+          if (a.pay) trip.pay = trip.pay || a.pay;
+          closeSplash();
+          document.getElementById('tripFareText').textContent = won(trip.fare);
+          document.getElementById('tripDestText').textContent = trip.dest;
+          document.getElementById('tripMeta').textContent = `${trip.from || state.shop} 출발 → ${trip.dest}`;
+          document.getElementById('tripPayText').textContent = trip.pay === 'cash' ? '현금 (기사님께 직접)' : ((trip.method || '카드') + ' 자동결제');
+          showOverlayNav('tripOverlay');
+          return true;
+        }
+        if (a.stage === 'dispatched' && a.pendingCall) {
+          pendingCall = a.pendingCall;
+          if (a.pay) state.pay = a.pay;
+          closeSplash();
+          openDispatchMap(pendingCall.dest, pendingCall.fare, pendingCall.driverNote || '');
+          return true;
+        }
+        if (a.stage === 'waiting' && a.pendingCall) {
+          const pc = a.pendingCall;
+          if (a.pay) state.pay = a.pay;
+          closeSplash();
+          openWaitingOverlay(pc.dest, pc.fare, pc.driverNote || '');
+          pendingCall = pc;
+          saveActiveCall('waiting');
+          return true;
+        }
+        clearActiveCall();
+      } catch (e) { clearActiveCall(); }
+      return false;
+    }
+
     let waitingBoostTimer = null;
     function openWaitingOverlay(dest, fare, driverNote) {
       pendingCall = { dest, fare, driverNote: driverNote || '' };
@@ -3354,6 +3463,7 @@
         if (bh) { bh.textContent = '⚡ +1,000원 올리면 훨씬 빨리 잡혀요!'; bh.style.color = 'var(--accent)'; }
       }, 3200);
       waitingTimer = setTimeout(() => { connectWaitingNow(); }, 6500);
+      saveActiveCall('waiting');
     }
 
     function boostWaitingFare(delta) {
@@ -3387,6 +3497,7 @@
       clearTimeout(waitingTimer);
       clearTimeout(waitingBoostTimer);
       waitingTimer = setTimeout(() => { connectWaitingNow(); }, 3000);
+      saveActiveCall('waiting');
     }
 
     function askCancelWaiting() {
@@ -3403,6 +3514,7 @@
       clearTimeout(waitingTimer);
       clearTimeout(waitingBoostTimer);
       pendingCall = null;
+      clearActiveCall();
       document.getElementById('waitingOverlay').classList.remove('show');
       toast('호출이 취소됐어요.');
     }
@@ -3495,6 +3607,7 @@
         }
       }, 1600);
       document.getElementById('dispatchOverlay').classList.add('show');
+      saveActiveCall('dispatched');
       try { pushNav({ ov: 'dispatchOverlay' }); } catch (e) {}
     }
 
@@ -3510,6 +3623,7 @@
       document.getElementById('tripMeta').textContent = `${trip.from} 출발 → ${trip.dest}`;
       document.getElementById('tripPayText').textContent = trip.pay === 'cash' ? '현금 (기사님께 직접)' : (trip.method ? (trip.method + ' 자동결제') : '카드 등록 필요');
       showOverlayNav('tripOverlay');
+      saveActiveCall('riding');
     }
     function shareTrip() {
       if (!trip) return;
@@ -3568,6 +3682,7 @@
       trip.extra = (trip.extra || 0) + _extraAmt;
       document.getElementById('tripFareText').textContent = won(trip.fare);
       closeExtra();
+      saveActiveCall('riding');
       toast(`+${won(_extraAmt)} 추가! 현재 요금 ${won(trip.fare)}`);
     }
     function addStop() {
@@ -3575,6 +3690,7 @@
       trip.stops += 1;
       trip.fare += 3000;
       document.getElementById('tripFareText').textContent = won(trip.fare);
+      saveActiveCall('riding');
       toast('경유지 추가! 도착지가 바뀌면 요금이 다시 계산돼요 (+3,000원)');
     }
     function endTrip() {
@@ -3593,6 +3709,7 @@
       document.getElementById('payGoBtn').textContent = isCash ? '현금 결제 완료' : (trip.method ? '카드로 자동결제하기' : '💳 카드 등록하기');
       document.getElementById('payGoBtn').onclick = (isCash || trip.method) ? completePayment : function () { showOverlayNav('cardRegOverlay'); };
       showOverlayNav('payOverlay');
+      saveActiveCall('riding');
     }
     function simulatePaymentFail() {
       document.getElementById('payFailBox').style.display = 'block';
@@ -3612,6 +3729,7 @@
       if (trip.pay === 'card' && !trip.method) { toast('카드를 먼저 등록해 주세요!'); showOverlayNav('cardRegOverlay'); return; }
       if (trip.pay === 'cash' && !document.getElementById('payCashGot').checked) { toast('기사님께 현금으로 냈다는 체크를 해 주세요!'); return; }
       document.getElementById('payOverlay').classList.remove('show');
+      clearActiveCall();
       ratedStars = 0;
       renderStars();
       showOverlayNav('rateOverlay');
@@ -3634,14 +3752,31 @@
         h.pay = trip.pay;
         h.trip = { from: trip.from, dest: trip.dest, stops: trip.stops, fare: trip.fare, pay: trip.pay, method: trip.method, stars: stars, at: new Date().toISOString() };
         if (trip.pay === 'card' && trip.stops > 0) h.trip.stopFee = trip.stops * 3000;
-        // 서버 정산·평가 반영 (비동기)
+        // 서버 정산·평가 반영 (비동기 · 실패해도 앱 흐름은 그대로)
         if (h.serverCallId && typeof fetch === 'function') {
-          wdRpc('wd_finish_call', { p_call_id: h.serverCallId, p_extra_fare: extraFare, p_rating: stars }).then(r => {
-            if (r && r.ok && state.member) syncMemberFromServer();
-          });
+          try {
+            wdRpc('wd_finish_call', { p_call_id: h.serverCallId, p_extra_fare: extraFare, p_rating: stars }).then(r => {
+              if (r && r.ok) {
+                if (state.member) syncMemberFromServer();
+                // 콜 완료 → 정산 전표(settlements) 자동 생성
+                if (!h.serverSettled) {
+                  try {
+                    wdRpc('wd_settle_call', { p_call_id: h.serverCallId }).then(sr => {
+                      if (sr && sr.ok && sr.settlement) {
+                        h.serverSettled = true;
+                        h.serverSettlementId = sr.settlement.id;
+                        try { localStorage.setItem(K.history, JSON.stringify(state.history.slice(0, 30))); } catch (e) {}
+                      }
+                    }).catch(function () {});
+                  } catch (e) {}
+                }
+              }
+            }).catch(function () {});
+          } catch (e) {}
         }
       }
       localStorage.setItem(K.history, JSON.stringify(state.history.slice(0, 30)));
+      clearActiveCall();
       closeOverlays();
       window._lastReceiptId = (h && h.id) || '';
       const rows = [
@@ -3784,21 +3919,168 @@
       toast('비회원 테스트 콜 +3건 (사장 +2,700원)');
     }
 
-    function requestWithdraw() {
-      if (state.ownerBal < 20000) return toast('20,000원 이상 쌓여야 출금할 수 있어요.');
-      const bank = document.getElementById('bankInput').value.trim() || '등록 계좌(테스트)';
+    // ===== 사장님 출금: 첫 출금 1회 계좌 등록 → 재출금 때 계좌 선택 (새벽 5시 마감 · 오전 9시 일괄 입금) =====
+    let ownerBankEditing = false;
+    function ownerBankHas() { const b = state.ownerBank; return !!(b && b.bank && b.account && b.holder); }
+    function persistOwnerBank() {
+      try {
+        if (state.ownerBank) localStorage.setItem(K.ownerBank, JSON.stringify(state.ownerBank));
+        else localStorage.removeItem(K.ownerBank);
+      } catch (e) {}
+    }
+    function kstNowParts(d) {
+      const p = {};
+      try {
+        new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Seoul', hour12: false, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })
+          .formatToParts(d || new Date()).forEach(function (x) { p[x.type] = x.value; });
+        return p;
+      } catch (e) {
+        const k = new Date((d ? new Date(d).getTime() : Date.now()) + 9 * 3600 * 1000);
+        return { year: String(k.getUTCFullYear()), month: String(k.getUTCMonth() + 1).padStart(2, '0'), day: String(k.getUTCDate()).padStart(2, '0'), hour: String(k.getUTCHours()).padStart(2, '0'), minute: String(k.getUTCMinutes()).padStart(2, '0') };
+      }
+    }
+    function kstHourNow(d) { const p = kstNowParts(d); const h = Number(p.hour); return isFinite(h) && p.hour !== undefined ? (h % 24) : new Date().getHours(); }
+    function ownerPayoutScheduleText(d) {
+      return kstHourNow(d) < 5 ? '오늘(당일) 오전 9시 일괄 입금 예정' : '내일(익일) 오전 9시 일괄 입금 예정';
+    }
+    function maskOwnerAccount(acct) {
+      const s = String(acct || '').trim();
+      if (!s) return '';
+      const digits = s.replace(/[^0-9]/g, '');
+      const n = digits.length;
+      if (!n) return s.replace(/./g, '*');
+      const dash = s.indexOf('-');
+      let seen = 0, out = '';
+      for (let i = 0; i < s.length; i++) {
+        const ch = s[i];
+        if (/[0-9]/.test(ch)) {
+          seen += 1;
+          const keep = (dash < 0 && seen <= 3) || (dash >= 0 && i < dash) || seen > n - 4;
+          out += keep ? ch : '*';
+        } else out += ch;
+      }
+      return out;
+    }
+    function renderOwnerBankUI() {
+      const saved = document.getElementById('ownerBankSaved');
+      const form = document.getElementById('ownerBankForm');
+      if (!saved || !form) return;
+      const sum = document.getElementById('ownerBankSummary');
+      const title = document.getElementById('ownerBankFormTitle');
+      const cancelBtn = document.getElementById('ownerBankCancelBtn');
+      const saveBtn = document.getElementById('withdrawBtn');
+      const useBtn = document.getElementById('ownerUseBankBtn');
+      const has = ownerBankHas();
+      const editing = !!ownerBankEditing;
+      if (has && !editing) {
+        saved.style.display = 'block';
+        form.style.display = 'none';
+        if (sum) sum.textContent = `${state.ownerBank.bank} ${state.ownerBank.account} · 예금주 ${state.ownerBank.holder}`;
+        if (useBtn) useBtn.textContent = `이 계좌로 받기 · ${won(state.ownerBal)}`;
+      } else {
+        saved.style.display = 'none';
+        form.style.display = 'block';
+        if (title) title.textContent = has
+          ? '새로 받을 계좌를 입력해 주세요. 변경한 계좌는 다음 출금에도 기본으로 쓰여요.'
+          : '첫 출금이에요 — 받을 계좌를 한 번만 등록해 주세요. 다음 출금부터는 이 계좌로 바로 받을 수 있어요.';
+        if (cancelBtn) cancelBtn.style.display = has ? 'inline-flex' : 'none';
+        if (saveBtn) saveBtn.textContent = has
+          ? `이 계좌로 변경하고 ${won(state.ownerBal)} 출금 신청`
+          : `계좌 저장하고 ${won(state.ownerBal)} 출금 신청`;
+      }
+    }
+    function openOwnerBankEdit() {
+      if (!ownerBankHas()) { ownerBankEditing = false; renderOwnerBankUI(); return; }
+      ownerBankEditing = true;
+      const bn = document.getElementById('ownerBankName');
+      const ba = document.getElementById('ownerBankAccount');
+      const bh = document.getElementById('ownerBankHolder');
+      if (bn) bn.value = state.ownerBank.bank || '';
+      if (ba) ba.value = (state.ownerBank && !state.ownerBank.masked) ? (state.ownerBank.account || '') : '';
+      if (bh) bh.value = state.ownerBank.holder || '';
+      renderOwnerBankUI();
+      try { const el = document.getElementById('ownerBankForm'); if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+    }
+    function cancelOwnerBankEdit() {
+      ownerBankEditing = false;
+      renderOwnerBankUI();
+    }
+    function syncOwnerBankFromServer() {
+      if (typeof fetch !== 'function' || !state.shopId) return;
+      try {
+        wdRpc('wd_get_shop_bank', { p_shop_id: state.shopId }).then(r => {
+          if (r && r.ok && r.has_bank && !ownerBankHas()) {
+            state.ownerBank = { bank: r.bank_name || '', account: r.bank_account_masked || '', holder: r.bank_holder || '', masked: true, server: true, savedAt: Date.now() };
+            persistOwnerBank();
+            renderOwnerBankUI();
+          }
+        }).catch(function () {});
+      } catch (e) {}
+    }
+    function submitOwnerWithdraw(saveFirst) { requestWithdraw(!!saveFirst); }
+    function requestWithdraw(saveFirst) {
       const amount = state.ownerBal;
-      const afterTax = Math.round(amount * 0.967);
+      if (amount < 20000) return toast('20,000원 이상 쌓여야 출금할 수 있어요.');
+      if (saveFirst) {
+        const bnEl = document.getElementById('ownerBankName');
+        const baEl = document.getElementById('ownerBankAccount');
+        const bhEl = document.getElementById('ownerBankHolder');
+        const bank = String((bnEl && bnEl.value) || '').trim();
+        const acct = String((baEl && baEl.value) || '').trim();
+        const holder = String((bhEl && bhEl.value) || '').trim();
+        if (!bank || !acct || !holder) return toast('은행·계좌번호·예금주를 모두 입력해 주세요.');
+        if (acct.replace(/[^0-9]/g, '').length < 6) return toast('계좌번호를 다시 확인해 주세요.');
+        // 기기에 먼저 저장 (오프라인에서도 출금 흐름이 끊기지 않게)
+        state.ownerBank = { bank: bank, account: acct, holder: holder, masked: false, server: false, savedAt: Date.now() };
+        persistOwnerBank();
+        ownerBankEditing = false;
+        if (typeof fetch === 'function') {
+          try {
+            wdRpc('wd_save_shop_bank', { p_shop_id: state.shopId, p_bank_name: bank, p_bank_account: acct, p_bank_holder: holder }).then(r => {
+              if (r && r.ok) {
+                state.ownerBank = { bank: r.bank_name || bank, account: r.bank_account_masked || maskOwnerAccount(acct), holder: r.bank_holder || holder, masked: true, server: true, savedAt: Date.now() };
+                persistOwnerBank();
+                renderOwnerBankUI();
+              }
+            }).catch(function () {});
+          } catch (e) {}
+        }
+      }
+      if (!ownerBankHas()) {
+        ownerBankEditing = false;
+        renderOwnerBankUI();
+        return toast('받을 계좌를 먼저 등록해 주세요.');
+      }
+      const b = state.ownerBank;
+      const schedule = ownerPayoutScheduleText();
+      const label = `${b.bank} ${b.account}`;
       state.ownerBal = 0;
-      state.history.unshift({
-        id: 'w' + Date.now(), time: '출금 신청',
-        dest: `${bank} · 실수령 예상 ${won(afterTax)} (3.3% 제외)`,
+      const item = {
+        id: 'w' + Date.now(), at: Date.now(), time: '출금 신청',
+        dest: `${label} · ${schedule} · 수수료 0원`,
         fare: 0, pay: 'withdraw', ownerPt: -amount, guestPt: 0, net: 0
-      });
+      };
+      state.history.unshift(item);
       localStorage.setItem(K.ownerBal, '0');
       localStorage.setItem(K.history, JSON.stringify(state.history.slice(0, 30)));
+      if (typeof fetch === 'function') {
+        try {
+          wdRpc('wd_request_payout', {
+            p_owner_type: 'owner', p_owner_id: state.shopId, p_amount: amount,
+            p_bank_name: b.bank,
+            p_bank_account: b.masked ? '' : b.account,
+            p_bank_holder: b.holder,
+            p_memo: null
+          }).then(r => {
+            if (r && r.ok && r.payout) {
+              item.serverPayoutId = r.payout.id;
+              try { localStorage.setItem(K.history, JSON.stringify(state.history.slice(0, 30))); } catch (e) {}
+            }
+          }).catch(function () {});
+        } catch (e) {}
+      }
       renderWallet();
-      toast(`출금 신청 완료! (${won(amount)})`);
+      toast(`출금 신청 완료! (${won(amount)}) ${schedule}`);
     }
 
     function setProxyPreset(dest, fare) {
@@ -3920,9 +4202,9 @@
       if (!dest) return toast('도착지를 입력해 주세요!');
       const driverNote = '사장님 대신호출 · 출발전 손님께 연락후 출발';
       const f = state.proxyFare;
-      const ownerPt = Math.round(f * 0.03);
-      const cardFee = state.proxyPay === 'card' ? Math.round(f * 0.028) : 0;
-      const net = Math.round(f * 0.2 - ownerPt - cardFee);
+      const ownerPt = Math.round(f * OWNER_PT_RATE);
+      const cardFee = state.proxyPay === 'card' ? Math.round(f * CARD_FEE_RATE) : 0;
+      const net = Math.round(f * COMMISSION_RATE - ownerPt - cardFee);
       state.ownerBal += ownerPt;
 
       const now = new Date();
@@ -3944,6 +4226,7 @@
       openWaitingOverlay(dest, f, driverNote);
       pendingCall.isProxy = true;
       pendingCall.historyId = state.history[0] ? state.history[0].id : null;
+      saveActiveCall('waiting');
     }
 
     function renderWallet() {
@@ -3968,7 +4251,7 @@
       document.getElementById('ownerProxyCount').textContent = state.history.filter(h => h.caller === 'proxy').length + '건';
       document.getElementById('walletGuestBal').textContent = won(state.guestBal);
       const wgn = document.getElementById('walletGuestNote');
-      if (wgn) wgn.textContent = state.guestBal >= 5000 ? '5,000원 이상부터 사용할 수 있어요' : ('5,000원 이상 모이면 사용 가능 · ' + won(5000 - state.guestBal) + ' 더 모으면 돼요');
+      if (wgn) wgn.textContent = (state.guestBal >= 5000 ? '5,000원 이상부터 사용할 수 있어요' : ('5,000원 이상 모이면 사용 가능 · ' + won(5000 - state.guestBal) + ' 더 모으면 돼요')) + ' · 유효기간 2년 · 먼저 쌓인 순 차감';
       document.getElementById('walletOwnerBal').textContent = won(state.ownerBal);
       const pct = Math.min(100, Math.round((state.ownerBal / 20000) * 100));
       document.getElementById('withdrawProgress').style.width = pct + '%';
@@ -3978,7 +4261,10 @@
         : `출금 가능까지 ${won(remain)} 남았어요 (${pct}%).`;
       document.getElementById('withdrawStatusBadge').textContent = remain === 0 ? '출금 가능' : '20,000원부터 가능';
       document.getElementById('withdrawStatusBadge').className = remain === 0 ? 'badge green' : 'badge';
+      renderOwnerBankUI();
       document.getElementById('withdrawBtn').disabled = remain > 0;
+      const wub = document.getElementById('ownerUseBankBtn');
+      if (wub) wub.disabled = remain > 0;
 
       document.getElementById('historyList').innerHTML = state.history.map(h => {
         if (h.pay === 'withdraw') {
@@ -4003,10 +4289,10 @@
       const calls = Number(document.getElementById('simCalls').value);
       const nonRatio = Number(document.getElementById('simNonMember').value) / 100;
 
-      const gross = f * 0.2;
-      const owner = f * 0.03;
-      const cardFeeAvg = f * 0.028 * 0.5;
-      const guestAvgIfMember = f * (0.07 * 0.5 + 0.05 * 0.5);
+      const gross = f * COMMISSION_RATE;
+      const owner = f * OWNER_PT_RATE;
+      const cardFeeAvg = f * CARD_FEE_RATE * 0.5;
+      const guestAvgIfMember = f * (GUEST_CASH_RATE * 0.5 + GUEST_CARD_RATE * 0.5);
       const guestAvg = guestAvgIfMember * (1 - nonRatio);
       const perCall = gross - owner - guestAvg - cardFeeAvg;
 
@@ -4440,7 +4726,25 @@
     }
     function switchOwnerMenu(name) { openOwnerScreen(name); }
 
-    let splashTimer = setTimeout(closeSplash, 5000);
+    // 스플래시는 하루 1회만 (KST 날짜를 localStorage.daeri_splash_date 에 저장 · 이미 본 날은 즉시 숨김)
+    function kstDateStamp() {
+      const p = kstNowParts(new Date());
+      return p.year + '-' + p.month + '-' + p.day;
+    }
+    let splashTimer = null;
+    (function initSplashOncePerDay() {
+      const today = kstDateStamp();
+      let seen = '';
+      try { seen = localStorage.getItem('daeri_splash_date') || ''; } catch (e) {}
+      const sp = document.getElementById('splashOverlay');
+      if (seen === today) {
+        if (sp) { sp.classList.add('hide'); sp.style.display = 'none'; }
+        return;
+      }
+      try { localStorage.setItem('daeri_splash_date', today); } catch (e) {}
+      if (sp) { sp.style.display = 'flex'; sp.classList.remove('hide'); }
+      splashTimer = setTimeout(closeSplash, 5000);
+    })();
     function closeSplash() {
       clearTimeout(splashTimer);
       const sp = document.getElementById('splashOverlay');
@@ -4472,7 +4776,10 @@
       state.msgs = [{ who: 'bot', text: `출발지는 ${state.shop}으로 고정돼 있어요. 도착지를 말하거나 적어 주세요.` }];
     }
     renderChat(); renderCallerUI(); renderSplit(); renderWallet(); renderSim(); renderKit(); renderMorningCard();
+    try { restoreActiveCall(); } catch (e) { clearActiveCall(); }
     if (state.member && state.member.phone && typeof fetch === 'function') syncMemberFromServer();
+    if (typeof fetch === 'function') syncOwnerBankFromServer();
+    if (typeof fetch === 'function') { try { syncSettlementSettings(); } catch (e) {} }
   </script>
 
     <div id="netBanner" style="display:none; position:fixed; left:0; right:0; bottom:64px; z-index:99999; background:#b91c1c; color:#fff; text-align:center; padding:10px 14px; font-size:14px; font-weight:800; border-radius:12px; margin:0 10px;">지금 연결이 안 돼요 · 잠시 후 다시 시도하거나 사장님께 문의해 주세요</div>
