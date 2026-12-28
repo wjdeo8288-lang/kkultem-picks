@@ -630,6 +630,7 @@
         <div class="sh-fare-line" style="margin:6px 0 8px; display:flex; align-items:baseline; justify-content:center; gap:10px; flex-wrap:wrap;">
           <span style="font-size:15px; font-weight:800; color:var(--muted);">기본요금</span>
           <strong id="simpleFareText" style="font-size:44px; font-weight:900; color:var(--accent); letter-spacing:-0.02em; line-height:1.1;">20,000원</strong>
+        <div id="fareConfirmLine" style="font-size:12px; font-weight:700; color:var(--muted); margin:-4px 0 8px;">✓ 이 금액으로 확정된 요금이에요</div>
         </div>
 
         <div style="background:var(--surface-2); border:1px solid var(--line); border-radius:14px; padding:10px 12px; margin-bottom:12px;">
@@ -2598,6 +2599,7 @@
     function openGuestVoiceScreen() {
       guestVoiceFails = 0;
       guestVoiceBusy = false;
+      window._pendingGuestKm = null;
       const gv = document.getElementById('guestVoiceStage');
       const sh = document.getElementById('simpleHeroCard');
       const dp = document.getElementById('destPickCard');
@@ -2852,10 +2854,11 @@
           if (sub) sub.innerHTML = '못 알아들었어요. 한 번 더 말해 주세요';
           return;
         }
-        box.innerHTML = list.map(function (h) {
+        window._guestList = list;
+        box.innerHTML = list.map(function (h, gi) {
           const road = String(h.main).replace(/'/g, "\\'");
           const s2 = (h.sub || '') + (h.km ? ' · 약 ' + Number(h.km).toFixed(1) + 'km' : '');
-          return '<button type="button" class="addr-item" onclick="pickGuestSuggest(\'' + road + '\')"><div class="a-main">' + h.main + '</div><div class="a-sub">' + s2 + '</div></button>';
+          return '<button type="button" class="addr-item" onclick="pickGuestSuggest(\'' + road + '\',' + gi + ')"><div class="a-main">' + h.main + '</div><div class="a-sub">' + s2 + '</div></button>';
         }).join('');
         box.style.display = 'flex';
         if (sub) sub.innerHTML = '맞는 곳을 눌러 주세요';
@@ -2878,9 +2881,11 @@
       showGuestSuggest(said);
     }
 
-    function pickGuestSuggest(road) {
+    function pickGuestSuggest(road, gi) {
       const box = document.getElementById('guestAddrSuggest');
       if (box) { box.style.display = 'none'; box.innerHTML = ''; }
+      const it = (window._guestList || [])[Number(gi) || 0];
+      window._pendingGuestKm = (it && it.lat && it.lon) ? kmFromShop(it.lat, it.lon) : guessKm(road);
       showGuestConfirm(road);
     }
 
@@ -2990,7 +2995,7 @@
       if (yes) {
         state.dest = window._pendingGuestAddr || '서울특별시 강남구 역삼동';
         try { saveRecentDest(state.dest); } catch (e) {}
-        state.distanceKm = 0;
+        state.distanceKm = window._pendingGuestKm || guessKm(state.dest);
         recalcFare();
         const gv = document.getElementById('guestVoiceStage');
         const sh = document.getElementById('simpleHeroCard');
