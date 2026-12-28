@@ -1,6 +1,12 @@
-// 왔다대리 서비스 워커 — 항상 네트워크에서 새 파일 받기, 실패 시 캐시로 화면 열기
-const CACHE = 'watdaeri-v6';
-const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './icon_thumb.png', './icon_fast.png', './watdaeri-print-mockup.png'];
+// 왔다대리 서비스 워커 v54 — 항상 네트워크에서 새 파일 받기, 실패 시 캐시로 화면 열기
+//   · 페이지별 오프라인 폴백 (index.html / driver.html / admin.html)
+const VERSION = 'v54';
+const CACHE = 'watdaeri-' + VERSION;
+const ASSETS = [
+  './', './index.html', './driver.html', './admin.html', './manifest.webmanifest',
+  './icon-192.png', './icon-512.png', './icon-maskable-192.png', './icon-maskable-512.png',
+  './apple-touch-icon.png', './icon_thumb.png', './icon_fast.png', './watdaeri-print-mockup.png'
+];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
@@ -14,19 +20,31 @@ self.addEventListener('activate', (e) => {
   );
 });
 
+function offlineFallback(request) {
+  let path = '';
+  try { path = new URL(request.url).pathname; } catch (e) {}
+  if (/\/driver\.html$/.test(path)) return caches.match('./driver.html');
+  if (/\/admin\.html$/.test(path)) return caches.match('./admin.html');
+  return caches.match('./index.html');
+}
+
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
+  // Supabase·카카오 등 외부 도메인 요청은 가로채지 않는다
+  let sameOrigin = false;
+  try { sameOrigin = new URL(e.request.url).origin === self.location.origin; } catch (err) {}
+  if (!sameOrigin) return;
   e.respondWith(
     fetch(e.request, { cache: 'no-store' })
       .then((res) => {
-        if (res && res.status === 200 && e.request.url.startsWith(self.location.origin)) {
+        if (res && res.status === 200) {
           const copy = res.clone();
           caches.open(CACHE).then((c) => c.put(e.request, copy));
         }
         return res;
       })
       .catch(() =>
-        caches.match(e.request).then((m) => m || caches.match('./index.html'))
+        caches.match(e.request).then((m) => m || offlineFallback(e.request))
       )
   );
 });

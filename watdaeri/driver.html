@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <title>왔다대리 기사님</title>
-  <meta name="watdaeri-driver-version" content="v52" />
+  <meta name="watdaeri-driver-version" content="v54" />
   <meta name="theme-color" content="#FFD43B" />
   <meta name="robots" content="noindex,nofollow" />
   <link rel="icon" type="image/png" href="icon-192.png" />
@@ -82,6 +82,57 @@
     .spacer { height: 8px; }
     .pill-rate { display:inline-block; padding:2px 7px; border-radius:999px; background:rgba(56,211,159,0.16); color:var(--green); font-size:11px; font-weight:800; }
     .spinner { display:none; }
+
+    /* ================= v54 UI/UX 고도화 ================= */
+    html { color-scheme: dark; }
+    body {
+      background:
+        radial-gradient(760px 420px at 12% -8%, rgba(245,183,39,0.10), transparent 62%),
+        radial-gradient(700px 380px at 100% 0%, rgba(88,166,255,0.08), transparent 60%),
+        linear-gradient(180deg, #101623 0%, var(--bg) 40%, #0b0f16 100%);
+      background-attachment: fixed;
+    }
+    @media (prefers-color-scheme: light) {
+      html { color-scheme: light; }
+      body { background: linear-gradient(180deg, #ffffff 0%, var(--bg) 42%, #eef2f7 100%); }
+      .card { box-shadow: 0 8px 22px rgba(16,24,40,0.08); }
+    }
+    .app { max-width: 600px; padding: 16px 16px 0; }
+    .topbar { margin-bottom: 14px; }
+    .brand-mark { width: 42px; height: 42px; border-radius: 14px; font-size: 20px; box-shadow: 0 6px 16px rgba(245,183,39,0.25); }
+    .brand h1 { font-size: 18px; }
+    .card { border-radius: 20px; padding: 18px; border-color: rgba(255,255,255,0.10); background-image: linear-gradient(180deg, rgba(255,255,255,0.035), rgba(255,255,255,0) 40%); }
+    @media (prefers-color-scheme: light) { .card { background-image: none; } }
+    .card-head h3 { font-size: 16px; letter-spacing: -0.01em; }
+    .badge { padding: 4px 10px; font-size: 11.5px; }
+    .badge.pending { background: rgba(245,183,39,0.16); color: var(--accent); }
+    .badge.assigned { background: rgba(88,166,255,0.18); color: var(--blue); }
+    .badge.driving { background: rgba(56,211,159,0.18); color: var(--green); }
+    .badge.done { background: rgba(128,140,160,0.18); color: var(--muted); }
+    .badge.canceled { background: rgba(255,107,107,0.16); color: var(--red); }
+    .btn { border-radius: 15px; letter-spacing: -0.01em; }
+    .btn-primary { background: linear-gradient(135deg, #ffd95a 0%, #f5b727 55%, #e09a10 100%); color: #17130a; box-shadow: 0 8px 20px rgba(245,183,39,0.22); }
+    .btn-ghost { background: rgba(255,255,255,0.045); }
+    @media (prefers-color-scheme: light) { .btn-ghost { background: var(--surface-2); } }
+    .input { background: rgba(255,255,255,0.05); border-color: rgba(255,255,255,0.12); }
+    @media (prefers-color-scheme: light) { .input { background: #fff; } }
+    .tabs { padding: 5px; border-radius: 16px; position: sticky; top: 6px; z-index: 20; box-shadow: 0 8px 20px rgba(0,0,0,0.18); }
+    .tabs button { padding: 11px 6px; border-radius: 12px; }
+    .tabs button.on { background: var(--accent); color: var(--accent-ink); box-shadow: none; }
+    .hero-bal { font-size: 38px; letter-spacing: -0.03em; }
+    .call-card { border-radius: 16px; padding: 15px; border-color: rgba(255,255,255,0.10); background-image: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0) 45%); transition: border-color .15s ease, transform .12s ease; }
+    .call-card.is-new { border-color: rgba(245,183,39,0.75); box-shadow: 0 0 0 1px rgba(245,183,39,0.35), 0 10px 24px rgba(0,0,0,0.25); animation: newCallPulse 1.2s ease-in-out 2; }
+    @keyframes newCallPulse { 0%,100% { box-shadow: 0 0 0 1px rgba(245,183,39,0.35), 0 10px 24px rgba(0,0,0,0.25); } 50% { box-shadow: 0 0 0 5px rgba(245,183,39,0.12), 0 10px 24px rgba(0,0,0,0.25); } }
+    .call-route { font-size: 14.5px; }
+    .call-fare { font-size: 22px; color: var(--text); letter-spacing: -0.02em; }
+    .call-meta { margin-top: 5px; line-height: 1.5; }
+    .call-top .badge { font-weight: 800; }
+    .note-box { border-radius: 14px; }
+    .kv { padding: 10px 0; }
+    .toast { border-radius: 14px; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    button, .btn { touch-action: manipulation; }
+    @media (prefers-reduced-motion: reduce) { .call-card.is-new { animation: none !important; } }
   </style>
 </head>
 <body>
@@ -164,7 +215,7 @@
     <section id="tab-calls">
       <div class="card">
         <div class="card-head"><h3>📞 대기 중인 콜</h3><span class="badge" id="pendingCount">0건</span></div>
-        <p class="tiny" style="margin:0 0 10px;">손님·사장님이 부른 콜이 실시간으로 올라와요. <b>현금 콜은 수락 전에 잔액(수수료+보험료)이 있어야 해요.</b> 부족하면 수락이 막혀요.</p>
+        <p class="tiny" style="margin:0 0 10px;">손님·사장님이 부른 콜이 실시간으로 올라와요. 새 콜이 오면 소리·진동으로 알려요. <b>현금 콜은 수락 전에 잔액(수수료+보험료)이 있어야 해요.</b></p>
         <div id="pendingList" class="spinner"></div>
       </div>
     </section>
@@ -361,8 +412,9 @@ async function submitLogin() {
   await enterApp();
 }
 function logout() {
-  clearDriver(); D = null; INFO = null; PENDING = [];
+  clearDriver(); D = null; INFO = null; PENDING = []; NEW_IDS = []; _seenPendingIds = null;
   clearInterval(pollTimer); pollTimer = null;
+  clearInterval(syncTimer); syncTimer = null;
   renderTop(); $('appView').hidden = true; $('authView').hidden = false;
   setAuthMode('login');
   toast('로그아웃했어요');
@@ -374,28 +426,63 @@ function renderTop() {
 }
 
 /* ---------- app render ---------- */
+let syncTimer = null;
+let _seenPendingIds = null;
+let _lastBeepAt = 0;
+
+function beepNewCall() {
+  try { if (typeof navigator !== 'undefined' && navigator.vibrate) navigator.vibrate([180, 80, 180]); } catch (e) {}
+  try {
+    if (typeof AudioContext === 'undefined' && typeof webkitAudioContext === 'undefined') return;
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    const now = Date.now(); if (now - _lastBeepAt < 1500) return; _lastBeepAt = now;
+    const ac = new Ctx(); const o = ac.createOscillator(); const g = ac.createGain();
+    o.type = 'sine'; o.frequency.value = 880; g.gain.value = 0.12;
+    o.connect(g); g.connect(ac.destination); o.start();
+    setTimeout(() => { try { o.stop(); ac.close(); } catch (e) {} }, 260);
+  } catch (e) {}
+}
+
 async function enterApp() {
   $('authView').hidden = true; $('appView').hidden = false;
   renderTop();
+  _seenPendingIds = null;
   await refreshAll();
-  clearInterval(pollTimer);
-  pollTimer = setInterval(() => { if (D && TAB === 'calls') refreshPending(); }, 8000);
+  clearInterval(pollTimer); clearInterval(syncTimer);
+  // v54: 어느 탭에 있어도 대기 콜을 계속 확인 (예전엔 '대기 콜' 탭에 있을 때만 8초 폴링)
+  pollTimer = setInterval(() => { if (D) refreshPending(); }, 7000);
+  syncTimer = setInterval(() => { if (D) refreshAll(true); }, 21000);
 }
 
 async function refreshPending() {
   const r = await rpc('wd_driver_pending_calls', {});
-  if (r && r.ok && Array.isArray(r.calls)) { PENDING = r.calls; OFFLINE = false; }
+  if (r && r.ok && Array.isArray(r.calls)) {
+    PENDING = r.calls; OFFLINE = false;
+    const ids = PENDING.map(c => String(c.id));
+    if (_seenPendingIds) {
+      const fresh = ids.filter(id => _seenPendingIds.indexOf(id) < 0);
+      if (fresh.length) {
+        NEW_IDS = fresh;
+        toast('🔔 새 콜이 들어왔어요! (' + fresh.length + '건)');
+        beepNewCall();
+      }
+    }
+    _seenPendingIds = ids;
+  }
   else if (r && r.offline) { OFFLINE = true; }
   renderNetBanner();
   renderPending();
 }
 
-async function refreshAll() {
+let NEW_IDS = [];
+async function refreshAll(silent) {
   if (!D) return;
   const my = await rpc('wd_driver_get', { p_driver_id: D.id });
   if (my && my.ok) { INFO = my; OFFLINE = false; D.name = my.driver.name; saveDriver(D); }
   else if (my && my.offline) { OFFLINE = true; }
   else if (my && my.error === 'driver_not_found') { toast('기사님 정보를 찾을 수 없어요. 다시 가입해 주세요.', true); logout(); return; }
+  if (silent) { renderAll(); return; }
   await refreshPending();
   renderAll();
 }
@@ -434,14 +521,15 @@ function renderPending() {
   }
   box.innerHTML = PENDING.map(c => {
     const pay = c.pay_method === 'card' ? '카드' : '현금';
+    const isNew = NEW_IDS.indexOf(String(c.id)) >= 0;
     return `
-      <div class="call-card" data-call="${esc(c.id)}">
+      <div class="call-card${isNew ? ' is-new' : ''}" data-call="${esc(c.id)}">
         <div class="call-top">
-          <div class="row" style="gap:6px;"><span class="badge ${c.pay_method === 'card' ? 'blue' : ''}">${pay}</span><span class="badge gray">${esc(callerLabel(c.caller_type))}</span></div>
+          <div class="row" style="gap:6px;"><span class="badge pending">대기</span><span class="badge ${c.pay_method === 'card' ? 'blue' : ''}">${pay}</span><span class="badge gray">${esc(callerLabel(c.caller_type))}</span></div>
           <span class="tiny" style="margin:0">${fmtKst(c.requested_at)}</span>
         </div>
         <div class="call-route">🏪 ${esc(c.shop_name || c.shop_id || '가게')} <span style="color:var(--muted);">·</span> ${esc(c.from_addr || '가게')} <span style="color:var(--muted);">→</span> <span class="to">${esc(c.to_addr || '도착지')}</span></div>
-        <div class="call-meta">${c.used_pt ? '손님 적립금 사용 ' + won(c.used_pt) : '현금 콜은 잔액(수수료+보험료)이 있어야 수락돼요.'}</div>
+        <div class="call-meta">${esc(c.customer_phone ? '손님 연락처 ' + c.customer_phone + ' · ' : '')}${c.used_pt ? '손님 적립금 사용 ' + won(c.used_pt) + ' · ' : ''}현금 콜은 잔액(수수료+보험료)이 있어야 수락돼요.</div>
         <div class="call-fare">${won(c.fare)}</div>
         <div class="call-warn" id="warn-${esc(c.id)}"></div>
         <div class="call-ok" id="ok-${esc(c.id)}"></div>
@@ -484,7 +572,8 @@ async function acceptCall(callId, btn) {
       await refreshAll();
       return;
     }
-    if (okBox) { okBox.style.display = 'block'; okBox.textContent = '✅ 수락 완료! [내 콜 · 정산] 탭에서 운행을 시작하세요.'; }
+    NEW_IDS = NEW_IDS.filter(x => String(x) !== String(callId));
+    if (okBox) { okBox.style.display = 'block'; okBox.textContent = '✅ 수락 완료! [내 콜 · 정산] 탭에서 운행을 마치면 정산하세요.'; }
     toast('콜을 수락했어요!');
     await refreshAll();
     setTab('mine');
@@ -501,7 +590,7 @@ function renderMine() {
   box.innerHTML = list.map(c => `
     <div class="call-card">
       <div class="call-top">
-        <div class="row" style="gap:6px;"><span class="badge ${c.pay_method === 'card' ? 'blue' : ''}">${payLabel(c.pay_method)}</span><span class="badge gray">${esc(callerLabel(c.caller_type))}</span></div>
+        <div class="row" style="gap:6px;"><span class="badge assigned">배차 완료</span><span class="badge ${c.pay_method === 'card' ? 'blue' : ''}">${payLabel(c.pay_method)}</span><span class="badge gray">${esc(callerLabel(c.caller_type))}</span></div>
         <span class="tiny" style="margin:0">${fmtKst(c.accepted_at || c.requested_at)} 수락</span>
       </div>
       <div class="call-route">${esc(c.from_addr || '가게')} <span style="color:var(--muted);">→</span> <span class="to">${esc(c.to_addr || '도착지')}</span></div>
@@ -655,6 +744,13 @@ async function boot() {
   }
 }
 boot();
+</script>
+<script>
+(function () {
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(function (r) { try { r.update(); } catch (e) {} }).catch(function () {});
+  }
+})();
 </script>
 </body>
 </html>
