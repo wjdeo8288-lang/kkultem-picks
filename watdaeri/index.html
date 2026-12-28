@@ -1639,6 +1639,7 @@
           const fd = new FormData();
           const ext = (blob.type.indexOf('mp4') >= 0) ? 'mp4' : 'webm';
           fd.append('file', blob, 'voice.' + ext);
+          try { fd.append('hint', ((state.shop || '') + ' ' + (state.shopAddr || '')).trim().slice(0, 160)); } catch (e) {}
           fetch(WD_STT_URL, { method: 'POST', body: fd })
             .then(function (r) { return r.json(); })
             .then(function (j) {
@@ -1667,7 +1668,7 @@
     function webListen(onText, onFail) {
       if (WHISPER_OK) {
         return whisperRecord(onText, onFail, {
-          maxMs: 5000,
+          maxMs: 6000,
           onStatus: function (st) {
             if (st === 'listening') toast('Whisper 듣는 중… (다 말하면 한 번 더 누르거나 5초 대기)');
             else if (st === 'processing') toast('Whisper 알아듣는 중…');
