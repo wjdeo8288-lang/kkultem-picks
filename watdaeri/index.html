@@ -2289,7 +2289,7 @@
     function kmForDestText(text) {
       const t = (text || '').replace('🎤 ', '').trim();
       const hit = ADDR_DB.find(a => a.road === t || t.indexOf(a.road) >= 0 || (t.indexOf(a.sub.split(' · ')[0]) >= 0 && a.sub.split(' · ')[0].length >= 2));
-      if (hit) return kmFromShop(hit.lat, hit.lon);
+      if (hit) return kmFromOrigin(hit.lat, hit.lon);
       return guessKm(text);
     }
 
@@ -2555,7 +2555,7 @@
       document.getElementById('chatInput').value = '';
       const list = document.getElementById('addrSuggestList');
       if (list) { list.innerHTML = ''; list.classList.remove('show'); }
-      state.distanceKm = picked ? kmFromShop(picked.lat, picked.lon) : 5.0;
+      state.distanceKm = picked ? kmFromOrigin(picked.lat, picked.lon) : 5.0;
       if (picked) sendPreset(picked.road, calcFareFromKm(state.distanceKm));
       toast('도착지가 자동 설정됐어요!');
     }
@@ -2758,7 +2758,7 @@
     function addrAutocomplete(q, onList) {
       const text = String(q || '').trim();
       if (!text) { onList([], true); return; }
-      const local = guestAddrHits(text).map(a => ({ main: a.road, sub: a.sub, km: a.km, lat: a.lat, lon: a.lon }));
+      const local = guestAddrHits(text).map(a => ({ main: a.road, sub: a.sub, km: (a.lat && a.lon) ? kmFromOrigin(a.lat, a.lon) : a.km, lat: a.lat, lon: a.lon }));
       if (local.length) onList(local, false);
       try {
         if (window.kakao && kakao.maps && kakao.maps.services) {
@@ -2771,7 +2771,7 @@
                   data.slice(0, 6).forEach(function (p) {
                     const addr = p.road_address_name || p.address_name || '';
                     const main = addr + (p.place_name ? ' (' + p.place_name + ')' : '');
-                    if (main && !out.some(x => x.main === main)) out.push({ main: main, sub: '카카오 주소', lat: Number(p.y), lon: Number(p.x) });
+                    if (main && !out.some(x => x.main === main)) out.push({ main: main, sub: '카카오 주소', km: kmFromOrigin(Number(p.y), Number(p.x)), lat: Number(p.y), lon: Number(p.x) });
                   });
                 }
               } catch (e) {}
@@ -2828,7 +2828,7 @@
       if (name === 'dest') {
         const ci = document.getElementById('chatInput'); if (ci) ci.value = '';
         const list = document.getElementById('addrSuggestList'); if (list) { list.innerHTML = ''; list.classList.remove('show'); }
-        const km = (it.lat && it.lon) ? kmFromShop(it.lat, it.lon) : kmForDestText(it.main);
+        const km = (it.lat && it.lon) ? kmFromOrigin(it.lat, it.lon) : kmForDestText(it.main);
         state.distanceKm = km;
         sendPreset(it.main, calcFareFromKm(km));
         toast('도착지가 자동 설정됐어요!');
@@ -2885,7 +2885,7 @@
       const box = document.getElementById('guestAddrSuggest');
       if (box) { box.style.display = 'none'; box.innerHTML = ''; }
       const it = (window._guestList || [])[Number(gi) || 0];
-      window._pendingGuestKm = (it && it.lat && it.lon) ? kmFromShop(it.lat, it.lon) : guessKm(road);
+      window._pendingGuestKm = (it && it.lat && it.lon) ? kmFromOrigin(it.lat, it.lon) : guessKm(road);
       showGuestConfirm(road);
     }
 
@@ -3295,6 +3295,13 @@
     function kmFromShop(lat, lon) {
       const direct = distKm({ lat: MAP_SHOP.lat, lon: MAP_SHOP.lon }, { lat, lon });
       return Math.max(0.5, Math.round(direct * 1.3 * 2) / 2); // 도로거리 ≈ 직선×1.3 · 0.5km 단위
+    }
+    // 매장 밖 호출이면 출발지→도착지, 매장 호출이면 가게→도착지
+    function kmFromOrigin(lat, lon) {
+      const usePick = !!(state.gpsMode && state.pickupLat && state.pickupLon);
+      const o = usePick ? { lat: state.pickupLat, lon: state.pickupLon } : { lat: MAP_SHOP.lat, lon: MAP_SHOP.lon };
+      const direct = distKm(o, { lat, lon });
+      return Math.max(0.5, Math.round(direct * 1.3 * 2) / 2);
     }
     function applyShopCoords() {
       const hit = ADDR_DB.find(a => a.road === state.shopAddr);
@@ -3819,10 +3826,11 @@
           box.style.display = 'flex';
           return;
         }
-        box.innerHTML = items.map(function (h) {
+        window._proxyList = items;
+        box.innerHTML = items.map(function (h, pi) {
           const road = String(h.main).replace(/'/g, "\\'");
           const s2 = (h.sub || '') + (h.km ? ' · 약 ' + Number(h.km).toFixed(1) + 'km' : '');
-          return '<button type="button" class="addr-item" onclick="pickProxySuggest(\'' + road + '\')"><div class="a-main">' + h.main + '</div><div class="a-sub">' + s2 + '</div></button>';
+          return '<button type="button" class="addr-item" onclick="pickProxySuggest(\'' + road + '\',' + pi + ')"><div class="a-main">' + h.main + '</div><div class="a-sub">' + s2 + '</div></button>';
         }).join('');
         box.style.display = 'flex';
       });
@@ -3839,10 +3847,16 @@
       if (!v) return toast('도착지를 적어 주세요 (예: 역삼동 래미안아파트)');
       showProxySuggest(v);
     }
-    function pickProxySuggest(road) {
+    function pickProxySuggest(road, pi) {
       const box = document.getElementById('proxyAddrSuggest');
       if (box) { box.style.display = 'none'; box.innerHTML = ''; }
       setProxyPreset(road, 0);
+      const it = (window._proxyList || [])[Number(pi) || 0];
+      if (it && it.lat && it.lon) {
+        state.proxyKm = kmFromOrigin(it.lat, it.lon);
+        state.proxyFare = calcFareFromKm(state.proxyKm) + (state.proxyBoost || 0);
+        renderProxySummary();
+      }
       toast('도착지 설정 완료!');
     }
 
@@ -4332,6 +4346,11 @@
       if (b) { b.textContent = '출발지 OK'; b.className = 'badge green'; }
       const lbl = document.getElementById('originLabel');
       if (lbl) { lbl.style.display = 'block'; lbl.textContent = '📍 출발지: ' + addr; }
+      if (state.dest && state.pickupLat && state.pickupLon) {
+        state.distanceKm = kmForDestText(state.dest);
+        recalcFare();
+        try { renderSplit(); } catch (e) {}
+      }
     }
 
     function enterWithGPS() {
