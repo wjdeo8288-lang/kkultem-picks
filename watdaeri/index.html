@@ -3365,6 +3365,10 @@
         state.ownerBal += (h.ownerPt - oldOwner);
         try { localStorage.setItem(K.ownerBal, String(state.ownerBal)); localStorage.setItem(K.history, JSON.stringify(state.history.slice(0, 30))); } catch (e) {}
       }
+      if (pendingCall.isProxy) {
+        state.proxyFare = pendingCall.fare;
+        try { renderProxySummary(); } catch (e) {}
+      }
       try { renderSplit(); renderWallet(); } catch (e) {}
       document.getElementById('waitingFareText').textContent = won(pendingCall.fare);
       document.getElementById('waitingStatusNote').textContent = `기존 호출 자동 취소 → ${won(pendingCall.fare)}으로 다시 올렸어요!`;
@@ -3930,7 +3934,9 @@
       renderProxySummary();
       renderWallet();
       toast(`대신 호출 완료! 사장님 +${won(ownerPt)} 적립`);
-      openDispatchMap(dest, f, driverNote);
+      openWaitingOverlay(dest, f, driverNote);
+      pendingCall.isProxy = true;
+      pendingCall.historyId = state.history[0] ? state.history[0].id : null;
     }
 
     function renderWallet() {
