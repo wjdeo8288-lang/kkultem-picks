@@ -691,7 +691,7 @@
               <div style="font-size:26px; font-weight:900;" id="fareText">20,000원</div>
             </div>
             <div style="display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end;">
-              <button class="chip" style="border-color:rgba(245,183,39,0.55); color:var(--accent); background:rgba(245,183,39,0.12);" onclick="boostFare(2000)">+2,000원 빠른 배차</button>
+              <button class="chip" style="border-color:rgba(245,183,39,0.55); color:var(--accent); background:rgba(245,183,39,0.12);" onclick="adjustBoost(1000)">+1,000원 빠른 배차</button>
               <button class="chip" onclick="resetBoost()">기본가로</button>
             </div>
           </div>
@@ -901,6 +901,10 @@
           <div style="font-size:12px; color:var(--muted);">예상 요금 <span id="proxyBoostTag" style="color:var(--accent); font-weight:800;"></span></div>
           <div style="font-size:38px; font-weight:900; color:var(--accent); letter-spacing:-0.5px; margin:2px 0;" id="proxyFareText">20,000원</div>
           <div style="font-size:13px; color:var(--green); font-weight:800;">사장님 적립 예정 <span id="proxyOwnerEarn">+600원</span></div>
+          <div style="display:flex; align-items:center; justify-content:center; gap:8px; margin-top:10px;">
+            <button type="button" class="btn btn-ghost" style="padding:10px 18px; min-height:44px; font-size:15px; font-weight:900; border:1.5px solid var(--accent); color:var(--accent); background:rgba(245,183,39,0.12);" onclick="boostProxyFare(1000)">+1,000원</button>
+            <button type="button" class="btn btn-ghost btn-sm" style="min-height:44px; font-size:12px; color:var(--muted);" onclick="resetProxyBoost()">초기화</button>
+          </div>
         </div>
 
         <div class="pay-row" style="margin-bottom:14px;">
@@ -1287,10 +1291,10 @@
       </div>
 
       <div id="waitingBoostHint" style="font-size:13px; color:var(--muted); margin-bottom:8px; font-weight:700;">더 빨리 배정받고 싶으신가요?</div>
-      <div style="display:flex; gap:8px; margin-bottom:12px;">
-        <button type="button" class="btn btn-primary" style="flex:1; padding:14px 8px; font-size:15px;" onclick="boostWaitingFare(2000)">+2,000원 올리기</button>
-        <button type="button" class="btn btn-primary" style="flex:1; padding:14px 8px; font-size:15px; background:#ffd43b; color:#111;" onclick="boostWaitingFare(5000)">+5,000원 올리기</button>
+      <div style="display:flex; gap:8px; margin-bottom:8px;">
+        <button type="button" id="waitBoostBtn" class="btn btn-primary" style="flex:1; padding:14px 8px; font-size:18px; font-weight:900;" onclick="boostWaitingFare(1000)">+1,000원 올리기</button>
       </div>
+      <div id="waitBoostSum" style="display:none; font-size:12px; color:var(--accent); font-weight:800; margin-bottom:10px;"></div>
       <div style="font-size:11px; color:var(--muted); margin-bottom:18px;">금액을 올리면 기존 호출은 자동 취소되고 새 금액으로 바로 다시 올라가요.</div>
       <div style="font-size:11px; color:var(--muted); margin:-10px 0 14px;">배정 후 5분 내 취소 무료 · 5분 후 5,000원 · 20분 후 10,000원</div>
 
@@ -3332,6 +3336,7 @@
       document.getElementById('waitingStatusNote').textContent = '주변 기사님께 호출을 보내는 중...';
       const bh = document.getElementById('waitingBoostHint');
       if (bh) { bh.textContent = '더 빨리 배정받고 싶으신가요?'; bh.style.color = 'var(--muted)'; }
+      const bs0 = document.getElementById('waitBoostSum'); if (bs0) { bs0.style.display = 'none'; bs0.textContent = ''; }
       hideCancelWaiting();
       document.getElementById('waitingOverlay').classList.add('show');
       clearTimeout(waitingTimer);
@@ -3339,16 +3344,34 @@
       waitingBoostTimer = setTimeout(() => {
         const sn = document.getElementById('waitingStatusNote');
         if (sn) sn.textContent = '피크 시간이라 배정이 조금 늦어요';
-        if (bh) { bh.textContent = '⚡ +2,000원 올리면 훨씬 빨리 잡혀요!'; bh.style.color = 'var(--accent)'; }
+        if (bh) { bh.textContent = '⚡ +1,000원 올리면 훨씬 빨리 잡혀요!'; bh.style.color = 'var(--accent)'; }
       }, 3200);
       waitingTimer = setTimeout(() => { connectWaitingNow(); }, 6500);
     }
 
     function boostWaitingFare(delta) {
       if (!pendingCall) return;
+      pendingCall.boosted = (pendingCall.boosted || 0) + delta;
+      state.boost = (state.boost || 0) + delta;
+      state.fare = (state.fare || 0) + delta;
       pendingCall.fare += delta;
+      // 이용 기록·사장님 적립금도 같은 금액으로 맞춘다
+      const h = (state.history || []).find(function (x) { return x && x.id === pendingCall.historyId; }) || (state.history || [])[0];
+      if (h && h.pay !== 'withdraw') {
+        const oldOwner = h.ownerPt || 0;
+        h.fare = (h.fare || 0) + delta;
+        h.ownerPt = Math.round(h.fare * OWNER_PT_RATE);
+        h.net = Math.round(h.fare * COMMISSION_RATE - PROVIDER_FEE_PER_CALL - h.ownerPt - (h.guestPt || 0) - (h.cardFee || 0));
+        state.ownerBal += (h.ownerPt - oldOwner);
+        try { localStorage.setItem(K.ownerBal, String(state.ownerBal)); localStorage.setItem(K.history, JSON.stringify(state.history.slice(0, 30))); } catch (e) {}
+      }
+      try { renderSplit(); renderWallet(); } catch (e) {}
       document.getElementById('waitingFareText').textContent = won(pendingCall.fare);
       document.getElementById('waitingStatusNote').textContent = `기존 호출 자동 취소 → ${won(pendingCall.fare)}으로 다시 올렸어요!`;
+      const bs = document.getElementById('waitBoostSum');
+      if (bs) { bs.style.display = 'block'; bs.textContent = `지금까지 +${won(pendingCall.boosted)} 올렸어요`; }
+      const bh = document.getElementById('waitingBoostHint');
+      if (bh) { bh.textContent = '계속 올리면 더 빨리 잡혀요'; bh.style.color = 'var(--muted)'; }
       toast(`+${won(delta)} 올려서 재호출했어요!`);
       clearTimeout(waitingTimer);
       clearTimeout(waitingBoostTimer);
