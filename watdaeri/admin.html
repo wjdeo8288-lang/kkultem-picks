@@ -4,8 +4,8 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <title>왔다대리 정산 관리자</title>
-  <meta name="watdaeri-admin-version" content="v57" />
-  <!-- watdaeri admin v57 (2026-12-29): 역할별 PWA 매니페스트(admin-manifest) · 헤더 📲 홈 화면 추가 버튼/안내 모달 · 카카오톡 인앱 탈출 안내 -->
+  <meta name="watdaeri-admin-version" content="v58" />
+  <!-- watdaeri admin v58 (2026-12-29): 기사 취소 페널티 새 기준(30초 면제건 포함 합산 · 주 3회 30분 제한 · 하루 3회/주 7회 → 7일 수락 금지 + 1개월 무료출금 제외) -->
   <meta name="theme-color" content="#FFD43B" />
   <meta name="robots" content="noindex,nofollow" />
   <link rel="manifest" href="admin-manifest.webmanifest" />
@@ -332,7 +332,7 @@
     </div>
     <div class="top-actions">
       <button id="btnPwaInstall" class="btn btn-ghost btn-sm" onclick="wdPwaInstall()">📲 홈 화면 추가</button>
-      <a class="btn btn-ghost btn-sm" href="https://wjdeo8288-lang.github.io/kkultem-picks/watdaeri/driver.html?v=57" target="_blank" rel="noopener" style="text-decoration:none;">🚕 기사님 앱</a>
+      <a class="btn btn-ghost btn-sm" href="https://wjdeo8288-lang.github.io/kkultem-picks/watdaeri/driver.html?v=58" target="_blank" rel="noopener" style="text-decoration:none;">🚕 기사님 앱</a>
       <button id="btnRefresh" class="btn btn-ghost btn-sm" hidden>↻ 새로고침</button>
       <button id="btnLogout" class="btn btn-ghost btn-sm" hidden>로그아웃</button>
     </div>
@@ -585,9 +585,10 @@
       <div class="card">
         <div class="card-head"><h3>🚨 기사 취소 페널티 현황</h3><span class="badge" id="penaltyPolicyBadge">주간 집계</span></div>
         <p class="tiny" style="margin-bottom:10px">
-          · 수락 후 <b>30초 이내 즉시 취소(오터치)</b>: 1일 1회 페널티 면제<br>
-          · 단순 취소 <b>주간 2회</b>: 주의 + 30분 배차 제한<br>
-          · 단순 취소 <b>하루 3회 또는 주간 누적 5회</b>: 당일 배차 제한 + <b>1개월간 무료 출금(하루 1회 0원) 혜택 제외 — 출금 시마다 건당 500원</b><br>
+          · 수락 후 <b>30초 이내 오터치</b>: 1일 1회 페널티 면제 (단, <b>면제건도 하루/주간 취소 횟수 합산에 포함</b>)<br>
+          · 누적 <b>주 3회</b> 단순 취소: 주의 + <b>30분간</b> 콜 수락 제한<br>
+          · (면제건 포함) <b>하루 3회 또는 주 7회</b> 누적: <b>7일(1주)간 콜 수락 금지</b> + <b>1개월간 무료 출금(하루 1회 0원) 혜택 제외 — 출금 시마다 건당 500원</b><br>
+          · <b>손님 노쇼(연락두절)만 무패널티</b> (기사님 1탭 신고 → 콜 종료 · 페널티 카운트 제외 · 취소 이력에 'customer_noshow' 로그)<br>
           · 손님: 배정 후 5분 경과 취소/노쇼 주간 3회 이상 → 24시간 호출 제한 (카드 미수금·페널티 안내) · 취소 수수료 배정 전·5분 내 무료 · 5분 후 3,000원
         </p>
         <div class="table-wrap" id="penaltyDriversTable"></div>
@@ -934,7 +935,7 @@ function renderSos() {
   if (dt) {
     const drv = (PENALTY_OV && Array.isArray(PENALTY_OV.drivers)) ? PENALTY_OV.drivers : [];
     if (!drv.length) dt.innerHTML = '<div class="tiny" style="padding:10px 0;">기사 취소 기록이 없어요 (또는 v55 DB 마이그레이션 전).</div>';
-    else dt.innerHTML = '<table><thead><tr><th>기사</th><th>오늘<br>단순취소</th><th>주간<br>단순취소</th><th>주의</th><th>배차 제한</th><th>무료 출금 혜택</th></tr></thead><tbody>' +
+    else dt.innerHTML = '<table><thead><tr><th>기사</th><th>오늘<br>단순취소<br>(면제 포함)</th><th>이번 주<br>단순취소<br>(면제 포함)</th><th>주의</th><th>콜 수락 제한</th><th>무료 출금 혜택</th></tr></thead><tbody>' +
       drv.map(function (d) {
         return '<tr><td style="text-align:left;">' + esc(d.name || '-') + '<div class="tiny">' + esc(d.phone || '') + '</div></td>' +
           '<td>' + (d.daily_simple_cancels || 0) + '회</td><td>' + (d.weekly_simple_cancels || 0) + '회</td><td>' + (d.warn_count || 0) + '</td>' +

@@ -4,7 +4,7 @@
   "description": "매장 QR 한 번으로 부르는 대리운전",
   "lang": "ko",
   "id": "./",
-  "start_url": "./?src=pwa&v=57",
+  "start_url": "./?src=pwa&v=58",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
