@@ -4,8 +4,8 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <title>왔다대리 기사님</title>
-  <meta name="watdaeri-driver-version" content="v58" />
-  <!-- watdaeri driver v58 (2026-12-29): 반경 km 필터·1초 GPS·정렬 · 3단계 현장 원터치(손님 계신 곳 길안내 → 고객 만났어요 → 목적지 길안내 → 운행 완료) · 내비 앱 기억(카카오내비/티맵) · 새 콜 딩동+진동 · 손님 노쇼 무패널티 · 1탭 빠른 취소 · Wake Lock · 출근/퇴근 · 100% 상태 복구 · 내 정보/패널티 현황 -->
+  <meta name="watdaeri-driver-version" content="v59" />
+  <!-- watdaeri driver v59 (2026-12-29): visibilitychange 복귀 0.5초 즉시 새 콜 재조회+알림 · 첫 접속 3줄 온보딩 카드 · 내비 딥링크 미설치 폴백 보강(스토어/웹지도/다시열기/주소복사) · 엄지 버튼 크기·여백 점검 · 위치 핑(손님 300m 접근 알림) · 이용약관/개인정보/고객센터 푸터 -->
   <meta name="theme-color" content="#000000" />
   <meta name="robots" content="noindex,nofollow" />
   <link rel="manifest" href="driver-manifest.webmanifest" />
@@ -45,7 +45,7 @@
     .field label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
     .input { width: 100%; padding: 13px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-2); color: var(--text); font-size: 15px; font-weight: 600; outline: none; }
     .input:focus { border-color: var(--accent); }
-    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; border: 0; border-radius: 14px; font-size: 15px; font-weight: 800; cursor: pointer; padding: 12px 14px; text-decoration: none; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 52px; border: 0; border-radius: 14px; font-size: 15px; font-weight: 800; cursor: pointer; padding: 12px 14px; text-decoration: none; }
     .btn:active { transform: scale(0.985); }
     .btn[disabled] { opacity: 0.55; cursor: default; }
     .btn-primary { background: var(--accent); color: var(--accent-ink); }
@@ -263,7 +263,21 @@
     .navpick-btn { min-height: 46px; border-radius: 12px; border: 1.5px solid #2d313c; background: #0d0e11; color: var(--text); font-size: 13px; font-weight: 800; cursor: pointer; }
     .navpick-btn.on { border-color: var(--accent); color: var(--accent); background: rgba(245,200,76,0.10); }
     .tabs button { padding: 11px 2px; font-size: 12.5px; }
-  </style>
+  
+    /* ================= v59: 첫 접속 3줄 온보딩 · 내비 폴백 · 푸터 ================= */
+    .onboard-card { border-color: rgba(245,200,76,0.55); background: #0a0a0c; }
+    .onboard-card .card-head .btn { white-space: nowrap; flex-shrink: 0; }
+    .onboard-step { display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; border-top: 1px dashed #22252e; }
+    .onboard-step .num { flex: 0 0 26px; width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-size: 13px; font-weight: 900; display: grid; place-items: center; margin-top: 1px; }
+    .onboard-step .ob-t { font-size: 14px; font-weight: 900; color: var(--text); }
+    .onboard-step .tiny { margin: 2px 0 6px; }
+    .onboard-step .btn { width: auto; min-height: 42px; font-size: 12.5px; padding: 8px 12px; }
+    .btn-lg { min-height: 58px; font-size: 17px; font-weight: 900; }
+    .wd-footer { text-align: center; padding: 14px 4px 8px; font-size: 11.5px; color: var(--muted); line-height: 1.7; }
+    .wd-footer button { background: none; border: none; padding: 4px 3px; color: var(--muted); font-size: 11.5px; font-weight: 700; text-decoration: underline; cursor: pointer; }
+    .wd-footer .sep { opacity: .5; }
+    .legal-body { font-size: 12.5px; line-height: 1.7; color: var(--text); white-space: pre-wrap; word-break: keep-all; max-height: 50vh; overflow-y: auto; background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 11px 12px; margin-bottom: 10px; }
+</style>
 </head>
 <body>
 <div class="app">
@@ -319,6 +333,22 @@
 
   <!-- ===== 기사님 앱 본문 ===== -->
   <section id="appView" hidden>
+    <!-- v59: 기사님 첫 접속 3줄 온보딩 카드 (1회 안내 · 다시 보지 않기 저장) -->
+    <div class="card onboard-card" id="driverOnboardCard" style="display:none;">
+      <div class="card-head"><h3>🚕 처음이세요? 3가지만 챙겨주세요</h3><button type="button" class="btn btn-ghost btn-sm" onclick="dismissOnboarding()">다시 안 보기</button></div>
+      <div class="onboard-step">
+        <span class="num">1</span>
+        <div class="grow"><div class="ob-t">홈 화면에 추가</div><div class="tiny">주소창 메뉴 → [홈 화면에 추가] · 바탕화면 아이콘으로 한 번에 열려요.</div><button type="button" class="btn btn-primary" onclick="wdPwaInstall()">📲 홈 화면에 추가</button></div>
+      </div>
+      <div class="onboard-step">
+        <span class="num">2</span>
+        <div class="grow"><div class="ob-t">위치 허용</div><div class="tiny">📍 위치를 허용해야 가까운 콜 · 거리순 정렬 · 300m 접근 알림이 작동해요.</div><button type="button" class="btn btn-ghost" onclick="onboardGps()">📍 위치 허용하기</button></div>
+      </div>
+      <div class="onboard-step">
+        <span class="num">3</span>
+        <div class="grow"><div class="ob-t">출근 중 화면 켜짐 유지</div><div class="tiny">☀️ 화면 켜두기(Wake Lock)를 켜면 다른 앱에 다녀와도 콜을 놓치지 않아요.</div><button type="button" class="btn btn-ghost" onclick="onboardWake()">☀️ 화면 켜두기 켜기</button></div>
+      </div>
+    </div>
     <!-- v57: 로그인 후·대기 화면 상단 홈 화면 추가 유도 (PWA) -->
     <div class="pwa-cta" id="pwaCtaDriver" style="display:none;">
       <div class="pwa-cta-t">📲 새 콜을 놓치지 않으려면 홈 화면에 기사앱을 꼭 추가해 주세요</div>
@@ -491,12 +521,13 @@
         <div class="pen-line"><span>📳 새 콜 진동</span><button type="button" class="btn btn-ghost btn-sm" id="btnVibe2" onclick="toggleVibe()">ON</button></div>
         <div class="pen-line"><span>🟢 출근 상태 (대기 ON/OFF)</span><button type="button" class="btn btn-ghost btn-sm" id="btnDuty2" onclick="toggleDuty()">출근 중</button></div>
         <div class="pen-line"><span>🧭 길안내 앱</span><span class="tiny" id="navAppLabel2">미설정</span></div>
+        <div class="pen-line"><span>🚕 처음 3줄 안내</span><button type="button" class="btn btn-ghost btn-sm" id="btnOnboardAgain" onclick="showOnboardingAgain()">다시 보기</button></div>
       </div>
       <div class="card">
         <div class="card-head"><h3>👤 기사님 정보</h3></div>
         <div class="kv"><span class="k">이름 / 전화</span><span class="v" id="meNamePhone">-</span></div>
         <div class="kv"><span class="k">내 이동수단</span><span class="v" id="meMobility">-</span></div>
-        <div class="kv"><span class="k">앱 버전</span><span class="v">v58</span></div>
+        <div class="kv"><span class="k">앱 버전</span><span class="v">v59</span></div>
         <div class="spacer"></div>
         <button type="button" class="btn btn-danger" id="btnEndShift" onclick="endShift()">🔚 업무종료 (로그아웃 · 상태 초기화)</button>
       </div>
@@ -578,14 +609,36 @@
   </div>
 </div>
 
-<!-- MODAL: 🧭 내비 앱 미설치 안내 (v58) -->
+<!-- MODAL: 🧭 내비 앱 미설치 안내 (v59: 스토어 · 웹지도 · 다시 열기 · 주소 복사 폴백 보강) -->
 <div class="overlay" id="navFallbackOverlay" onclick="if(event.target===this) closeNavFallback()">
   <div class="sheet">
     <h3 id="navFallbackTitle">🧭 내비 앱이 열리지 않았어요</h3>
     <p class="s-sub" id="navFallbackSub">앱이 설치돼 있지 않다면 아래에서 설치하거나, 카카오맵 길안내로 이어가세요.</p>
     <a class="btn btn-primary" id="navFallbackMap" href="#" target="_blank" rel="noopener" style="width:100%; margin-bottom:8px; text-decoration:none;">🗺️ 카카오맵으로 길안내 열기</a>
+    <button type="button" class="btn btn-ghost btn-lg" id="navFallbackRetry" onclick="retryNaviFromFallback()" style="margin-bottom:8px;">🔄 내비 앱 다시 열기</button>
     <a class="btn btn-ghost" id="navFallbackStore" href="#" target="_blank" rel="noopener" style="width:100%; margin-bottom:8px; text-decoration:none;">📲 내비 앱 설치하기</a>
+    <button type="button" class="btn btn-ghost" id="navFallbackCopy" onclick="copyNaviAddress()" style="margin-bottom:8px;">📋 주소 복사 (내비 앱에 붙여넣기)</button>
     <button type="button" class="btn btn-ghost" onclick="closeNavFallback()">닫기</button>
+  </div>
+</div>
+
+<!-- v59: 신뢰 푸터 (이용약관 · 개인정보처리방침 · 고객센터) -->
+<footer class="wd-footer" id="wdFooter" aria-label="이용약관 및 고객센터">
+  <div><button type="button" onclick="openLegal('terms')">이용약관</button><span class="sep"> · </span><button type="button" onclick="openLegal('privacy')">개인정보처리방침</button><span class="sep"> · </span><button type="button" onclick="openLegal('support')">고객센터</button></div>
+  <div>왔다대리 기사님 · 대리운전 호출 중개 서비스</div>
+</footer>
+
+<!-- MODAL v59: 이용약관 · 개인정보처리방침 · 고객센터 -->
+<div class="overlay" id="legalOverlay" onclick="if(event.target===this) this.classList.remove('show')">
+  <div class="sheet">
+    <h3 id="legalTitle">이용약관</h3>
+    <div class="legal-body" id="legalBody"></div>
+    <div style="display:flex; gap:6px; margin-bottom:10px; flex-wrap:wrap;">
+      <button type="button" class="btn btn-ghost btn-sm" onclick="openLegal('terms')">이용약관</button>
+      <button type="button" class="btn btn-ghost btn-sm" onclick="openLegal('privacy')">개인정보처리방침</button>
+      <button type="button" class="btn btn-ghost btn-sm" onclick="openLegal('support')">고객센터</button>
+    </div>
+    <button class="btn btn-ghost" onclick="document.getElementById('legalOverlay').classList.remove('show')">닫기</button>
   </div>
 </div>
 
@@ -617,12 +670,14 @@
 
 <script>
 /* ============================================================
-   왔다대리 기사님 앱 (2026-12-29 · v58)
+   왔다대리 기사님 앱 (2026-12-29 · v59)
    · OLED 리얼 블랙 테마 · 베타테스터 1기 10콜 게이지 · 이동수단 설정
    · 비공개 건의함 · AI 상황실 1차 응대 · 112 긴급 신고 증거 패키지
    · v57: 역할별 PWA 매니페스트 · 홈 화면 추가 유도 · 카카오톡 인앱 안내
    · v58: 반경 km 필터 · 1초 GPS · 정렬 · 3단계 현장 원터치 · 내비 앱 기억 · 딩동 알림
           · 손님 노쇼 무패널티 · 1탭 빠른 취소 · Wake Lock · 출근/퇴근 · 상태 복구 · 패널티 현황
+   · v59: visibilitychange 복귀 0.5초 즉시 새 콜 재조회+알림 · 첫 접속 3줄 온보딩 · 내비 폴백 보강
+          · 위치 핑(손님 300m 접근 알림) · 푸터(약관/개인정보/고객센터)
    · 같은 Supabase(watdaeri) DB · anon publishable 키 + wd_driver_* RPC
    * ============================================================ */
 const SB_URL = 'https://cqbdqdhttthebbntuore.supabase.co';
@@ -673,6 +728,12 @@ const LS_STAGE = 'wd_driver_stages';
 const LS_TAB = 'wd_driver_tab';
 const LS_MANUALPOS = 'wd_driver_manual_pos';
 const LS_LASTSETTLE = 'wd_driver_last_settle';
+/* ---------- v59 ---------- */
+const LS_ONBOARDED = 'wd_driver_onboarded';
+const LS_SEEN_IDS = 'wd_driver_seen_pending_ids';
+let _visTimer = null;
+let _navLastReq = null;
+let _lastPingAt = 0;
 const RADIUS_OPTS = [['all', '전체'], ['0.5', '0.5'], ['1', '1'], ['2', '2'], ['3', '3'], ['4', '4'], ['5', '5'], ['6', '6'], ['7', '7'], ['8', '8'], ['9', '9'], ['10', '10'], ['15', '15'], ['20', '20']];
 const MANUAL_POSITIONS = [
   { name: '서울 강남구', lat: 37.4979, lon: 127.0276 },
@@ -1398,13 +1459,13 @@ let syncTimer = null;
 let _seenPendingIds = null;
 let _lastBeepAt = 0;
 
-function beepNewCall() {
-  if (VIBE_ON) { try { if (typeof navigator !== 'undefined' && navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch (e) {} }
+function beepNewCall(force) {
+  if (VIBE_ON) { try { if (typeof navigator !== 'undefined' && navigator.vibrate) navigator.vibrate(force ? [260, 90, 260, 90, 360] : [200, 100, 200]); } catch (e) {} }
   if (!SOUND_ON) return;
   try {
     const Ctx = (typeof window !== 'undefined') && (window.AudioContext || window.webkitAudioContext);
     if (!Ctx) return;
-    const now = Date.now(); if (now - _lastBeepAt < 1500) return; _lastBeepAt = now;
+    const now = Date.now(); if (!force && now - _lastBeepAt < 1500) return; _lastBeepAt = now;
     const ac = new Ctx();
     const t0 = ac.currentTime || 0;
     // 맑은 '딩동' 2음 (G5 → C6)
@@ -1425,25 +1486,68 @@ function beepNewCall() {
   } catch (e) {}
 }
 
+/* --- v59: 기사님 첫 접속 3줄 온보딩 카드 (1회 안내 · 다시 보지 않기 저장) --- */
+function renderOnboarding() {
+  const card = $('driverOnboardCard'); if (!card) return;
+  const done = readLS(LS_ONBOARDED, '0') === '1';
+  card.style.display = (D && !done) ? 'block' : 'none';
+}
+function dismissOnboarding() {
+  writeLS(LS_ONBOARDED, '1');
+  renderOnboarding();
+  toast('처음 안내를 다시 보지 않아요 · [내 정보]에서 다시 볼 수 있어요');
+}
+function showOnboardingAgain() {
+  writeLS(LS_ONBOARDED, '0');
+  renderOnboarding();
+  try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {}
+  toast('처음 3줄 안내를 다시 열었어요');
+}
+function onboardGps() { try { enableGps(); } catch (e) {} }
+function onboardWake() {
+  WANT_WAKE = true; writeLS(LS_WAKE, '1');
+  try { applyWakeLock(); } catch (e) {}
+  toast('☀️ 대기 중 화면이 꺼지지 않도록 켜뒀어요');
+}
+
+/* --- v59: 기사님 위치 핑 (15초 간격 · 배차/이동 중) → 손님 화면 300m 접근 알림 --- */
+function pingLocationIfNeeded() {
+  if (!D || !ONDUTY || !MY_POS) return;
+  const now = Date.now();
+  const my = (INFO && Array.isArray(INFO.my_calls)) ? INFO.my_calls : [];
+  const hasActive = my.some(function (c) { return c && ['assigned', 'arrived'].indexOf(String(c.status)) >= 0; });
+  const gap = hasActive ? 15000 : 60000;
+  if (now - _lastPingAt < gap) return;
+  _lastPingAt = now;
+  try { rpc('wd_driver_ping_location', { p_driver_id: D.id, p_lat: Number(MY_POS.lat), p_lon: Number(MY_POS.lon) }).catch(function () {}); } catch (e) {}
+}
+
 async function enterApp() {
   $('authView').hidden = true; $('appView').hidden = false;
   renderTop();
   try { if (window.wdPwaRefresh) window.wdPwaRefresh(); } catch (e) {}
   _seenPendingIds = null;
   try { restoreUiPrefs(); } catch (e) {}
+  try { renderOnboarding(); } catch (e) {}
   await refreshAll();
   clearInterval(pollTimer); clearInterval(syncTimer);
   // v54: 어느 탭에 있어도 대기 콜을 계속 확인 · v58: 퇴근(휴식) OFF 면 새 콜 폴링/알림 중단
   pollTimer = setInterval(() => { if (D && ONDUTY) refreshPending(); }, 7000);
   syncTimer = setInterval(() => { if (D) refreshAll(true); }, 21000);
-  // v58: 1초 주기 거리 재계산(반경 필터·내 위치 표시 실시간 반영)
+  // v58: 1초 주기 거리 재계산(반경 필터·내 위치 표시 실시간 반영) · v59: 15초 위치 핑
   clearInterval(_geo1sTimer);
-  _geo1sTimer = setInterval(function () { if (D) { try { refreshPendingDynamic(); } catch (e) {} try { refreshMineDist(); } catch (e) {} } }, 1000);
+  _geo1sTimer = setInterval(function () { if (D) { try { refreshPendingDynamic(); } catch (e) {} try { refreshMineDist(); } catch (e) {} try { pingLocationIfNeeded(); } catch (e) {} } }, 1000);
   try { applyWakeLock(); } catch (e) {}
   try { startGeoWatch(); } catch (e) {}
 }
 
-async function refreshPending() {
+function loadSeenPendingIds() {
+  try { const a = JSON.parse(localStorage.getItem(LS_SEEN_IDS) || 'null'); return Array.isArray(a) ? a : null; } catch (e) { return null; }
+}
+function saveSeenPendingIds(ids) {
+  try { localStorage.setItem(LS_SEEN_IDS, JSON.stringify((ids || []).slice(0, 50))); } catch (e) {}
+}
+async function refreshPending(forceNotify) {
   if (!D || !ONDUTY) return;   // v58: 퇴근(휴식) OFF → 대기 폴링·새 콜 알림 일시 중단
   const r = await rpc('wd_driver_pending_calls', { p_driver_id: D.id });
   if (r && r.ok && Array.isArray(r.calls)) {
@@ -1455,15 +1559,19 @@ async function refreshPending() {
       });
     }
     const ids = PENDING.map(c => String(c.id));
-    if (_seenPendingIds) {
-      const fresh = ids.filter(id => _seenPendingIds.indexOf(id) < 0);
+    // v59: 메모리 또는 저장된 '본 콜 목록' 기준으로 미확인 새 콜 감지 · visibilitychange 복귀(forceNotify)면 강제 알림
+    const prevSeen = _seenPendingIds || loadSeenPendingIds();
+    if (prevSeen !== null || forceNotify) {
+      const seenSet = prevSeen || [];
+      const fresh = ids.filter(id => seenSet.indexOf(id) < 0);
       if (fresh.length) {
         NEW_IDS = fresh;
         toast('🔔 새 콜이 들어왔어요! (' + fresh.length + '건)');
-        beepNewCall();
+        beepNewCall(!!forceNotify);
       }
     }
     _seenPendingIds = ids;
+    saveSeenPendingIds(ids);
   }
   else if (r && r.offline) { OFFLINE = true; }
   renderNetBanner();
@@ -1493,6 +1601,7 @@ function renderAll() {
   renderNetBanner();
   renderPenaltyBanner();
   renderPenaltyCard();
+  try { renderOnboarding(); } catch (e) {}
   renderHeader();
   renderBeta();
   renderDutyUI();
@@ -1771,6 +1880,7 @@ async function acceptCall(callId, btn) {
       return;
     }
     NEW_IDS = NEW_IDS.filter(x => String(x) !== String(callId));
+    _lastPingAt = 0; try { pingLocationIfNeeded(); } catch (e) {}
     if (okBox) { okBox.style.display = 'block'; okBox.textContent = '✅ 수락 완료! [내 콜 · 정산] 탭에서 [🧭 손님 계신 곳 길안내]로 출발하세요.'; }
     toast('콜을 수락했어요! 🧭 손님 계신 곳 길안내를 누르세요');
     await refreshAll();
@@ -2008,9 +2118,28 @@ function webMapUrl(name, lat, lon) {
   return 'https://map.kakao.com/?q=' + encodeURIComponent(String(name || ''));
 }
 function storeUrlForNav(app) {
+  // v59: Android → Play 스토어 · iPhone/iPad → App Store 검색 링크
+  try {
+    const ua = (typeof navigator !== 'undefined' && navigator.userAgent) || '';
+    if (/iPhone|iPad|iPod/i.test(ua)) return 'https://apps.apple.com/kr/search?term=' + encodeURIComponent(app === 'tmap' ? '티맵' : '카카오내비');
+  } catch (e) {}
   return app === 'tmap'
     ? 'https://play.google.com/store/apps/details?id=com.skt.tmap.ku'
     : 'https://play.google.com/store/apps/details?id=com.locnall.KimGiSa';
+}
+function buildNaviLaunchUrl(app, name, lat, lon) {
+  const deep = buildNaviUrl(app, name, lat, lon);
+  try {
+    const ua = (typeof navigator !== 'undefined' && navigator.userAgent) || '';
+    if (/Android/i.test(ua)) {
+      const pkg = app === 'tmap' ? 'com.skt.tmap.ku' : 'com.locnall.KimGiSa';
+      const scheme = app === 'tmap' ? 'tmap' : 'kakaonavi';
+      const path = deep.replace(new RegExp('^' + scheme + '://'), '');
+      const fb = encodeURIComponent(webMapUrl(name, lat, lon));
+      return 'intent://' + path + '#Intent;scheme=' + scheme + ';package=' + pkg + ';S.browser_fallback_url=' + fb + ';end';
+    }
+  } catch (e) {}
+  return deep;
 }
 function openNaviFor(callId, which) {
   const list = (INFO && Array.isArray(INFO.my_calls)) ? INFO.my_calls : [];
@@ -2025,21 +2154,42 @@ function openNaviFor(callId, which) {
 }
 function launchNavi(app, name, lat, lon) {
   const url = buildNaviUrl(app, name, lat, lon);
-  try { window.__lastNavi = { app: app, url: url, name: name, lat: lat, lon: lon, at: Date.now() }; } catch (e) {}
+  const launchUrl = buildNaviLaunchUrl(app, name, lat, lon);
+  _navLastReq = { app: app, name: name, lat: lat, lon: lon };
+  try { window.__lastNavi = { app: app, url: url, launchUrl: launchUrl, name: name, lat: lat, lon: lon, at: Date.now() }; } catch (e) {}
   clearTimeout(_navFallbackTimer);
-  try { window.location.href = url; } catch (e) {}
-  // 앱 미설치 fallback: 1.5초 안에 앱이 열려 화면이 숨겨지지 않으면 안내 모달
+  try { window.location.href = launchUrl; } catch (e) {}
+  // 앱 미설치 fallback: 1.5초 안에 앱이 열려 화면이 숨겨지지 않으면 안내 모달 (v59: 스토어·웹지도·다시열기·주소복사)
   _navFallbackTimer = setTimeout(function () {
     try { if (typeof document !== 'undefined' && document.hidden) return; } catch (e) {}
     showNavFallback(app, name, lat, lon);
   }, 1500);
 }
 function showNavFallback(app, name, lat, lon) {
+  _navLastReq = { app: app, name: name, lat: lat, lon: lon };
   const t = $('navFallbackTitle'); if (t) t.textContent = '🧭 ' + navAppLabel(app) + ' 앱이 열리지 않았어요';
   const s2 = $('navFallbackSub'); if (s2) s2.textContent = navAppLabel(app) + ' 앱이 설치돼 있지 않다면 아래에서 설치하거나, 카카오맵 길안내로 이어가세요. (' + (name || '') + ')';
   const m = $('navFallbackMap'); if (m) m.href = webMapUrl(name, lat, lon);
-  const st = $('navFallbackStore'); if (st) st.href = storeUrlForNav(app);
+  const st = $('navFallbackStore'); if (st) { st.href = storeUrlForNav(app); st.textContent = /iPhone|iPad|iPod/i.test((typeof navigator !== 'undefined' && navigator.userAgent) || '') ? '📲 App Store에서 내비 앱 찾기' : '📲 내비 앱 설치하기 (Play 스토어)'; }
+  const rt = $('navFallbackRetry'); if (rt) rt.style.display = '';
   const ov = $('navFallbackOverlay'); if (ov) ov.classList.add('show');
+}
+function retryNaviFromFallback() {
+  const req = _navLastReq; if (!req) return;
+  const ov = $('navFallbackOverlay'); if (ov) ov.classList.remove('show');
+  launchNavi(req.app, req.name, req.lat, req.lon);
+}
+function copyNaviAddress() {
+  const req = _navLastReq;
+  const text = req ? String(req.name || '도착지') : '';
+  if (!text) { toast('복사할 주소가 없어요'); return; }
+  try {
+    if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { toast('📋 주소를 복사했어요 · 내비 앱 주소창에 붙여넣어 주세요'); }, function () { toast('주소: ' + text); });
+      return;
+    }
+  } catch (e) {}
+  toast('주소: ' + text);
 }
 function closeNavFallback() { clearTimeout(_navFallbackTimer); const ov = $('navFallbackOverlay'); if (ov) ov.classList.remove('show'); }
 
@@ -2101,6 +2251,19 @@ async function toggleWakeLock() {
   WANT_WAKE = !WANT_WAKE; writeLS(LS_WAKE, WANT_WAKE ? '1' : '0');
   await applyWakeLock();
   toast(WANT_WAKE ? '☀️ 대기 중 화면이 꺼지지 않도록 켜뒀어요' : '화면 켜두기 OFF');
+}
+
+/* --- v59: 푸터 · 이용약관 / 개인정보처리방침 / 고객센터 --- */
+const LEGAL_TEXT = {
+  terms: { title: '📜 이용약관', body: '왔다대리 이용약관 (요약)\n\n제1조(목적) 왔다대리(\"회사\")가 제공하는 매장 QR 기반 대리운전 호출 중개 서비스의 이용 조건과 절차를 정합니다.\n\n제2조(서비스 성격) 회사는 손님의 호출을 기사님(또는 발주사)에게 전달하고 배차 결과를 안내하는 중개 업무를 합니다. 실제 운행·요금 징수·사고 처리는 운행을 맡은 대리기사 및 관련 법령에 따릅니다.\n\n제3조(기사님 수수료·정산) 총 수수료 20% · 건당 보험료 별도(기사님 부담). 현금 콜은 수락 전 잔액(수수료+보험료)이 있어야 합니다. 출금은 3만 원 이상 · 하루 1회 무료(2회차부터 건당 500원), 새벽 05:00 마감 후 오전 09:00 일괄 입금.\n\n제4조(기사님 취소 페널티) 수락 후 30초 이내 오터치 1일 1회 면제(면제건도 횟수 합산). 단순 취소 주 3회 → 주의 + 30분 콜 수락 제한. (면제건 포함) 하루 3회 또는 주 7회 누적 → 7일간 콜 수락 금지 + 1개월간 무료 출금 혜택 제외(건당 500원). 손님 노쇼(연락두절)만 무패널티.\n\n제5조(베타테스터 1기) 2027-01-31 전 가입 기사님 평생 월 이용료 0원, 기간 내 실운행 10콜 달성 시 평생 출금 수수료 무료(페널티 기간 제외).\n\n※ 정식 게시 전 사업자 정보(상호·대표자·사업자등록번호·주소·연락처)를 반영하며, 세부 조항은 별도 게시된 전문을 따릅니다.' },
+  privacy: { title: '🔒 개인정보처리방침', body: '왔다대리 개인정보처리방침 (요약)\n\n1. 수집 항목\n· 기사님 가입: 이름, 휴대폰 번호, 정산 입금 계좌(은행·계좌번호·예금주), 이동수단 설정\n· 운행: 배차·운행 기록, 위치 정보(GPS), 정산·출금 기록\n· 자동 수집: 기기 정보, 접속 기록, 오류 로그\n\n2. 이용 목적\n대리운전 배차·운행 안내, 요금 정산·출금, 사고·분쟁 대응, 서비스 안정성 및 부정 이용 방지.\n\n3. 제3자 제공·처리 위탁\n손님의 호출 전달에 필요한 범위에서 출발지·도착지·연락처를 기사님(또는 발주사)에게 제공합니다. 결제대행사(PG), 주소검색·지도(카카오), 음성인식(STT), 통신사(안심번호)에 서비스 제공에 필요한 범위에서 처리 위탁할 수 있습니다.\n\n4. 보유·이용 기간\n기사님 정보는 탈퇴·업무종료 시까지, 정산·출금 기록은 5년(전자상거래법 등 거래 기록 보존), 위치 정보는 호출 중에만 사용합니다.\n\n5. 안전성 확보\n접근 권한 최소화, 비밀번호·인증 정보 암호화, 접속 기록 보관.\n\n6. 문의\n고객센터(아래 고객센터 안내) 또는 앱 [📝 건의함]으로 접수해 주세요.' },
+  support: { title: '☎️ 고객센터', body: '왔다대리 기사님 고객센터\n\n· 운영 시간: 베타테스트 1기 시범 운영 중 (상황 발생 시 순차 대응)\n· 앱 문의: [내 정보] → [📝 건의함] (비공개 접수)\n· 긴급 상황: 콜 카드의 [📞 AI 상황실 · 긴급 신고] → 112 긴급 신고(증거 패키지 자동 생성)\n\n자주 묻는 질문\n· 새 콜 알림이 안 울려요: [대기 콜] 탭에서 출근 중 · 알림음/진동 ON · 홈 화면 추가를 확인해 주세요.\n· 카톡/전화 다녀왔을 때: 앱으로 돌아오면 0.5초 안에 새 콜을 다시 확인하고 알림을 울려요.\n· 현금 콜 수락이 안 돼요: 잔액(수수료+보험료)을 먼저 채워 주세요.\n· 출금: 3만 원 이상 · 하루 1회 무료 · 새벽 05:00 마감 → 오전 09:00 일괄 입금.\n\n※ 베타테스트 1기 시범 운영 중이라 일부 기능·응대가 지연될 수 있어요. 양해 부탁드려요!' }
+};
+function openLegal(kind) {
+  const d = LEGAL_TEXT[kind] || LEGAL_TEXT.terms;
+  const t = $('legalTitle'); if (t) t.textContent = d.title;
+  const b = $('legalBody'); if (b) b.textContent = d.body;
+  const ov = $('legalOverlay'); if (ov) ov.classList.add('show');
 }
 
 /* --- v58: 저장된 UI 상태 복구 (탭 · 반경 · 정렬 · 출근 · 내비 · 수면잠금 · 위치) --- */
@@ -2259,7 +2422,20 @@ async function boot() {
 try {
   document.addEventListener('visibilitychange', function () {
     try { if (WANT_WAKE && document.visibilityState === 'visible') applyWakeLock(); } catch (e) {}
+    // v59: 다른 앱(카톡/전화) 다녀오자마자 0.5초 안에 즉시 새 콜 재조회 + 미확인 새 콜 알림음·진동
+    try {
+      if (document.visibilityState === 'visible' && D && ONDUTY) {
+        clearTimeout(_visTimer);
+        _visTimer = setTimeout(function () {
+          try { refreshPending(true); } catch (e) {}
+          try { if (D) refreshAll(true); } catch (e) {}
+        }, 500);
+      }
+    } catch (e) {}
   });
+  // v59: 내비 앱이 열리기 시작하면(화면 숨김/포커스 아웃) 미설치 폴백 타이머를 취소
+  try { window.addEventListener('blur', function () { clearTimeout(_navFallbackTimer); }); } catch (e) {}
+  try { window.addEventListener('pagehide', function () { clearTimeout(_navFallbackTimer); }); } catch (e) {}
 } catch (e) {}
 boot();
 </script>

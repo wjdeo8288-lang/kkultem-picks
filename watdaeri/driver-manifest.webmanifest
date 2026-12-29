@@ -4,7 +4,7 @@
   "description": "왔다대리 기사님 — 콜 수락·정산·출금",
   "lang": "ko",
   "id": "./driver.html",
-  "start_url": "./driver.html?src=pwa&v=58",
+  "start_url": "./driver.html?src=pwa&v=59",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",

@@ -1,13 +1,14 @@
-// 왔다대리 서비스 워커 v58 — 항상 네트워크에서 새 파일 받기, 실패 시 캐시로 화면 열기
+// 왔다대리 서비스 워커 v59 — 항상 네트워크에서 새 파일 받기, 실패 시 캐시로 화면 열기
 //   · 페이지별 오프라인 폴백 (index.html / driver.html / admin.html)
 //   · 역할별 PWA 매니페스트 3종 (manifest · driver-manifest · admin-manifest) 캐시
-const VERSION = 'v58';
+const VERSION = 'v59';
 const CACHE = 'watdaeri-' + VERSION;
 const ASSETS = [
   './', './index.html', './driver.html', './admin.html',
   './manifest.webmanifest', './driver-manifest.webmanifest', './admin-manifest.webmanifest',
   './icon-192.png', './icon-512.png', './icon-maskable-192.png', './icon-maskable-512.png',
-  './apple-touch-icon.png', './icon_thumb.png', './icon_fast.png', './watdaeri-print-mockup.png'
+  './apple-touch-icon.png', './icon_thumb.png', './icon_fast.png', './watdaeri-print-mockup.png',
+  './assets/wad_stage1_dispatch.wav', './assets/wad_stage2_near.wav', './assets/wad_stage3_done.wav'
 ];
 
 self.addEventListener('install', (e) => {
