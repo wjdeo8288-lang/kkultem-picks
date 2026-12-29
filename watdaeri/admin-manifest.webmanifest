@@ -4,7 +4,7 @@
   "description": "왔다대리 정산 관리자 — 수수료·적립·출금·회사 돈",
   "lang": "ko",
   "id": "./admin.html",
-  "start_url": "./admin.html?src=pwa&v=59",
+  "start_url": "./admin.html?src=pwa&v=60",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",

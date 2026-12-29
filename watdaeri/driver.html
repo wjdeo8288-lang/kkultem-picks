@@ -4,8 +4,8 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <title>왔다대리 기사님</title>
-  <meta name="watdaeri-driver-version" content="v59" />
-  <!-- watdaeri driver v59 (2026-12-29): visibilitychange 복귀 0.5초 즉시 새 콜 재조회+알림 · 첫 접속 3줄 온보딩 카드 · 내비 딥링크 미설치 폴백 보강(스토어/웹지도/다시열기/주소복사) · 엄지 버튼 크기·여백 점검 · 위치 핑(손님 300m 접근 알림) · 이용약관/개인정보/고객센터 푸터 -->
+  <meta name="watdaeri-driver-version" content="v60" />
+  <!-- watdaeri driver v60 (2026-12-29): 상단 5탭(조회·배차·완료·정산·메뉴)+GPS 필 · 초압축 오더 리스트(거리|결제·출발지|도착지|요금, 한줄/두줄, 흰색·우선 골드·숨김 회색) · 거리/최신/요금 정렬 · 숨김/복구 · 원터치/투터치(10초 상세확인) · 자동배차 대기(일반 자동/도착 자동)+희망 도착지 · 오더 음성 안내(TTS) · 글자 크기 조절 · 대리운전자 업무수칙 동의서 · 정산 3단 서브탭(일별 수입·입출금 내역·운행 내역)+출금 빠른 금액 -->
   <meta name="theme-color" content="#000000" />
   <meta name="robots" content="noindex,nofollow" />
   <link rel="manifest" href="driver-manifest.webmanifest" />
@@ -277,6 +277,211 @@
     .wd-footer button { background: none; border: none; padding: 4px 3px; color: var(--muted); font-size: 11.5px; font-weight: 700; text-decoration: underline; cursor: pointer; }
     .wd-footer .sep { opacity: .5; }
     .legal-body { font-size: 12.5px; line-height: 1.7; color: var(--text); white-space: pre-wrap; word-break: keep-all; max-height: 50vh; overflow-y: auto; background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 11px 12px; margin-bottom: 10px; }
+
+    /* ================= v60: 기사님 실전 콕핏 (OLED 리얼 블랙 · 골드/그린 · 캡슐 탭) ================= */
+    body { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+    .deck { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: 6px; margin: 0 -4px 10px; padding: 6px 4px 8px; background: linear-gradient(180deg, rgba(0,0,0,0.96) 0%, rgba(0,0,0,0.88) 78%, rgba(0,0,0,0) 100%); }
+    .deck .tabs { flex: 1 1 auto; min-width: 0; position: static; margin: 0; padding: 4px; border-radius: 20px; background: #0c0d10; border: 1px solid #1c1f27; box-shadow: none; gap: 2px; }
+    .deck .tabs button { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; border: 0; background: transparent; color: #7f8798; padding: 5px 1px 4px; border-radius: 16px; font-size: 11px; font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; cursor: pointer; position: relative; }
+    .deck .tabs button .tb-ico { font-size: 15px; line-height: 1.1; filter: saturate(0.85); }
+    .deck .tabs button .tb-t { display: block; }
+    .deck .tabs button.on { background: linear-gradient(135deg, #ffd95a 0%, #f5b727 58%, #e09a10 100%); color: #17130a; box-shadow: 0 4px 14px rgba(245,183,39,0.28); }
+    .deck .tabs button.on .tb-ico { filter: none; }
+    .deck .tabs button .tb-dot { position: absolute; top: 5px; right: calc(50% - 17px); width: 7px; height: 7px; border-radius: 50%; background: #4ade9c; box-shadow: 0 0 0 2px #0c0d10; }
+    .gps-pill { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px; height: 38px; padding: 0 8px; border-radius: 999px; border: 1px solid #2d313c; background: #0c0d10; color: #8c94a4; font-size: 10.5px; font-weight: 900; letter-spacing: -0.02em; cursor: pointer; white-space: nowrap; }
+    .gps-pill .gps-dot { width: 7px; height: 7px; border-radius: 50%; background: #5b6170; flex-shrink: 0; }
+    .gps-pill.on { border-color: rgba(74,222,156,0.55); color: var(--green); background: rgba(74,222,156,0.10); }
+    .gps-pill.on .gps-dot { background: var(--green); box-shadow: 0 0 0 3px rgba(74,222,156,0.22); }
+    .gps-pill.manual { border-color: rgba(245,200,76,0.5); color: var(--accent); }
+    .gps-pill.manual .gps-dot { background: var(--accent); }
+
+    /* 조회 상단 바 */
+    .duty-strip { padding: 10px 12px; margin-bottom: 8px; }
+    .duty-strip .duty-row { gap: 6px; }
+    .duty-strip .duty-btn { min-height: 40px; font-size: 12.5px; padding: 6px 8px; }
+    .duty-strip #btnWake { min-height: 40px; font-size: 12px; padding: 6px 8px; }
+    .duty-strip .v58-quick { margin-top: 6px; gap: 5px; }
+    .duty-strip .chip-btn { min-height: 32px; padding: 4px 8px; font-size: 11px; }
+    .qbar { padding: 10px 12px 9px; margin-bottom: 8px; }
+    .qbar-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+    .qpos { font-size: 13px; font-weight: 900; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -0.02em; }
+    .qfilter-chip { flex: 0 0 auto; min-height: 32px; padding: 4px 9px; border-radius: 999px; border: 1px solid #2d313c; background: #0d0e11; color: var(--muted); font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+    .qfilter-chip.on { border-color: rgba(245,200,76,0.6); color: var(--accent); background: rgba(245,200,76,0.10); }
+    .qfilter-chip b { color: var(--accent); }
+    .qbar .radius-wrap { margin-bottom: 6px; }
+    .qbar .radius-label { padding-top: 4px; font-size: 11px; }
+    .qbar .radius-chips { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+    .qbar .radius-chips::-webkit-scrollbar { display: none; }
+    .qbar .rchip { min-height: 28px; padding: 3px 8px; font-size: 11px; flex: 0 0 auto; }
+    .qbar .sort-row { margin-bottom: 5px; gap: 6px; }
+    .qbar .sort-seg button { padding: 5px 8px; font-size: 11.5px; }
+    .density-chip { flex: 0 0 auto; min-height: 32px; padding: 4px 9px; border-radius: 10px; border: 1px solid #2d313c; background: #0d0e11; color: var(--accent); font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+    .qbar .gps-now { margin: 0 0 4px; font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .qbar .gps-banner { margin: 6px 0 4px; }
+    .hidden-panel { margin-top: 6px; padding: 8px 10px; border-radius: 12px; background: #0d0e11; border: 1px dashed #2d313c; }
+    .hp-title { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 900; color: var(--accent); margin-bottom: 4px; }
+    .hp-title .hp-restore-all { background: none; border: 0; color: var(--green); font-size: 11.5px; font-weight: 800; text-decoration: underline; cursor: pointer; }
+    .hp-row { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px dashed #22252e; font-size: 12px; }
+    .hp-row .btn { min-height: 32px; padding: 4px 9px; font-size: 11.5px; }
+
+    .list-head { display: flex; justify-content: space-between; align-items: center; padding: 2px 4px 6px; font-size: 12px; font-weight: 900; color: var(--muted); letter-spacing: -0.01em; }
+    .list-head .list-count { color: var(--accent); font-size: 11.5px; }
+    .qcall-list { display: flex; flex-direction: column; gap: 6px; }
+    .qcall { display: grid; grid-template-columns: 50px minmax(0, 1fr) auto; align-items: center; gap: 9px; padding: 8px 10px; border-radius: 15px; background: #0b0c10; border: 1px solid #20232c; cursor: pointer; transition: border-color .12s ease, transform .1s ease; position: relative; overflow: hidden; }
+    .qcall:active { transform: scale(0.992); }
+    .qcall.is-new { border-color: rgba(245,200,76,0.75); box-shadow: 0 0 0 1px rgba(245,200,76,0.30), 0 8px 20px rgba(0,0,0,0.3); animation: newCallPulse 1.2s ease-in-out 2; }
+    .qcall.is-priority { background: linear-gradient(120deg, rgba(245,200,76,0.13) 0%, #0b0c10 58%); border-color: rgba(245,200,76,0.55); }
+    .qcall.is-priority::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: linear-gradient(180deg, #ffd95a, #e09a10); }
+    .qcall.is-hidden { opacity: 0.55; filter: grayscale(0.85); background: #0c0d10; border-style: dashed; }
+    .qc-dist { display: flex; flex-direction: column; align-items: center; justify-content: center; border-right: 1px solid #1d2028; padding-right: 6px; }
+    .qc-dist b { font-size: 19px; font-weight: 900; letter-spacing: -0.04em; line-height: 1.05; color: var(--text); font-variant-numeric: tabular-nums; }
+    .qc-dist span { font-size: 9.5px; font-weight: 800; color: var(--muted); margin-top: 1px; }
+    .qcall.is-priority .qc-dist b { color: var(--accent); }
+    .qc-mid { min-width: 0; }
+    .qc-line { display: flex; align-items: center; gap: 4px; min-width: 0; font-size: 13.5px; line-height: 1.3; white-space: nowrap; overflow: hidden; }
+    .qc-pay { flex: 0 0 auto; display: inline-flex; align-items: center; padding: 2px 5px; border-radius: 6px; font-size: 10px; font-weight: 900; letter-spacing: -0.02em; }
+    .qc-pay.cash { background: rgba(74,222,156,0.16); color: var(--green); }
+    .qc-pay.card { background: rgba(111,182,255,0.18); color: var(--blue); }
+    .qc-from { color: #cfd5df; font-weight: 700; overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; min-width: 0; }
+    .qc-arrow { font-style: normal; color: #5e6676; flex: 0 0 auto; font-size: 11px; }
+    .qc-to { color: var(--accent); font-weight: 900; overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; min-width: 0; letter-spacing: -0.02em; }
+    .qc-sub { display: flex; align-items: center; gap: 4px; margin-top: 4px; font-size: 10.5px; color: var(--muted); line-height: 1.3; white-space: nowrap; overflow: hidden; }
+    .qc-shop { overflow: hidden; text-overflow: ellipsis; max-width: 96px; }
+    .qc-time { flex: 0 0 auto; }
+    .qc-sub .mob-badge { padding: 1px 5px; font-size: 9.5px; flex: 0 0 auto; }
+    .qc-sub .mob-badge.warn { flex: 0 0 auto; }
+    .qtag { display: inline-flex; align-items: center; padding: 1px 5px; border-radius: 6px; font-size: 9.5px; font-weight: 900; white-space: nowrap; flex: 0 0 auto; }
+    .qtag.gold { background: rgba(245,200,76,0.20); color: #ffd95a; border: 1px solid rgba(245,200,76,0.5); }
+    .qtag.new { background: rgba(94,234,212,0.16); color: var(--mint); }
+    .qtag.pay.green { background: rgba(74,222,156,0.16); color: var(--green); }
+    .qtag.pay.card { background: rgba(111,182,255,0.18); color: var(--blue); }
+    .qc-right { display: flex; flex-direction: column; align-items: flex-end; justify-content: center; gap: 1px; min-width: 46px; }
+    .qc-fare { font-size: 19px; font-weight: 900; color: var(--text); letter-spacing: -0.04em; line-height: 1.05; font-variant-numeric: tabular-nums; }
+    .qcall.is-priority .qc-fare { color: var(--accent); }
+    .qc-net { font-size: 9.5px; color: var(--muted); font-weight: 700; white-space: nowrap; }
+    .qc-hide, .qc-restore { margin-top: 3px; min-height: 24px; padding: 1px 6px; border-radius: 8px; border: 1px solid #2a2e38; background: #101116; color: var(--muted); font-size: 10.5px; font-weight: 800; cursor: pointer; }
+    .qc-restore { color: var(--green); border-color: rgba(74,222,156,0.45); }
+    #pendingList.one-line .qc-sub { display: none; }
+    #pendingList.one-line .qcall { padding: 7px 10px; }
+    .qhelp { padding: 10px 4px 6px; line-height: 1.6; }
+    .qhelp a { text-decoration: underline; }
+
+    /* 글자 크기 (어르신 기사님) */
+    body.fs-mid #pendingList, body.fs-mid #myCallsList, body.fs-mid #doneList, body.fs-mid #settleList, body.fs-mid #ledgerList { zoom: 1.14; }
+    body.fs-big #pendingList, body.fs-big #myCallsList, body.fs-big #doneList, body.fs-big #settleList, body.fs-big #ledgerList { zoom: 1.3; }
+    .fs-range { width: 100%; margin: 4px 0 2px; accent-color: var(--accent); height: 28px; }
+    .fs-scale { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--muted); margin-bottom: 6px; }
+
+    /* 자동배차 대기 */
+    .auto-box { margin-top: 10px; padding-top: 10px; border-top: 1px dashed #22252e; }
+    .auto-title { font-size: 13px; font-weight: 900; color: var(--accent); margin-bottom: 4px; }
+    .mini-seg { display: inline-flex; gap: 3px; background: #0d0e11; border: 1px solid #2d313c; border-radius: 11px; padding: 3px; flex-shrink: 0; }
+    .mini-seg button { border: 0; background: transparent; color: var(--muted); font-size: 12px; font-weight: 800; padding: 6px 11px; border-radius: 8px; cursor: pointer; white-space: nowrap; }
+    .mini-seg button.on { background: var(--accent); color: var(--accent-ink); }
+    .auto-box .pen-line > span:first-child { color: var(--text); font-weight: 800; }
+    .auto-box .pen-line .tiny { font-weight: 600; }
+
+    /* 정산 3단 서브탭 */
+    .subtabs { display: flex; gap: 4px; padding: 4px; border-radius: 16px; background: #0c0d10; border: 1px solid #1c1f27; margin-bottom: 10px; }
+    .subtabs button { flex: 1 1 0; border: 0; background: transparent; color: var(--muted); font-size: 12.5px; font-weight: 800; padding: 10px 4px; border-radius: 12px; cursor: pointer; white-space: nowrap; }
+    .subtabs button.on { background: rgba(245,200,76,0.14); color: var(--accent); box-shadow: inset 0 0 0 1px rgba(245,200,76,0.45); }
+    .dstat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .dstat { background: #0d0e11; border: 1px solid #22252e; border-radius: 12px; padding: 9px 10px; min-width: 0; }
+    .ds-k { font-size: 11px; color: var(--muted); font-weight: 700; }
+    .ds-v { font-size: 16px; font-weight: 900; margin-top: 2px; letter-spacing: -0.02em; }
+    .ds-v.gold { color: var(--accent); }
+    .chip-scroll { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+    .chip-scroll .chip-btn { min-height: 34px; padding: 5px 10px; font-size: 11.5px; }
+    .done-summary { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+    .done-summary span { flex: 1 1 0; min-width: 84px; padding: 8px 9px; border-radius: 11px; background: #0d0e11; border: 1px solid #22252e; font-size: 10.5px; color: var(--muted); font-weight: 700; white-space: nowrap; }
+    .done-summary b { display: block; font-size: 13.5px; color: var(--text); font-weight: 900; margin-top: 1px; }
+    .done-row { display: flex; align-items: center; gap: 8px; padding: 10px 0; border-bottom: 1px dashed #22252e; }
+    .done-row:last-child { border-bottom: 0; }
+    .dr-route { font-size: 13px; font-weight: 800; line-height: 1.4; }
+    .dr-route i { font-style: normal; color: #5e6676; }
+    .dr-route b { color: var(--accent); }
+    .dr-net { font-size: 14px; font-weight: 900; white-space: nowrap; }
+
+    /* 출금 빠른 금액 */
+    .quick-amt-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .qamt-chip { min-height: 42px; border-radius: 11px; border: 1.5px solid #2d313c; background: #0d0e11; color: var(--text); font-size: 13px; font-weight: 900; cursor: pointer; white-space: nowrap; padding: 4px 2px; }
+    .qamt-chip:active { transform: scale(0.97); }
+    .qamt-chip.gold { border-color: rgba(245,200,76,0.55); color: var(--accent); background: rgba(245,200,76,0.10); }
+
+    /* 하단 고정 도크 */
+    .drive-dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; display: flex; gap: 0; padding: 7px 10px calc(7px + env(safe-area-inset-bottom)); background: rgba(8,9,12,0.94); border-top: 1px solid #1c1f27; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); max-width: 600px; margin: 0 auto; }
+    .dd-cell { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 2px 4px; background: none; border: 0; border-right: 1px solid #1c1f27; color: var(--text); text-align: center; }
+    .dd-cell:last-child { border-right: 0; }
+    .dd-btn { cursor: pointer; }
+    .dd-k { font-size: 10px; color: var(--muted); font-weight: 700; white-space: nowrap; }
+    .dd-v { font-size: 12.5px; font-weight: 900; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    .dd-v.green { color: var(--green); }
+    .dd-v.gold { color: var(--accent); }
+
+    /* 투터치 상세 확인 모달 */
+    .cd-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .cd-timer { font-size: 13px; font-weight: 900; color: var(--accent); }
+    .cd-timer b { font-size: 18px; font-variant-numeric: tabular-nums; }
+    .cd-grid { background: #0d0e11; border: 1px solid #22252e; border-radius: 14px; padding: 4px 12px; margin: 4px 0 10px; }
+    .cd-row { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px dashed #22252e; font-size: 12.5px; }
+    .cd-row:last-child { border-bottom: 0; }
+    .cd-row .k { color: var(--muted); flex-shrink: 0; }
+    .cd-row .v { font-weight: 800; text-align: right; word-break: keep-all; }
+    .cd-bar { height: 6px; border-radius: 999px; background: #17191f; overflow: hidden; margin-bottom: 12px; }
+    .cd-bar i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #f5c84c, #4ade9c); transition: width .9s linear; }
+
+    /* 업무수칙 동의서 */
+    .code-body { font-size: 12.5px; line-height: 1.65; color: var(--text); background: #0d0e11; border: 1px solid #22252e; border-radius: 13px; padding: 10px 12px; margin-bottom: 10px; max-height: 44vh; overflow-y: auto; }
+    .code-body ol { margin: 0; padding-left: 18px; }
+    .code-body li { margin-bottom: 6px; }
+    .code-body b { color: var(--accent); }
+    .code-agree-line { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 800; color: var(--text); margin-bottom: 10px; cursor: pointer; }
+    .code-agree-line input { width: 20px; height: 20px; accent-color: var(--accent); flex-shrink: 0; }
+
+    /* v60: 완료·정산 탭에서 쓰는 기존 카드 여백 보정 */
+    #tab-settle .card, #tab-done .card, #tab-mine .card { padding: 14px 15px; }
+    #tab-me .card { padding: 14px 15px; }
+    #tab-calls .card.qbar, #tab-calls .card.duty-strip { padding: 10px 12px; }
+    .settle-hero .hero-bal { font-size: 34px; }
+    .search-none { display: none; }
+
+    /* v60: 초압축 — 조회 첫 화면에 오더 6~8건이 들어오도록 상단을 다 조인다 */
+    @media (max-width: 430px) { .brand p { display: none; } }
+    .pwa-cta { padding: 8px 12px; margin-bottom: 8px; }
+    .pwa-cta-s { display: none; }
+    .pwa-cta-t { font-size: 12.5px; line-height: 1.35; }
+    .pwa-cta-row { margin-top: 4px; }
+    .pwa-cta-row .btn { min-height: 36px; font-size: 12px; padding: 6px 12px; }
+    .deck { padding: 4px 4px 6px; margin-bottom: 6px; }
+    .deck .tabs { padding: 3px; }
+    .deck .tabs button { padding: 3px 1px 2px; }
+    .deck .tabs button .tb-ico { font-size: 13px; }
+    .gps-pill { height: 34px; }
+    #dutyPanel.duty-strip { display: flex; align-items: center; gap: 6px; overflow-x: auto; padding: 8px 10px; margin-bottom: 6px; scrollbar-width: none; }
+    #dutyPanel.duty-strip::-webkit-scrollbar { display: none; }
+    #dutyPanel .duty-row { display: flex; gap: 6px; flex: 0 0 auto; }
+    #dutyPanel .v58-quick { display: flex; margin-top: 0; flex-wrap: nowrap; flex: 0 0 auto; gap: 5px; }
+    #dutyPanel .duty-btn { min-height: 36px; font-size: 12px; padding: 4px 9px; }
+    #dutyPanel #btnWake { min-height: 36px; font-size: 11.5px; padding: 4px 8px; }
+    #dutyPanel .chip-btn { min-height: 32px; padding: 4px 8px; font-size: 11px; }
+    #qbar.card { padding: 8px 11px 7px; margin-bottom: 6px; }
+    .qbar-top { margin-bottom: 4px; }
+    .qbar .radius-wrap { margin-bottom: 4px; align-items: center; }
+    .qbar .sort-row { margin-bottom: 3px; }
+    .qbar .gps-banner { margin: 4px 0 2px; }
+    .list-head { padding: 0 4px 4px; }
+    .qcall-list { gap: 5px; }
+    .qcall { padding: 6px 9px; gap: 8px; border-radius: 14px; }
+    .qc-dist b { font-size: 18px; }
+    .qc-line { font-size: 13px; }
+    .qc-sub { margin-top: 2px; font-size: 10px; gap: 3px; }
+    .qc-fare { font-size: 18px; }
+    .qc-hide, .qc-restore { min-height: 20px; margin-top: 1px; padding: 0 5px; font-size: 10px; }
+    .qc-right { min-width: 42px; display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto; column-gap: 5px; row-gap: 0; align-items: center; justify-items: end; }
+    .qc-fare { grid-column: 1; grid-row: 1; }
+    .qc-net { grid-column: 1; grid-row: 2; }
+    .qc-hide, .qc-restore { grid-column: 2; grid-row: 1 / span 2; align-self: center; margin-top: 0; min-height: 28px; padding: 0 6px; font-size: 11px; }
+    .qhelp { padding: 8px 4px 6px; }
 </style>
 </head>
 <body>
@@ -359,53 +564,22 @@
       </div>
     </div>
     <div id="penaltyBanner" class="penalty-banner" aria-live="polite"></div>
-    <div class="card" style="padding:14px 16px;">
-      <div class="row" style="justify-content:space-between;">
-        <div class="grow">
-          <div style="font-size:12px; color:var(--muted);" id="drvHello">기사님</div>
-          <div style="font-size:16px; font-weight:900;" id="drvName">-</div>
-        </div>
-        <span class="badge green" id="drvTier">🧪 베타테스터 1기 · 월 0원</span>
-      </div>
+
+    <!-- v60: 상단 고정 5탭 + GPS 상태 필 (OLED 리얼 블랙 · 캡슐 탭) -->
+    <div class="deck" id="deckBar">
+      <nav class="tabs deck-tabs" id="tabBar" aria-label="기사님 앱 메뉴">
+        <button type="button" data-tab="calls" class="on" aria-label="조회"><span class="tb-ico">📡</span><span class="tb-t">조회</span></button>
+        <button type="button" data-tab="mine" aria-label="배차"><span class="tb-ico">🚕</span><span class="tb-t">배차</span><i class="tb-dot" id="mineDot" style="display:none;"></i></button>
+        <button type="button" data-tab="done" aria-label="완료"><span class="tb-ico">✅</span><span class="tb-t">완료</span></button>
+        <button type="button" data-tab="settle" aria-label="정산"><span class="tb-ico">💰</span><span class="tb-t">정산</span></button>
+        <button type="button" data-tab="me" aria-label="메뉴"><span class="tb-ico">☰</span><span class="tb-t">메뉴</span></button>
+      </nav>
+      <button type="button" class="gps-pill" id="gpsPill" onclick="onGpsPillTap()" aria-label="GPS 상태 · 누르면 위치 켜기"><i class="gps-dot"></i><span id="gpsPillTxt">GPS OFF</span></button>
     </div>
 
-    <!-- 🧪 베타테스터 1기 · 10콜 달성 게이지 + 내 이동수단 + 건의함 (v56) -->
-    <div class="card beta-card" id="betaCard">
-      <div class="beta-head-line">
-        <h3>🧪 베타테스터 1기 <span class="badge green">시범 운영</span></h3>
-        <button type="button" class="btn btn-ghost btn-sm" id="btnOpenFeedback" onclick="openFeedback()">📝 건의함</button>
-      </div>
-      <div class="beta-gauge-title" id="betaGaugeTitle">🧪 베타테스터 1기 · 실운행 10콜 달성 게이지 (현재 <b id="betaGaugeCount">0/10</b>)</div>
-      <div class="beta-progress"><div class="beta-bar" id="betaGaugeBar"></div></div>
-      <div class="beta-note" id="betaGaugeNote">기간 내 실운행 10콜을 완료하면 <b>평생 출금 수수료 무료</b>! (단, 잦은 취소 페널티 기간에는 제외)</div>
-      <div class="beta-note" style="margin-top:6px;">🙏 시범 운영 초기라 콜이 적거나 오류가 있을 수 있어요. 불편한 점은 <b>📝 건의함</b>으로 비공개 접수해 주시면 바로 고치겠습니다.</div>
-      <div class="mobility-box">
-        <div class="beta-note">🛵 내 이동수단 <span id="mobilityNow" style="color:var(--mint); font-weight:800;">도보·대중교통</span> · 콜 카드에 표시돼요</div>
-        <div class="mobility-seg" id="mobilitySeg">
-          <button type="button" data-mob="walk" class="on" onclick="setMobility('walk')">🚶 도보·대중교통</button>
-          <button type="button" data-mob="kickboard" onclick="setMobility('kickboard')">🛴 전동킥보드·외발휠</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-head"><h3>💰 출금 가능 잔액</h3><button type="button" class="btn btn-ghost btn-sm" id="btnRefresh">↻ 새로고침</button></div>
-      <div class="hero-bal" id="drvBal">0원</div>
-      <div class="tiny" id="drvBalSub" style="margin-top:4px;"></div>
-      <div class="note-box sched" style="margin-bottom:0; margin-top:10px;">⏰ <b>새벽 5시 이전 신청 → 당일 오전 9시 일괄 입금</b><br><span class="tiny">5시 이후 신청은 다음 날 오전 9시 입금 · 3만 원 이상 · 하루 1회 출금 수수료 무료 (2회차부터 500원 차감)</span></div>
-    </div>
-
-    <div class="tabs" id="tabBar">
-      <button type="button" data-tab="calls" class="on">대기 콜</button>
-      <button type="button" data-tab="mine">내 콜 · 정산</button>
-      <button type="button" data-tab="payout">출금</button>
-      <button type="button" data-tab="me">내 정보</button>
-    </div>
-
-    <!-- 대기 콜 (v58) -->
+    <!-- ===== 탭 1: 조회 (초압축 오더 리스트) ===== -->
     <section id="tab-calls">
-      <!-- v58: 출근/퇴근 · 화면 켜둠 · 알림음/진동 · 내비 설정 -->
-      <div class="card v58-panel" id="dutyPanel">
+      <div class="card v58-panel duty-strip" id="dutyPanel">
         <div class="duty-row">
           <button type="button" id="btnDuty" class="duty-btn on" onclick="toggleDuty()" aria-pressed="true">🟢 출근 중 · 대기 ON</button>
           <button type="button" id="btnWake" class="btn btn-ghost btn-sm" onclick="toggleWakeLock()">☀️ 화면 켜둠 OFF</button>
@@ -416,49 +590,123 @@
           <button type="button" id="btnNavSet" class="chip-btn" onclick="openNavPick()">🧭 내비: <span id="navAppLabel">미설정</span></button>
         </div>
       </div>
-      <div class="card">
-        <div class="card-head"><h3>📞 대기 중인 콜</h3><span class="badge" id="pendingCount">0건</span></div>
-        <!-- v58: 위치 꺼짐 배너 + 수동 기준 위치 -->
-        <div class="gps-banner" id="gpsBanner">
-          <div class="gps-banner-t">📍 위치를 켜면 거리순 정렬·반경 필터가 바로 작동해요</div>
-          <div class="gps-banner-row">
-            <button type="button" class="btn btn-primary btn-sm" id="btnGpsOn" onclick="enableGps()">📍 위치 켜기</button>
-            <select class="input gps-sel" id="manualPosSel" onchange="setManualPos(this.value)" aria-label="수동 기준 위치 선택"></select>
-          </div>
+      <div class="card qbar" id="qbar">
+        <div class="qbar-top">
+          <div class="qpos" id="myPosTxt">📍 내 위치 확인 중…</div>
+          <button type="button" class="qfilter-chip" id="hiddenFilterChip" onclick="toggleHiddenPanel()">🙈 숨김 <b id="hiddenCount">0</b></button>
         </div>
-        <div class="gps-now" id="gpsNowLine">📍 내 위치 확인 중…</div>
         <div class="radius-wrap">
           <div class="radius-label">반경</div>
           <div class="radius-chips" id="radiusChips" role="group" aria-label="콜 반경 필터"></div>
         </div>
         <div class="sort-row">
-          <span class="tiny" id="myPosTxt">기준 위치 없음</span>
           <div class="sort-seg" id="sortSeg">
-            <button type="button" data-sort="near" onclick="setSort('near')">가까운 순</button>
-            <button type="button" data-sort="new" class="on" onclick="setSort('new')">최신 순</button>
+            <button type="button" data-sort="near" onclick="setSort('near')">거리순</button>
+            <button type="button" data-sort="new" class="on" onclick="setSort('new')">최신순</button>
+            <button type="button" data-sort="fare" onclick="setSort('fare')">요금순</button>
+          </div>
+          <button type="button" class="density-chip" id="densityBtn" onclick="toggleDensity()">두줄 보기</button>
+        </div>
+        <div class="gps-now" id="gpsNowLine">📍 내 위치 확인 중…</div>
+        <div class="gps-banner" id="gpsBanner">
+          <div class="gps-banner-t">📍 위치를 켜면 내 주변 거리·반경이 바로 작동해요</div>
+          <div class="gps-banner-row">
+            <button type="button" class="btn btn-primary btn-sm" id="btnGpsOn" onclick="enableGps()">📍 위치 켜기</button>
+            <select class="input gps-sel" id="manualPosSel" onchange="setManualPos(this.value)" aria-label="수동 기준 위치 선택"></select>
           </div>
         </div>
-        <p class="tiny" style="margin:0 0 10px;">손님·사장님이 부른 콜이 실시간으로 올라와요. 새 콜이 오면 소리·진동으로 알려요. <b>현금 콜은 수락 전에 잔액(수수료+보험료)이 있어야 해요.</b><br>취소 페널티: 수락 후 <b>30초 내 오터치 1일 1회 면제</b>(면제건도 오늘/주간 횟수 합산) · 누적 주 3회 → 주의 + 30분 콜 수락 제한 · 하루 3회 또는 주 7회 누적 → <b>7일간 콜 수락 금지</b> + 1개월간 무료 출금 혜택 제외(건당 500원) · <b>손님 노쇼(연락두절)만 무패널티</b>.</p>
-        <div id="pendingList"></div>
+        <div class="hidden-panel" id="hiddenPanel" style="display:none;">
+          <div class="hp-title"><span>🙈 숨긴 오더</span><button type="button" class="hp-restore-all" onclick="restoreAllHidden()">전체 복구</button></div>
+          <div id="hiddenList"></div>
+        </div>
       </div>
+      <div class="list-head"><span>받을 수 있는 오더</span><span class="list-count" id="pendingCount">0건</span></div>
+      <div id="pendingList" class="qcall-list"></div>
+      <p class="tiny qhelp" style="margin:6px 2px 4px;">손님·사장님이 부른 콜이 실시간으로 올라와요. 새 콜이 오면 소리·진동으로 알려요. <b>현금 콜은 수락 전에 잔액(수수료+보험료)이 있어야 해요.</b><br>취소 페널티: 수락 후 <b>30초 내 오터치 1일 1회 면제</b>(면제건도 오늘/주간 횟수 합산) · 누적 주 3회 → 주의 + 30분 콜 수락 제한 · 하루 3회 또는 주 7회 누적 → <b>7일간 콜 수락 금지</b> + 1개월간 무료 출금 혜택 제외(건당 500원) · <b>손님 노쇼(연락두절)만 무패널티</b>.<br>· <a href="#" onclick="event.preventDefault();setTab('me')" style="color:var(--accent);font-weight:800;">배차 방식 · 자동배차 · 글자 크기 설정</a> · <a href="#" onclick="event.preventDefault();setTab('me')" style="color:var(--accent);font-weight:800;">업무수칙 동의서</a></p>
     </section>
 
-    <!-- 내 콜 · 정산 -->
+    <!-- ===== 탭 2: 배차 (지금 내가 받은 오더) ===== -->
     <section id="tab-mine" hidden>
       <div class="lastsettle" id="lastSettleBox" style="display:none;"></div>
       <div class="card">
-        <div class="card-head"><h3>🚗 수락한 콜</h3><span class="badge blue" id="myCallsCount">0건</span></div>
+        <div class="card-head"><h3>🚕 지금 내가 받은 오더</h3><span class="badge blue" id="myCallsCount">0건</span></div>
         <p class="tiny" style="margin:0 0 10px;"><b>1단계</b> [🧭 손님 계신 곳 길안내] → <b>[🤝 고객 만났어요 (운행 시작)]</b> · <b>2단계</b> [🧭 목적지 길안내] → <b>[✅ 운행 완료]</b>. 완료를 누르면 기사님 정산과 매장·고객 적립이 한 번에 처리돼요.</p>
         <div id="myCallsList"></div>
       </div>
+    </section>
+
+    <!-- ===== 탭 3: 완료 (완료한 운행) ===== -->
+    <section id="tab-done" hidden>
       <div class="card">
-        <div class="card-head"><h3>🧾 최근 정산 내역</h3></div>
-        <div id="settleList"></div>
+        <div class="card-head"><h3>✅ 완료한 운행</h3><span class="badge green" id="doneCount">0건</span></div>
+        <div class="done-summary" id="doneSummaryStrip"></div>
+        <div id="doneList"></div>
       </div>
     </section>
 
-    <!-- 출금 -->
-    <section id="tab-payout" hidden>
+    <!-- ===== 탭 4: 정산 (3단 서브탭 + 출금) ===== -->
+    <section id="tab-settle" hidden>
+      <div id="settleMain">
+        <div class="subtabs" id="settleSubtabs" role="tablist">
+          <button type="button" data-sub="daily" class="on" onclick="setSettleSub('daily')">일별 수입</button>
+          <button type="button" data-sub="ledger" onclick="setSettleSub('ledger')">입출금 내역</button>
+          <button type="button" data-sub="trips" onclick="setSettleSub('trips')">운행 내역</button>
+        </div>
+
+        <!-- 정산 1: 일별 수입 -->
+        <div id="sub-daily">
+          <div class="card settle-hero">
+            <div class="card-head"><h3>💰 출금 가능 잔액</h3><button type="button" class="btn btn-ghost btn-sm" id="btnRefresh">↻ 새로고침</button></div>
+            <div class="hero-bal" id="drvBal">0원</div>
+            <div class="tiny" id="drvBalSub" style="margin-top:4px;"></div>
+            <div class="note-box sched" style="margin-bottom:0; margin-top:10px;">⏰ <b>새벽 5시 이전 신청 → 당일 오전 9시 일괄 입금</b><br><span class="tiny">5시 이후 신청은 다음 날 오전 9시 입금 · 3만 원 이상 · 하루 1회 출금 수수료 무료 (2회차부터 500원 차감)</span></div>
+            <button type="button" class="btn btn-green btn-lg" id="btnOpenPayout" style="margin-top:12px;" onclick="openPayout()">💸 즉시 출금 신청하기</button>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>📅 오늘 정산 요약</h3><span class="badge" id="dailyDateBadge">오늘</span></div>
+            <div class="dstat-grid">
+              <div class="dstat"><div class="ds-k">수행 콜</div><div class="ds-v" id="dstatCount">0건</div></div>
+              <div class="dstat"><div class="ds-k">운행료 합계</div><div class="ds-v" id="dstatFare">0원</div></div>
+              <div class="dstat"><div class="ds-k">수수료 (20%)</div><div class="ds-v" id="dstatCommission">0원</div></div>
+              <div class="dstat"><div class="ds-k">보험료</div><div class="ds-v" id="dstatIns">0원</div></div>
+              <div class="dstat"><div class="ds-k">출금 수수료</div><div class="ds-v" id="dstatPayoutFee">0원</div></div>
+              <div class="dstat"><div class="ds-k">실수령 합계</div><div class="ds-v gold" id="dstatNet">0원</div></div>
+            </div>
+            <div class="tiny" style="margin-top:8px;">오늘 수행 콜 기준 · 운행을 마치고 [✅ 운행 완료]를 누르면 정산 전표가 쌓여요.</div>
+          </div>
+        </div>
+
+        <!-- 정산 2: 입출금 내역 -->
+        <div id="sub-ledger" hidden>
+          <div class="card">
+            <div class="card-head"><h3>📒 입출금 내역</h3></div>
+            <div class="chip-scroll" id="ledgerPeriod">
+              <button type="button" class="chip-btn on" data-p="today" onclick="setLedgerFilter('period','today')">오늘</button>
+              <button type="button" class="chip-btn" data-p="yesterday" onclick="setLedgerFilter('period','yesterday')">어제</button>
+              <button type="button" class="chip-btn" data-p="week" onclick="setLedgerFilter('period','week')">1주</button>
+              <button type="button" class="chip-btn" data-p="month" onclick="setLedgerFilter('period','month')">1달</button>
+            </div>
+            <div class="chip-scroll" id="ledgerType">
+              <button type="button" class="chip-btn on" data-t="all" onclick="setLedgerFilter('type','all')">전체</button>
+              <button type="button" class="chip-btn" data-t="in" onclick="setLedgerFilter('type','in')">입금</button>
+              <button type="button" class="chip-btn" data-t="out" onclick="setLedgerFilter('type','out')">출금</button>
+            </div>
+            <div id="ledgerList"></div>
+          </div>
+        </div>
+
+        <!-- 정산 3: 운행 내역 -->
+        <div id="sub-trips" hidden>
+          <div class="card">
+            <div class="card-head"><h3>🧾 운행 내역</h3></div>
+            <div id="settleList"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 출금 화면 (정산에서 열리는 서브 화면) -->
+      <div id="tab-payout" hidden>
+        <button type="button" class="btn btn-ghost btn-sm" style="margin-bottom:10px; width:auto;" onclick="closePayout()">← 정산으로</button>
       <div class="card">
         <div class="card-head"><h3>💸 출금 신청</h3><span class="badge" id="payoutRuleBadge">3만 원 이상</span></div>
         <div class="kv"><span class="k">출금 가능 잔액</span><span class="v" id="poBal">0원</span></div>
@@ -469,6 +717,14 @@
         <div id="payoutPenaltyNote" class="note-box" style="display:none; margin-top:10px; margin-bottom:10px; background:rgba(255,107,107,0.10); border-color:rgba(255,107,107,0.4); color:#ffb3b3;"></div>
         <div class="spacer"></div>
         <div class="field"><label for="poAmount">출금 신청 금액 (원)</label><input class="input" id="poAmount" type="number" inputmode="numeric" min="0" step="1000" placeholder="예: 50000" /></div>
+        <!-- v60: 출금 빠른 금액 버튼 (+1만 / +5만 / +10만 / 최대) -->
+        <div class="quick-amt-row" id="quickAmtRow">
+          <button type="button" class="qamt-chip" onclick="payoutQuick(10000)">+1만</button>
+          <button type="button" class="qamt-chip" onclick="payoutQuick(50000)">+5만</button>
+          <button type="button" class="qamt-chip" onclick="payoutQuick(100000)">+10만</button>
+          <button type="button" class="qamt-chip gold" onclick="payoutQuick('max')">최대</button>
+        </div>
+        <div class="tiny" id="quickAmtNote" style="margin:6px 0 10px;">빠른 금액 버튼을 누르면 신청 금액이 채워져요 · 베타 1기 하루 1회 무료 출금</div>
         <button type="button" class="btn btn-green" id="btnPayout">출금 신청하기</button>
         <p class="msg" id="payoutMsg" hidden></p>
         <p class="tiny" style="margin-top:10px;">⏰ <b>새벽 5시 이전 신청 → 당일 오전 9시 일괄 입금</b> · 5시 이후는 익일 09:00 · 사장님과 같은 은행 대량이체 파일로 함께 입금돼요.</p>
@@ -490,10 +746,70 @@
         <div class="card-head"><h3>📋 출금 신청 내역</h3></div>
         <div id="payoutList"></div>
       </div>
+    </div>
     </section>
 
-    <!-- 내 정보 · 패널티 현황 (v58) -->
+    <!-- ===== 탭 5: 메뉴 (내 정보 · 설정 · 패널티 · 동의서) ===== -->
     <section id="tab-me" hidden>
+    <div class="card" style="padding:14px 16px;">
+      <div class="row" style="justify-content:space-between;">
+        <div class="grow">
+          <div style="font-size:12px; color:var(--muted);" id="drvHello">기사님</div>
+          <div style="font-size:16px; font-weight:900;" id="drvName">-</div>
+        </div>
+        <span class="badge green" id="drvTier">🧪 베타테스터 1기 · 월 0원</span>
+      </div>
+    </div>
+    <!-- 🧪 베타테스터 1기 · 10콜 달성 게이지 + 내 이동수단 + 건의함 (v56) -->
+    <div class="card beta-card" id="betaCard">
+      <div class="beta-head-line">
+        <h3>🧪 베타테스터 1기 <span class="badge green">시범 운영</span></h3>
+        <button type="button" class="btn btn-ghost btn-sm" id="btnOpenFeedback" onclick="openFeedback()">📝 건의함</button>
+      </div>
+      <div class="beta-gauge-title" id="betaGaugeTitle">🧪 베타테스터 1기 · 실운행 10콜 달성 게이지 (현재 <b id="betaGaugeCount">0/10</b>)</div>
+      <div class="beta-progress"><div class="beta-bar" id="betaGaugeBar"></div></div>
+      <div class="beta-note" id="betaGaugeNote">기간 내 실운행 10콜을 완료하면 <b>평생 출금 수수료 무료</b>! (단, 잦은 취소 페널티 기간에는 제외)</div>
+      <div class="beta-note" style="margin-top:6px;">🙏 시범 운영 초기라 콜이 적거나 오류가 있을 수 있어요. 불편한 점은 <b>📝 건의함</b>으로 비공개 접수해 주시면 바로 고치겠습니다.</div>
+      <div class="mobility-box">
+        <div class="beta-note">🛵 내 이동수단 <span id="mobilityNow" style="color:var(--mint); font-weight:800;">도보·대중교통</span> · 콜 카드에 표시돼요</div>
+        <div class="mobility-seg" id="mobilitySeg">
+          <button type="button" data-mob="walk" class="on" onclick="setMobility('walk')">🚶 도보·대중교통</button>
+          <button type="button" data-mob="kickboard" onclick="setMobility('kickboard')">🛴 전동킥보드·외발휠</button>
+        </div>
+      </div>
+    </div>
+
+      <!-- v60: 배차 · 운행 설정 (원터치/투터치 · TTS · 글자 크기 · 자동배차 대기 + 희망 도착지) -->
+      <div class="card" id="driveSettingCard">
+        <div class="card-head"><h3>⚙️ 배차 · 운행 설정</h3></div>
+        <div class="pen-line"><span>🚕 배차 방식</span>
+          <div class="mini-seg" id="dispatchModeSeg">
+            <button type="button" data-mode="one" class="on" onclick="chooseDispatchMode('one')">원터치</button>
+            <button type="button" data-mode="two" onclick="chooseDispatchMode('two')">투터치</button>
+          </div>
+        </div>
+        <div class="tiny" id="dispatchModeNote" style="margin:2px 0 8px;">원터치: 카드를 누르면 바로 배차돼요 · 투터치: 상세 확인 창에서 10초 안에 [이 오더 배차하기]를 눌러요.</div>
+
+        <div class="pen-line"><span>🔊 오더 음성 안내 (TTS)</span><button type="button" class="btn btn-ghost btn-sm" id="btnTts" onclick="toggleTts()">ON</button></div>
+        <div class="pen-line"><span>🔠 글자 크기</span><span class="tiny" id="fontSizeLabel">보통</span></div>
+        <input type="range" class="fs-range" id="fontSizeRange" min="0" max="2" step="1" value="0" oninput="setFontSize(this.value)" aria-label="글자 크기 조절" />
+        <div class="fs-scale"><span>보통</span><span>크게</span><span>아주 크게</span></div>
+
+        <div class="auto-box" id="autoBox">
+          <div class="auto-title">🤖 자동배차 대기</div>
+          <div class="pen-line"><span>일반 자동 <span class="tiny">— 조건 맞는 오더를 자동으로 배차</span></span><button type="button" class="btn btn-ghost btn-sm" id="btnAutoGeneral" onclick="toggleAuto('general')">OFF</button></div>
+          <div class="pen-line"><span>도착 자동 <span class="tiny">— 희망 도착지로 가는 오더만 자동 배차</span></span><button type="button" class="btn btn-ghost btn-sm" id="btnAutoArrive" onclick="toggleAuto('arrive')">OFF</button></div>
+          <div class="field" style="margin:8px 0 0;">
+            <label for="prefDestInput">🏁 희망 도착지 (예: 천안, 아산역)</label>
+            <div class="row">
+              <input class="input" id="prefDestInput" placeholder="예: 천안" value="" oninput="onPrefDestInput(this.value)" />
+              <button type="button" class="btn btn-primary btn-sm" style="flex-shrink:0;" id="btnPrefDestSave" onclick="savePrefDest()">저장</button>
+            </div>
+          </div>
+          <div class="tiny" id="prefDestNote" style="margin-top:6px;">희망 도착지를 저장하면 '도착 자동'이 이 지역으로 가는 오더를 먼저 잡아요.</div>
+        </div>
+      </div>
+
       <div class="card" id="penaltyCard">
         <div class="card-head"><h3>🛡️ 내 정보 / 패널티 현황</h3><span class="badge green" id="penaltyStateBadge">정상</span></div>
         <div class="pen-grid">
@@ -506,6 +822,7 @@
         <div class="pen-line"><span>💸 무료 출금 혜택 복구 일시</span><b id="penFreeUntil">제한 없음</b></div>
         <div class="tiny" style="margin-top:8px; line-height:1.6;">· 30초 이내 오터치: 하루 1회 페널티 면제(면제건도 오늘/주간 횟수에 포함)<br>· 누적 주 3회 단순 취소 → 주의 + 30분 콜 수락 제한<br>· (면제건 포함) 하루 3회 또는 주 7회 누적 → 7일간 콜 수락 금지 + 1개월간 무료 출금 혜택 제외(출금 건당 500원)<br>· <b style="color:var(--green);">손님 노쇼(연락두절)만 무패널티</b> — 운행 전 콜 카드의 [🚫 손님 노쇼(연락두절)] 버튼으로 1탭 신고</div>
       </div>
+
       <div class="card">
         <div class="card-head"><h3>🧭 내비게이션 설정</h3><span class="badge" id="navBadge">미설정</span></div>
         <div class="nav-pick-row" id="navPicker">
@@ -514,6 +831,7 @@
         </div>
         <div class="tiny" style="margin-top:6px;">처음 한 번만 고르면 이후 [🧭 길안내] 버튼이 선택한 내비 앱으로 바로 연결돼요. 여기서 언제든 바꿀 수 있어요.</div>
       </div>
+
       <div class="card">
         <div class="card-head"><h3>⚙️ 대기 · 알림 설정</h3></div>
         <div class="pen-line"><span>☀️ 화면 켜두기 (Wake Lock)</span><button type="button" class="btn btn-ghost btn-sm" id="btnWake2" onclick="toggleWakeLock()">OFF</button></div>
@@ -522,17 +840,54 @@
         <div class="pen-line"><span>🟢 출근 상태 (대기 ON/OFF)</span><button type="button" class="btn btn-ghost btn-sm" id="btnDuty2" onclick="toggleDuty()">출근 중</button></div>
         <div class="pen-line"><span>🧭 길안내 앱</span><span class="tiny" id="navAppLabel2">미설정</span></div>
         <div class="pen-line"><span>🚕 처음 3줄 안내</span><button type="button" class="btn btn-ghost btn-sm" id="btnOnboardAgain" onclick="showOnboardingAgain()">다시 보기</button></div>
+        <div class="pen-line"><span>📜 대리운전자 업무수칙 동의서 <span class="tiny" id="codeAgreeState">미동의</span></span><button type="button" class="btn btn-ghost btn-sm" id="btnCodeAgain" onclick="openCodeOverlay(true)">다시 보기</button></div>
       </div>
+
       <div class="card">
         <div class="card-head"><h3>👤 기사님 정보</h3></div>
         <div class="kv"><span class="k">이름 / 전화</span><span class="v" id="meNamePhone">-</span></div>
         <div class="kv"><span class="k">내 이동수단</span><span class="v" id="meMobility">-</span></div>
-        <div class="kv"><span class="k">앱 버전</span><span class="v">v59</span></div>
+        <div class="kv"><span class="k">앱 버전</span><span class="v">v60</span></div>
         <div class="spacer"></div>
         <button type="button" class="btn btn-danger" id="btnEndShift" onclick="endShift()">🔚 업무종료 (로그아웃 · 상태 초기화)</button>
       </div>
     </section>
   </section>
+</div>
+
+<!-- v60: 하단 고정 도크 (내 잔액 · 자동배차 상태 · 우선/대기 건수) -->
+<div class="drive-dock" id="driveDock" style="display:none;" aria-label="기사님 요약 상태">
+  <button type="button" class="dd-cell dd-btn" onclick="setTab('settle')"><span class="dd-k">내 잔액</span><b class="dd-v" id="dockBal">0원</b></button>
+  <button type="button" class="dd-cell dd-btn" onclick="setTab('me')"><span class="dd-k">자동배차</span><b class="dd-v" id="dockAutoTxt">꺼짐</b></button>
+  <button type="button" class="dd-cell dd-btn" onclick="setTab('calls')"><span class="dd-k">대기 · 우선</span><b class="dd-v" id="dockCountTxt">0 · 우선 0</b></button>
+</div>
+
+<!-- MODAL v60: 투터치 배차 상세 확인 (10초 카운트다운 · 취소) -->
+<div class="overlay" id="callDetailOverlay" onclick="if(event.target===this) closeCallDetail()">
+  <div class="sheet">
+    <div class="cd-top">
+      <span class="badge pending" id="cdBadge">대기 오더</span>
+      <span class="cd-timer">⏳ <b id="cdCountdown">10</b>초</span>
+    </div>
+    <h3 id="cdTitle">🚕 이 오더를 받으시겠어요?</h3>
+    <p class="s-sub" id="cdSub">10초 안에 [이 오더 배차하기]를 누르면 배차돼요 · 시간이 지나면 자동으로 닫혀요</p>
+    <div class="cd-grid" id="cdGrid"></div>
+    <div class="cd-bar"><i id="cdBarFill"></i></div>
+    <button type="button" class="btn btn-primary btn-lg" id="detailAcceptBtn" onclick="confirmCallDetail()">✅ 이 오더 배차하기</button>
+    <button type="button" class="btn btn-ghost" style="margin-top:8px;" id="detailCancelBtn" onclick="closeCallDetail()">취소</button>
+  </div>
+</div>
+
+<!-- MODAL v60: 대리운전자 업무수칙 동의서 (첫 접속 1회 · 메뉴에서 다시 보기) -->
+<div class="overlay" id="codeOverlay" onclick="if(event.target===this) closeCodeOverlay()">
+  <div class="sheet">
+    <h3>📜 대리운전자 업무수칙 동의서</h3>
+    <p class="s-sub">왔다대리 기사님으로 활동하기 전에 꼭 지켜야 할 기본 수칙이에요. 첫 접속에 한 번 동의하면 다시 묻지 않아요.</p>
+    <div class="code-body" id="codeBody"></div>
+    <label class="code-agree-line" id="codeAgreeLine"><input type="checkbox" id="codeAgreeChk" /> 위 업무수칙을 읽고 지키겠습니다.</label>
+    <button type="button" class="btn btn-primary" id="codeAgreeBtn" onclick="agreeCode()">동의하고 시작하기</button>
+    <button type="button" class="btn btn-ghost" style="margin-top:8px;" onclick="closeCodeOverlay()">닫기</button>
+  </div>
 </div>
 
 <!-- MODAL: 📞 AI 상황실 연결 / 신고 (v55 → v56 AI 1차 응대 · 112) -->
@@ -670,7 +1025,7 @@
 
 <script>
 /* ============================================================
-   왔다대리 기사님 앱 (2026-12-29 · v59)
+   왔다대리 기사님 앱 (2026-12-29 · v60)
    · OLED 리얼 블랙 테마 · 베타테스터 1기 10콜 게이지 · 이동수단 설정
    · 비공개 건의함 · AI 상황실 1차 응대 · 112 긴급 신고 증거 패키지
    · v57: 역할별 PWA 매니페스트 · 홈 화면 추가 유도 · 카카오톡 인앱 안내
@@ -678,6 +1033,8 @@
           · 손님 노쇼 무패널티 · 1탭 빠른 취소 · Wake Lock · 출근/퇴근 · 상태 복구 · 패널티 현황
    · v59: visibilitychange 복귀 0.5초 즉시 새 콜 재조회+알림 · 첫 접속 3줄 온보딩 · 내비 폴백 보강
           · 위치 핑(손님 300m 접근 알림) · 푸터(약관/개인정보/고객센터)
+   · v60: 5탭 콕핏(조회·배차·완료·정산·메뉴)+GPS 필 · 초압축 오더 리스트 · 원터치/투터치 · 자동배차 대기
+          · TTS 음성 안내 · 글자 크기 · 숨김/복구 · 업무수칙 동의서 · 정산 3단 서브탭 · 출금 빠른 금액
    · 같은 Supabase(watdaeri) DB · anon publishable 키 + wd_driver_* RPC
    * ============================================================ */
 const SB_URL = 'https://cqbdqdhttthebbntuore.supabase.co';
@@ -734,6 +1091,43 @@ const LS_SEEN_IDS = 'wd_driver_seen_pending_ids';
 let _visTimer = null;
 let _navLastReq = null;
 let _lastPingAt = 0;
+/* ---------- v60: 5탭 콕핏 · 배차 방식 · TTS · 글자 크기 · 자동배차 · 숨김 · 동의서 ---------- */
+const LS_DISPATCH_MODE = 'wd_driver_dispatch_mode';
+const LS_TTS = 'wd_driver_tts_on';
+const LS_FONT = 'wd_driver_font_size';
+const LS_HIDDEN = 'wd_driver_hidden_ids';
+const LS_DENSITY = 'wd_driver_density';
+const LS_AUTO_GENERAL = 'wd_driver_auto_general';
+const LS_AUTO_ARRIVE = 'wd_driver_auto_arrive';
+const LS_PREF_DEST = 'wd_driver_pref_dest';
+const LS_CODE = 'wd_driver_code_agreed';
+const FONT_LABELS = ['보통', '크게', '아주 크게'];
+const CODE_RULES_HTML = '<ol>' +
+  '<li><b>음주운전 절대 금지</b> — 운행 전·중 음주하지 않고, 술 냄새가 심하면 손님께 양해를 구하고 배차를 취소합니다.</li>' +
+  '<li><b>손님 확인</b> — 출발 전 손님 이름·목적지·요금을 확인하고, 요청 시 대리운전 자격증을 제시합니다.</li>' +
+  '<li><b>요금·경로 사전 합의</b> — 호출 요금과 경로를 출발 전에 합의하고, 무단 경유·추가 요금을 요구하지 않습니다.</li>' +
+  '<li><b>안전운전</b> — 속도 준수 · 안전벨트 착용 · 운행 중 통화 금지 · 손님 차량 내 흡연 금지.</li>' +
+  '<li><b>손님 물품·차량</b> — 전동킥보드·외발휠 등 이동수단은 차량에 적재·동승할 수 없습니다. 차량 내 물건을 확인합니다.</li>' +
+  '<li><b>개인정보 보호</b> — 손님 전화번호·주소·운행 내용을 촬영·유포하거나 외부에 공유하지 않습니다.</li>' +
+  '<li><b>긴급 상황</b> — 폭언·폭행·협박·사고가 나면 [📞 AI 상황실 · 112 긴급 신고]로 즉시 대응하고 증거를 남깁니다.</li>' +
+  '<li><b>취소 페널티</b> — 수락 후 30초 내 오터치 1일 1회 면제(면제건도 횟수 합산) · 단순 취소 주 3회 → 주의·30분 수락 제한 · 하루 3회 또는 주 7회 → 7일 수락 금지 + 1개월 무료 출금 혜택 제외. <b>손님 노쇼(연락두절)는 무패널티</b>.</li>' +
+  '</ol>';
+let DISPATCH_MODE = readLS(LS_DISPATCH_MODE, 'one') === 'two' ? 'two' : 'one';
+let TTS_ON = readLS(LS_TTS, '1') !== '0';
+let FONT_SIZE = Math.max(0, Math.min(2, Number(readLS(LS_FONT, '0')) || 0));
+let HIDDEN_IDS = readJSON(LS_HIDDEN, []);
+if (!Array.isArray(HIDDEN_IDS)) HIDDEN_IDS = [];
+let SHOW_HIDDEN = false;
+let DENSITY = readLS(LS_DENSITY, 'two') === 'one' ? 'one' : 'two';
+let AUTO_GENERAL = readLS(LS_AUTO_GENERAL, '0') === '1';
+let AUTO_ARRIVE = readLS(LS_AUTO_ARRIVE, '0') === '1';
+let PREF_DEST = readLS(LS_PREF_DEST, '');
+let CODE_AGREED = readLS(LS_CODE, '0') === '1';
+let _detailCallId = null, _detailTimer = null, _detailLeft = 0;
+let _autoBusy = false, _autoTried = {};
+let _ledgerPeriod = 'today', _ledgerType = 'all';
+let _settleSub = 'daily';
+let _payoutOpen = false;
 const RADIUS_OPTS = [['all', '전체'], ['0.5', '0.5'], ['1', '1'], ['2', '2'], ['3', '3'], ['4', '4'], ['5', '5'], ['6', '6'], ['7', '7'], ['8', '8'], ['9', '9'], ['10', '10'], ['15', '15'], ['20', '20']];
 const MANUAL_POSITIONS = [
   { name: '서울 강남구', lat: 37.4979, lon: 127.0276 },
@@ -753,7 +1147,7 @@ const MANUAL_POSITIONS = [
 ];
 let RADIUS = readLS(LS_RADIUS, 'all');
 if (RADIUS !== 'all' && !isFinite(Number(RADIUS))) RADIUS = 'all';
-let SORT = readLS(LS_SORT, 'new') === 'near' ? 'near' : 'new';
+let SORT = (function () { var v = readLS(LS_SORT, 'new'); return (v === 'near' || v === 'fare') ? v : 'new'; })();
 let NAV_APP = readLS(LS_NAVAPP, '');
 if (NAV_APP !== 'kakao' && NAV_APP !== 'tmap') NAV_APP = '';
 let WANT_WAKE = readLS(LS_WAKE, '0') === '1';
@@ -1528,8 +1922,10 @@ async function enterApp() {
   try { if (window.wdPwaRefresh) window.wdPwaRefresh(); } catch (e) {}
   _seenPendingIds = null;
   try { restoreUiPrefs(); } catch (e) {}
+  try { restoreV60Prefs(); } catch (e) {}
   try { renderOnboarding(); } catch (e) {}
   await refreshAll();
+  try { maybeShowCodeGate(); } catch (e) {}
   clearInterval(pollTimer); clearInterval(syncTimer);
   // v54: 어느 탭에 있어도 대기 콜을 계속 확인 · v58: 퇴근(휴식) OFF 면 새 콜 폴링/알림 중단
   pollTimer = setInterval(() => { if (D && ONDUTY) refreshPending(); }, 7000);
@@ -1561,23 +1957,30 @@ async function refreshPending(forceNotify) {
     const ids = PENDING.map(c => String(c.id));
     // v59: 메모리 또는 저장된 '본 콜 목록' 기준으로 미확인 새 콜 감지 · visibilitychange 복귀(forceNotify)면 강제 알림
     const prevSeen = _seenPendingIds || loadSeenPendingIds();
+    let freshCalls = [];
     if (prevSeen !== null || forceNotify) {
       const seenSet = prevSeen || [];
       const fresh = ids.filter(id => seenSet.indexOf(id) < 0);
       if (fresh.length) {
         NEW_IDS = fresh;
+        freshCalls = PENDING.filter(function (c) { return fresh.indexOf(String(c.id)) >= 0 && HIDDEN_IDS.indexOf(String(c.id)) < 0; });
         toast('🔔 새 콜이 들어왔어요! (' + fresh.length + '건)');
         beepNewCall(!!forceNotify);
       }
     }
     _seenPendingIds = ids;
     saveSeenPendingIds(ids);
+    // v60: 사라진 오더는 숨김 목록에서도 정리 · 새 오더 음성 안내(TTS)
+    try { pruneHiddenIds(ids); } catch (e) {}
+    try { if (freshCalls.length) speakCall(freshCalls[0]); } catch (e) {}
   }
   else if (r && r.offline) { OFFLINE = true; }
   renderNetBanner();
   renderPenaltyBanner();
   renderPenaltyCard();
   renderPending();
+  // v60: 자동배차 대기 — 조건에 맞는 오더가 있으면 자동으로 배차
+  try { tryAutoDispatch(); } catch (e) {}
 }
 
 let NEW_IDS = [];
@@ -1611,6 +2014,16 @@ function renderAll() {
   renderMine();
   renderSettles();
   renderPayout();
+  // v60
+  try { renderDone(); } catch (e) {}
+  try { renderDaily(); } catch (e) {}
+  try { renderLedger(); } catch (e) {}
+  try { renderCodeState(); } catch (e) {}
+  try { renderDock(); } catch (e) {}
+  try { renderAutoUI(); } catch (e) {}
+  try { renderTtsUI(); } catch (e) {}
+  try { renderDispatchModeUI(); } catch (e) {}
+  try { renderHiddenPanel(); } catch (e) {}
 }
 
 function renderHeader() {
@@ -1624,6 +2037,7 @@ function renderHeader() {
   $('drvBal').textContent = won(d.bal || 0);
   const pend = (INFO && INFO.pending_payout_total) || 0;
   $('drvBalSub').innerHTML = '수수료 20% · 건당 보험료 ' + won((INFO && INFO.settings && INFO.settings.ins_fee_per_call) || 1200) + ' (기사 부담)' + (pend > 0 ? ' · 출금 대기 ' + won(pend) : '');
+  try { renderDock(); } catch (e) {}
 }
 
 function payLabel(p) { return p === 'card' ? '카드' : '현금'; }
@@ -1742,6 +2156,7 @@ function renderGpsUI() {
   const needBanner = !MY_POS || MY_POS.manual || GPS_STATE === 'denied' || GPS_STATE === 'off';
   if (banner) banner.style.display = needBanner ? 'block' : 'none';
   const gpsTxt = $('gpsNowLine');
+  if (gpsTxt) gpsTxt.style.display = (MY_POS && !MY_POS.manual) ? 'none' : 'block';
   if (gpsTxt) {
     if (MY_POS && MY_POS.manual) gpsTxt.textContent = '📍 기준 위치(수동): ' + (MY_POS.label || '선택한 동네') + ' · ' + Number(MY_POS.lat).toFixed(3) + ', ' + Number(MY_POS.lon).toFixed(3);
     else if (MY_POS) gpsTxt.textContent = '📍 내 GPS 위치 사용 중' + (MY_POS.acc ? ' (±' + Math.round(MY_POS.acc) + 'm)' : '') + (GPS_STATE === 'ok' ? ' · 1초마다 갱신' : '');
@@ -1750,7 +2165,11 @@ function renderGpsUI() {
     else gpsTxt.textContent = '📍 내 위치 확인 중…';
   }
   const mt = $('myPosTxt');
-  if (mt) mt.textContent = MY_POS ? ('기준 위치 ' + (MY_POS.manual ? (MY_POS.label || '수동') : 'GPS') + ' · ' + Number(MY_POS.lat).toFixed(3) + ', ' + Number(MY_POS.lon).toFixed(3)) : '기준 위치 없음 — 거리 계산 전';
+  if (mt) {
+    if (MY_POS) mt.textContent = '📍 ' + dongLabelForPos() + (MY_POS.manual ? ' · 수동' : (MY_POS.acc ? ' · ±' + Math.round(MY_POS.acc) + 'm' : '')) + (MY_POS.manual ? '' : ' · 1초 갱신');
+    else mt.textContent = '📍 위치 꺼짐 — 위치를 켜면 거리·반경이 보여요';
+  }
+  try { renderGpsPill(); } catch (e) {}
   renderRadiusChips();
 }
 function renderRadiusChips() {
@@ -1769,7 +2188,7 @@ function setRadius(v) {
   else toast(RADIUS === 'all' ? '반경: 전체 콜' : '반경 ' + RADIUS + 'km 이내 콜만 보여드려요');
 }
 function setSort(v) {
-  SORT = (v === 'near') ? 'near' : 'new';
+  SORT = (v === 'near' || v === 'fare') ? v : 'new';
   writeLS(LS_SORT, SORT);
   try { document.querySelectorAll('#sortSeg button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-sort') === SORT); }); } catch (e) {}
   refreshPendingDynamic();
@@ -1787,21 +2206,23 @@ function refreshMineDist() {
 function refreshPendingDynamic() {
   try { refreshMineDist(); } catch (e) {}
   const box = $('pendingList'); if (!box || typeof box.querySelectorAll !== 'function') return;
-  const cards = Array.prototype.slice.call(box.querySelectorAll('.call-card[data-call]'));
+  const cards = Array.prototype.slice.call(box.querySelectorAll('.qcall[data-call]'));
   if (!cards.length) { const cnt0 = $('pendingCount'); if (cnt0 && !PENDING.length) cnt0.textContent = '0건'; return; }
   const eff = effectiveRadiusKm();
-  const items = []; let shown = 0;
+  const items = []; let shown = 0, pri = 0;
   cards.forEach(function (el) {
     const id = el.getAttribute('data-call');
     const c = PENDING.find(function (x) { return String(x.id) === String(id); });
     if (!c) { el.style.display = 'none'; return; }
     const km = distanceToCall(c);
-    const dEl = el.querySelector('[data-dist]'); if (dEl) dEl.textContent = fmtKm(km);
-    const ok = !(eff > 0) || (km != null && km <= eff);
+    const dEl = el.querySelector('[data-dist]'); if (dEl) dEl.textContent = (km == null) ? '—' : km.toFixed(1);
+    const hidden = HIDDEN_IDS.indexOf(String(id)) >= 0;
+    const ok = (!hidden || SHOW_HIDDEN) && (!(eff > 0) || (km != null && km <= eff));
     el.style.display = ok ? '' : 'none';
-    if (ok) shown++;
+    if (ok && !hidden) shown++;
+    if (ok && !hidden && isPriorityCall(c)) pri++;
     const ts = c.requested_at ? new Date(c.requested_at).getTime() : 0;
-    items.push({ el: el, km: km, ts: ts });
+    items.push({ el: el, km: km, ts: ts, fare: Number(c.fare || 0) });
   });
   items.sort(function (a, b) {
     if (SORT === 'near') {
@@ -1810,49 +2231,127 @@ function refreshPendingDynamic() {
       if (a.km !== b.km) return a.km - b.km;
       return b.ts - a.ts;
     }
+    if (SORT === 'fare') {
+      if (a.fare !== b.fare) return b.fare - a.fare;
+      return b.ts - a.ts;
+    }
     return b.ts - a.ts;
   });
   items.forEach(function (it) { box.appendChild(it.el); });
   const cnt = $('pendingCount');
   if (cnt) cnt.textContent = eff > 0 ? (shown + '건 / 전체 ' + PENDING.length + '건') : (PENDING.length + '건');
+  try { renderHiddenPanel(); } catch (e) {}
+  try { renderDock(); } catch (e) {}
 }
 
+/* --- v60: 초압축 오더 리스트 (거리 | 결제·출발지 | 도착지 | 요금 · 흰색/우선 골드/숨김 회색) --- */
+function fareShort(f) {
+  var n = Number(f || 0);
+  if (n >= 1000) {
+    var k = n / 1000;
+    return (Math.abs(k - Math.round(k)) < 0.05 ? String(Math.round(k)) : k.toFixed(1)) + 'K';
+  }
+  return String(Math.round(n));
+}
+function isPriorityCall(c) { return !!(c && Number(c.boosted_fare || 0) > 0); }
+function pruneHiddenIds(ids) {
+  if (!HIDDEN_IDS.length) return;
+  const set = {}; (ids || []).forEach(function (id) { set[String(id)] = 1; });
+  const next = HIDDEN_IDS.filter(function (id) { return set[String(id)]; });
+  if (next.length !== HIDDEN_IDS.length) { HIDDEN_IDS = next; writeJSON(LS_HIDDEN, HIDDEN_IDS); try { renderHiddenPanel(); } catch (e) {} }
+}
+function hideCall(callId) {
+  const id = String(callId || ''); if (!id) return;
+  if (HIDDEN_IDS.indexOf(id) < 0) HIDDEN_IDS.push(id);
+  writeJSON(LS_HIDDEN, HIDDEN_IDS.slice(-50));
+  try { renderPending(); } catch (e) {}
+  toast('🙈 이 오더를 숨겼어요 · [숨김]에서 언제든 복구할 수 있어요');
+}
+function unhideCall(callId) {
+  const id = String(callId || '');
+  HIDDEN_IDS = HIDDEN_IDS.filter(function (x) { return String(x) !== id; });
+  writeJSON(LS_HIDDEN, HIDDEN_IDS);
+  try { renderPending(); } catch (e) {}
+  toast('✅ 숨긴 오더를 다시 보이게 했어요');
+}
+function restoreAllHidden() {
+  HIDDEN_IDS = []; writeJSON(LS_HIDDEN, []); SHOW_HIDDEN = false;
+  try { renderPending(); } catch (e) {}
+  toast('✅ 숨긴 오더를 모두 복구했어요');
+}
+function toggleHiddenPanel() {
+  SHOW_HIDDEN = !SHOW_HIDDEN;
+  try { renderPending(); } catch (e) {}
+}
+function renderHiddenPanel() {
+  const panel = $('hiddenPanel'), list = $('hiddenList'), cnt = $('hiddenCount');
+  if (cnt) cnt.textContent = String(HIDDEN_IDS.length);
+  if (!panel || !list) return;
+  panel.style.display = SHOW_HIDDEN ? 'block' : 'none';
+  const chip = $('hiddenFilterChip'); if (chip) chip.classList.toggle('on', SHOW_HIDDEN);
+  if (!SHOW_HIDDEN) { list.innerHTML = ''; return; }
+  const hiddenCalls = PENDING.filter(function (c) { return HIDDEN_IDS.indexOf(String(c.id)) >= 0; });
+  if (!hiddenCalls.length) { list.innerHTML = '<div class="tiny" style="padding:4px 0;">숨긴 오더가 없어요</div>'; return; }
+  list.innerHTML = hiddenCalls.map(function (c) {
+    return '<div class="hp-row"><span class="grow">' + esc(c.from_addr || '가게') + ' → ' + esc(c.to_addr || '도착지') + ' · ' + won(c.fare) + '</span><button type="button" class="btn btn-ghost btn-sm" onclick="unhideCall(\'' + esc(c.id) + '\')">복구</button></div>';
+  }).join('');
+}
+function callRowHtml(c) {
+  const id = String(c.id);
+  const isNew = NEW_IDS.indexOf(id) >= 0;
+  const hidden = HIDDEN_IDS.indexOf(id) >= 0;
+  const priority = isPriorityCall(c);
+  const cls = 'qcall' + (isNew ? ' is-new' : '') + (priority ? ' is-priority' : '') + (hidden ? ' is-hidden' : '');
+  const km = distanceToCall(c);
+  const kmTxt = (km == null) ? '—' : km.toFixed(1);
+  const isCard = (c.pay_method === 'card');
+  const payCls = isCard ? 'card' : 'cash';
+  const payTxt = isCard ? '카드' : '현금';
+  const net = estNetFare(c);
+  const noKick = c.no_kickboard ? '<span class="mob-badge warn">🛴 킥보드·외발휠 없는 기사님 요청</span>' : '';
+  const boostTag = priority ? '<span class="qtag gold">⚡ 우선 +' + esc(fareShort(c.boosted_fare)) + '</span>' : '';
+  const newTag = isNew ? '<span class="qtag new">NEW</span>' : '';
+  const payTag = '<span class="qc-pay ' + payCls + '">' + payTxt + '</span>';
+  const shopName = (c.shop_name || c.shop_id || '');
+  const hideBtn = hidden
+    ? '<button type="button" class="qc-restore" onclick="event.stopPropagation();unhideCall(\'' + esc(id) + '\')">복구</button>'
+    : '<button type="button" class="qc-hide" aria-label="이 오더 숨기기" title="이 오더 숨기기" onclick="event.stopPropagation();hideCall(\'' + esc(id) + '\')">🙈</button>';
+  return '' +
+    '<div class="' + cls + '" data-call="' + esc(id) + '" data-accept="' + esc(id) + '" onclick="onCallRowTap(\'' + esc(id) + '\')" role="button" tabindex="0">' +
+      '<div class="qc-dist"><b data-dist>' + esc(kmTxt) + '</b><span>km</span></div>' +
+      '<div class="qc-mid">' +
+        '<div class="qc-line">' + payTag + '<span class="qc-from">' + esc(c.from_addr || '가게') + '</span><i class="qc-arrow">→</i><b class="qc-to">' + esc(c.to_addr || '도착지') + '</b></div>' +
+        '<div class="qc-sub">' + boostTag + newTag + (shopName ? '<span class="qc-shop">🏪 ' + esc(shopName) + '</span>' : '') + '<span class="qc-time">' + esc(fmtKst(c.requested_at)) + '</span><span class="mob-badge">' + mobilityLabel(mobilityType()) + '</span>' + noKick + '</div>' +
+      '</div>' +
+      '<div class="qc-right">' +
+        '<div class="qc-fare">' + esc(fareShort(c.fare)) + '</div>' +
+        '<div class="qc-net">실수령 ' + esc(fareShort(net)) + '</div>' +
+        hideBtn +
+      '</div>' +
+    '</div>';
+}
 function renderPending() {
   const box = $('pendingList'); if (!box) return;
-  $('pendingCount').textContent = PENDING.length + '건';
+  const pcEl = $('pendingCount');
+  if (pcEl) pcEl.textContent = PENDING.length + '건';
+  try { renderHiddenPanel(); } catch (e) {}
+  try { renderDock(); } catch (e) {}
   if (!PENDING.length) {
-    box.innerHTML = '<div class="empty">지금은 대기 중인 콜이 없어요.<br>' + (ONDUTY ? '새 콜이 들어오면 자동으로 새로고침돼요.' : '🌙 퇴근(휴식) 중이에요 — [출근]을 누르면 새 콜을 다시 받아요.') + '</div>';
+    box.innerHTML = '<div class="empty">지금은 받을 수 있는 오더가 없어요.<br>' + (ONDUTY ? '새 오더가 들어오면 자동으로 새로고침돼요.' : '🌙 퇴근(휴식) 중이에요 — [출근]을 누르면 새 오더를 다시 받아요.') + '</div>';
     return;
   }
-  box.innerHTML = PENDING.map(c => {
-    const isNew = NEW_IDS.indexOf(String(c.id)) >= 0;
-    return `
-      <div class="call-card${isNew ? ' is-new' : ''}" data-call="${esc(c.id)}">
-        <div class="call-top">
-          <div class="row" style="gap:5px; flex-wrap:wrap;"><span class="badge pending">대기</span>${vehicleBadgesHtml(c)}<span class="badge gray">${esc(callerLabel(c.caller_type))}</span></div>
-          <span class="tiny" style="margin:0">${fmtKst(c.requested_at)}</span>
-        </div>
-        <div class="call-summary">${summaryLineHtml(c)}</div>
-        <div class="call-route">🏪 ${esc(c.shop_name || c.shop_id || '가게')} <span style="color:var(--muted);">·</span> ${esc(c.from_addr || '가게')} <span style="color:var(--muted);">→</span> <span class="to">${esc(c.to_addr || '도착지')}</span></div>
-        <div class="call-meta">${esc(c.customer_phone ? '손님 연락처 ' + c.customer_phone + ' · ' : '')}${c.used_pt ? '손님 적립금 사용 ' + won(c.used_pt) + ' · ' : ''}현금 콜은 잔액(수수료+보험료)이 있어야 수락돼요.</div>
-        <div class="call-meta" style="margin-top:5px; display:flex; gap:6px; flex-wrap:wrap;"><span class="mob-badge">${mobilityLabel(mobilityType())}</span>${c.no_kickboard ? '<span class="mob-badge warn">🛴 킥보드·외발휠 없는 기사님 요청</span>' : ''}</div>
-        <div class="call-fare">${won(c.fare)}</div>
-        <div class="call-warn" id="warn-${esc(c.id)}"></div>
-        <div class="call-ok" id="ok-${esc(c.id)}"></div>
-        <div class="spacer"></div>
-        <button type="button" class="btn btn-primary" data-accept="${esc(c.id)}" onclick="acceptCall('${esc(c.id)}', this)">수락하기</button>
-      </div>`;
-  }).join('');
+  box.innerHTML = PENDING.map(callRowHtml).join('');
   refreshPendingDynamic();
 }
 
-async function acceptCall(callId, btn) {
-  if (!D) return;
+async function acceptCall(callId, btn, opts) {
+  if (!D) return false;
+  const isAuto = !!(opts && opts.auto);
   const warn = $('warn-' + callId), okBox = $('ok-' + callId);
   if (warn) { warn.style.display = 'none'; warn.textContent = ''; }
   if (okBox) { okBox.style.display = 'none'; okBox.textContent = ''; }
   const c = PENDING.find(x => String(x.id) === String(callId));
-  if (!c) { toast('이미 사라진 콜이에요'); await refreshAll(); return; }
+  if (!c) { toast('이미 사라진 오더예요'); await refreshAll(); return false; }
   if (btn) { btn.disabled = true; btn.textContent = '확인 중…'; }
   try {
     // 1) 현금 콜 수락 전 실제 잔액 체크 RPC (잔액 부족 시 수락 차단)
@@ -1860,16 +2359,16 @@ async function acceptCall(callId, btn) {
     if (chk && chk.ok === false && chk.error === 'need_topup') {
       if (warn) {
         warn.style.display = 'block';
-        warn.innerHTML = `🚫 <b>${esc(chk.message || '적립금을 채워주세요')}</b> (부족 ${won(chk.shortfall || 0)})<br><span style="font-weight:600; font-size:12px;">이 콜을 받으려면 잔액이 ${won(chk.required || 0)} 필요해요 · 내 잔액 ${won(chk.current_bal || 0)}<br>현금 콜을 받아 정산이 쌓이면 잔액이 늘어나요.</span>`;
+        warn.innerHTML = `🚫 <b>${esc(chk.message || '적립금을 채워주세요')}</b> (부족 ${won(chk.shortfall || 0)})<br><span style="font-weight:600; font-size:12px;">이 오더를 받으려면 잔액이 ${won(chk.required || 0)} 필요해요 · 내 잔액 ${won(chk.current_bal || 0)}<br>현금 오더를 받아 정산이 쌓이면 잔액이 늘어나요.</span>`;
       }
       toast((chk.message || '적립금을 채워주세요') + ' (부족 ' + won(chk.shortfall || 0) + ')', true);
-      return;
+      return false;
     }
-    if (!chk || chk.offline) { renderNetBanner(); toast('서버에 연결할 수 없어 수락하지 못했어요', true); return; }
+    if (!chk || chk.offline) { renderNetBanner(); toast('서버에 연결할 수 없어 수락하지 못했어요', true); return false; }
     if (chk && chk.ok === false && chk.error) {
-      toast(chk.message || '잔액 확인에 실패했어요', true); return;
+      toast(chk.message || '잔액 확인에 실패했어요', true); return false;
     }
-    // 2) 실제 콜 수락 (status → assigned, 기사님 기록)
+    // 2) 실제 오더 수락 (status → assigned, 기사님 기록)
     const r = await rpc('wd_driver_accept_call', { p_driver_id: D.id, p_call_id: c.id });
     if (!r || !r.ok) {
       if (r && r.error === 'need_topup') {
@@ -1877,14 +2376,16 @@ async function acceptCall(callId, btn) {
       }
       toast((r && (r.message || r.error)) || '수락하지 못했어요', true);
       await refreshAll();
-      return;
+      return false;
     }
     NEW_IDS = NEW_IDS.filter(x => String(x) !== String(callId));
     _lastPingAt = 0; try { pingLocationIfNeeded(); } catch (e) {}
-    if (okBox) { okBox.style.display = 'block'; okBox.textContent = '✅ 수락 완료! [내 콜 · 정산] 탭에서 [🧭 손님 계신 곳 길안내]로 출발하세요.'; }
-    toast('콜을 수락했어요! 🧭 손님 계신 곳 길안내를 누르세요');
+    if (okBox) { okBox.style.display = 'block'; okBox.textContent = '✅ 수락 완료! [배차] 탭에서 [🧭 손님 계신 곳 길안내]로 출발하세요.'; }
+    if (isAuto) toast('🤖 자동배차: ' + (c.from_addr || '가게') + ' → ' + (c.to_addr || '도착지') + ' 오더를 받았어요!');
+    else toast('오더를 받았어요! 🧭 [배차] 탭에서 손님 계신 곳 길안내를 누르세요');
     await refreshAll();
     setTab('mine');
+    return true;
   } finally {
     if (btn) { btn.disabled = false; btn.textContent = '수락하기'; }
   }
@@ -1965,7 +2466,7 @@ function renderMine() {
   const list = (INFO && Array.isArray(INFO.my_calls)) ? INFO.my_calls : [];
   $('myCallsCount').textContent = list.length + '건';
   const box = $('myCallsList');
-  if (!list.length) { box.innerHTML = '<div class="empty">수락한 콜이 없어요.<br>[대기 콜] 탭에서 콜을 수락하면 여기에 나와요.</div>'; renderLastSettle(); return; }
+  if (!list.length) { box.innerHTML = '<div class="empty">받은 오더가 없어요.<br>[조회] 탭에서 오더를 누르면 여기에 나와요.</div>'; renderLastSettle(); return; }
   const sorted = list.slice().sort(function (a, b) {
     const pa = callStage(a) === 'picked_up' ? 0 : 1, pb = callStage(b) === 'picked_up' ? 0 : 1;
     if (pa !== pb) return pa - pb;
@@ -2276,9 +2777,483 @@ function restoreUiPrefs() {
   try { document.querySelectorAll('#sortSeg button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-sort') === SORT); }); } catch (e) {}
   renderGpsUI();
   const savedTab = readLS(LS_TAB, 'calls');
-  setTab(['calls', 'mine', 'payout', 'me'].indexOf(savedTab) >= 0 ? savedTab : 'calls');
+  setTab(['calls', 'mine', 'done', 'settle', 'me'].indexOf(savedTab) >= 0 ? savedTab : 'calls');
   renderPenaltyCard();
   renderLastSettle();
+}
+
+/* ============================================================
+   v60: 기사님 실전 콕핏 — 5탭 · 숨김/복구 · 원터치/투터치 · 자동배차 대기
+        · TTS · 글자 크기 · 업무수칙 동의서 · 정산 3단 · 출금 빠른 금액
+   ============================================================ */
+function restoreV60Prefs() {
+  try { applyFontSize(); } catch (e) {}
+  try { applyDensity(); } catch (e) {}
+  try { renderDispatchModeUI(); } catch (e) {}
+  try { renderTtsUI(); } catch (e) {}
+  try { renderAutoUI(); } catch (e) {}
+  try { renderHiddenPanel(); } catch (e) {}
+  try { renderCodeState(); } catch (e) {}
+  try { renderDock(); } catch (e) {}
+}
+
+/* --- 📍 GPS 상태 필 · 동네 라벨 --- */
+function dongLabelForPos() {
+  if (!MY_POS) return '위치 꺼짐';
+  if (MY_POS.manual) return String(MY_POS.label || '수동 위치');
+  let best = null, bestKm = 999;
+  MANUAL_POSITIONS.forEach(function (p) {
+    const k = kmBetween(MY_POS.lat, MY_POS.lon, p.lat, p.lon);
+    if (k < bestKm) { bestKm = k; best = p; }
+  });
+  if (best) {
+    const nm = String(best.name || '').replace(/^(서울|경기|인천|충남|충북|대전|대구|부산|울산|세종|강원|전북|전남|경북|경남|제주)\s*/, '');
+    if (nm && bestKm <= 40) return nm + ' 근처';
+  }
+  return '내 위치';
+}
+function renderGpsPill() {
+  const pill = $('gpsPill'), txt = $('gpsPillTxt');
+  if (!pill) return;
+  const on = !!(MY_POS && !MY_POS.manual && GPS_STATE === 'ok');
+  pill.classList.toggle('on', on);
+  pill.classList.toggle('manual', !!(MY_POS && MY_POS.manual));
+  if (txt) txt.textContent = on ? 'GPS ON' : (MY_POS ? (MY_POS.manual ? 'GPS 수동' : 'GPS OFF') : 'GPS OFF');
+}
+function onGpsPillTap() {
+  if (MY_POS && !MY_POS.manual && GPS_STATE === 'ok') { toast('📍 GPS 켜짐 — 위치가 1초마다 갱신돼요'); return; }
+  enableGps();
+}
+
+/* --- 🙈 오더 숨김/복구 · 한줄/두줄 --- */
+function applyDensity() {
+  const list = $('pendingList'); if (list) list.classList.toggle('one-line', DENSITY === 'one');
+  const btn = $('densityBtn'); if (btn) btn.textContent = DENSITY === 'one' ? '한줄 보기' : '두줄 보기';
+}
+function toggleDensity() {
+  DENSITY = (DENSITY === 'one') ? 'two' : 'one';
+  writeLS(LS_DENSITY, DENSITY);
+  applyDensity();
+  toast(DENSITY === 'one' ? '한줄 보기 — 한 화면에 더 많이 보여드려요' : '두줄 보기 — 가게·배지까지 자세히 보여드려요');
+}
+
+/* --- 🚕 원터치 / 투터치(10초 상세 확인) --- */
+function renderDispatchModeUI() {
+  try { document.querySelectorAll('#dispatchModeSeg button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-mode') === DISPATCH_MODE); }); } catch (e) {}
+  const note = $('dispatchModeNote');
+  if (note) note.textContent = DISPATCH_MODE === 'two'
+    ? '투터치: 카드를 누르면 상세 확인 창이 열려요 · 10초 안에 [이 오더 배차하기]를 눌러야 배차돼요.'
+    : '원터치: 카드를 누르면 바로 배차돼요 · 실수를 줄이려면 투터치를 골라 주세요.';
+}
+function chooseDispatchMode(m) {
+  DISPATCH_MODE = (m === 'two') ? 'two' : 'one';
+  writeLS(LS_DISPATCH_MODE, DISPATCH_MODE);
+  renderDispatchModeUI();
+  toast(DISPATCH_MODE === 'two' ? '🚕 투터치 배차 — 상세 확인 창(10초)에서 배차해요' : '⚡ 원터치 배차 — 카드를 누르면 바로 배차돼요');
+}
+function onCallRowTap(callId) {
+  if (!D) return;
+  const c = PENDING.find(function (x) { return String(x.id) === String(callId); });
+  if (!c) { toast('이미 사라진 오더예요'); return; }
+  if (DISPATCH_MODE === 'two') { openCallDetail(callId); return; }
+  acceptCall(callId, null);
+}
+function renderCallDetail() {
+  const c = PENDING.find(function (x) { return String(x.id) === String(_detailCallId); });
+  if (!c) return;
+  const km = distanceToCall(c);
+  const net = estNetFare(c);
+  const grid = $('cdGrid');
+  if (grid) {
+    const rows = [];
+    if (c.shop_name) rows.push(['가게', c.shop_name]);
+    rows.push(['출발지', c.from_addr || '가게']);
+    rows.push(['도착지', c.to_addr || '도착지']);
+    rows.push(['요금', won(c.fare) + (isPriorityCall(c) ? ' (⚡ 우선 +' + won(c.boosted_fare) + ')' : '')]);
+    rows.push(['결제', payLabel(c.pay_method) + ' · ' + callerLabel(c.caller_type)]);
+    rows.push(['내 위치에서', fmtKm(km) + (opDistance(c) != null ? ' · 운행 ' + opDistance(c).toFixed(1).replace(/\.0$/, '') + 'km' : '')]);
+    rows.push(['실수령 예상', won(net)]);
+    rows.push(['손님 연락처', c.customer_phone || '번호 없음']);
+    if (c.no_kickboard) rows.push(['요청', '🛴 킥보드·외발휠 없는 기사님 요청']);
+    grid.innerHTML = rows.map(function (r) { return '<div class="cd-row"><span class="k">' + esc(r[0]) + '</span><b class="v">' + esc(r[1]) + '</b></div>'; }).join('');
+  }
+  const badge = $('cdBadge'); if (badge) badge.textContent = isPriorityCall(c) ? '⚡ 우선 오더' : '대기 오더';
+  const title = $('cdTitle'); if (title) title.textContent = '🚕 이 오더를 받으시겠어요?';
+  const sub = $('cdSub'); if (sub) sub.textContent = '10초 안에 [이 오더 배차하기]를 누르면 배차돼요 · 시간이 지나면 자동으로 닫혀요';
+}
+function openCallDetail(callId) {
+  _detailCallId = String(callId || '');
+  renderCallDetail();
+  if (!_detailCallId) return;
+  _detailLeft = 10;
+  const cd = $('cdCountdown'); if (cd) cd.textContent = String(_detailLeft);
+  const fill = $('cdBarFill'); if (fill) fill.style.width = '100%';
+  const ov = $('callDetailOverlay'); if (ov) ov.classList.add('show');
+  clearInterval(_detailTimer);
+  _detailTimer = setInterval(function () {
+    _detailLeft -= 1;
+    const n = $('cdCountdown'); if (n) n.textContent = String(Math.max(0, _detailLeft));
+    const f = $('cdBarFill'); if (f) f.style.width = Math.max(0, (_detailLeft / 10) * 100) + '%';
+    if (_detailLeft <= 0) { closeCallDetail(); toast('⏱️ 시간이 지나 상세 확인 창을 닫았어요 — 오더는 그대로 남아 있어요'); }
+  }, 1000);
+}
+function closeCallDetail() {
+  clearInterval(_detailTimer); _detailTimer = null; _detailCallId = null;
+  const ov = $('callDetailOverlay'); if (ov) ov.classList.remove('show');
+}
+function confirmCallDetail() {
+  const id = _detailCallId;
+  if (!id) return;
+  closeCallDetail();
+  acceptCall(id, null);
+}
+
+/* --- 🔊 오더 음성 안내 (Web Speech TTS) --- */
+function renderTtsUI() {
+  const b = $('btnTts'); if (b) { b.textContent = TTS_ON ? 'ON' : 'OFF'; b.className = 'btn btn-ghost btn-sm'; b.style.color = TTS_ON ? 'var(--green)' : 'var(--muted)'; }
+}
+function toggleTts() {
+  TTS_ON = !TTS_ON;
+  writeLS(LS_TTS, TTS_ON ? '1' : '0');
+  renderTtsUI();
+  toast(TTS_ON ? '🔊 오더 음성 안내 ON — 새 오더가 오면 소리로 알려드려요' : '🔇 오더 음성 안내 OFF');
+  if (TTS_ON) speakText('오더 음성 안내를 켰어요');
+}
+function speakText(text) {
+  if (!TTS_ON) return false;
+  const t = String(text || '').trim(); if (!t) return false;
+  try {
+    if (typeof window === 'undefined' || !window.speechSynthesis || typeof window.SpeechSynthesisUtterance === 'undefined') return false;
+    try { window.speechSynthesis.cancel(); } catch (e) {}
+    const u = new window.SpeechSynthesisUtterance(t);
+    u.lang = 'ko-KR'; u.rate = 1.05; u.pitch = 1.0;
+    try { const vs = window.speechSynthesis.getVoices() || []; const ko = vs.find(function (v) { return /ko/i.test(v.lang || ''); }); if (ko) u.voice = ko; } catch (e) {}
+    window.speechSynthesis.speak(u);
+    return true;
+  } catch (e) { return false; }
+}
+function fareSpeak(f) {
+  const n = Math.round(Number(f || 0));
+  const man = Math.floor(n / 10000), rem = n % 10000;
+  let out = '';
+  if (man) out += man + '만';
+  if (rem) out += (out ? ' ' : '') + rem.toLocaleString('ko-KR') + '원';
+  else if (man) out += '원';
+  return (out || '0원').trim();
+}
+function speakCall(c) {
+  if (!c || !TTS_ON) return false;
+  const km = distanceToCall(c);
+  const bits = [];
+  if (isPriorityCall(c)) bits.push('우선 오더');
+  bits.push('새 오더');
+  if (km != null) bits.push('거리 ' + km.toFixed(1) + '킬로');
+  bits.push((c.from_addr || '출발지') + '에서 ' + (c.to_addr || '도착지'));
+  bits.push('요금 ' + fareSpeak(c.fare));
+  return speakText(bits.join(', '));
+}
+
+/* --- 🔠 글자 크기 조절 (어르신 기사님) --- */
+function applyFontSize() {
+  try {
+    if (typeof document !== 'undefined' && document.body && document.body.classList) {
+      document.body.classList.remove('fs-mid', 'fs-big');
+      if (FONT_SIZE === 1) document.body.classList.add('fs-mid');
+      else if (FONT_SIZE >= 2) document.body.classList.add('fs-big');
+    }
+  } catch (e) {}
+  const r = $('fontSizeRange'); if (r) r.value = String(FONT_SIZE);
+  const l = $('fontSizeLabel'); if (l) l.textContent = FONT_LABELS[FONT_SIZE] || '보통';
+}
+function setFontSize(v) {
+  FONT_SIZE = Math.max(0, Math.min(2, Number(v) || 0));
+  writeLS(LS_FONT, String(FONT_SIZE));
+  applyFontSize();
+  toast('🔠 글자 크기: ' + (FONT_LABELS[FONT_SIZE] || '보통'));
+}
+
+/* --- 🤖 자동배차 대기 (일반 자동 / 도착 자동 + 희망 도착지) --- */
+function renderAutoUI() {
+  const bg = $('btnAutoGeneral'); if (bg) { bg.textContent = AUTO_GENERAL ? 'ON' : 'OFF'; bg.className = 'btn btn-sm ' + (AUTO_GENERAL ? 'btn-primary' : 'btn-ghost'); }
+  const ba = $('btnAutoArrive'); if (ba) { ba.textContent = AUTO_ARRIVE ? 'ON' : 'OFF'; ba.className = 'btn btn-sm ' + (AUTO_ARRIVE ? 'btn-primary' : 'btn-ghost'); }
+  const inp = $('prefDestInput');
+  if (inp && (typeof document === 'undefined' || document.activeElement !== inp) && inp.value !== PREF_DEST) inp.value = PREF_DEST;
+  const note = $('prefDestNote');
+  if (note) note.innerHTML = PREF_DEST ? ('🏁 희망 도착지: <b style="color:var(--accent);">' + esc(PREF_DEST) + '</b> — 도착 자동이 이 지역으로 가는 오더를 먼저 잡아요.') : '희망 도착지를 저장하면 "도착 자동"이 이 지역으로 가는 오더를 먼저 잡아요.';
+  try { renderDock(); } catch (e) {}
+}
+function toggleAuto(kind) {
+  if (!D) return;
+  if (kind === 'general') { AUTO_GENERAL = !AUTO_GENERAL; writeLS(LS_AUTO_GENERAL, AUTO_GENERAL ? '1' : '0'); }
+  else { AUTO_ARRIVE = !AUTO_ARRIVE; writeLS(LS_AUTO_ARRIVE, AUTO_ARRIVE ? '1' : '0'); if (AUTO_ARRIVE && !PREF_DEST) toast('🏁 희망 도착지를 먼저 저장하면 도착 자동이 더 정확해요'); }
+  _autoTried = {};
+  renderAutoUI();
+  toast(kind === 'general' ? (AUTO_GENERAL ? '🤖 일반 자동배차 대기 ON — 조건 맞는 오더를 자동으로 배차해요' : '🤖 일반 자동배차 대기 OFF') : (AUTO_ARRIVE ? '🏁 도착 자동배차 ON — 희망 도착지로 가는 오더를 자동으로 배차해요' : '🏁 도착 자동배차 OFF'));
+  if (D) { try { tryAutoDispatch(); } catch (e) {} }
+}
+function onPrefDestInput(v) { PREF_DEST = String(v == null ? '' : v).trim(); }
+function savePrefDest() {
+  const inp = $('prefDestInput'); if (inp) PREF_DEST = String(inp.value || '').trim();
+  writeLS(LS_PREF_DEST, PREF_DEST);
+  renderAutoUI();
+  toast(PREF_DEST ? ('🏁 희망 도착지 저장: ' + PREF_DEST) : '🏁 희망 도착지를 비웠어요');
+}
+function autoPickCandidate() {
+  if (!D || !ONDUTY) return null;
+  if (!AUTO_GENERAL && !AUTO_ARRIVE) return null;
+  if (PENALTY && PENALTY.accept_blocked_until && new Date(PENALTY.accept_blocked_until).getTime() > Date.now()) return null;
+  const my = (INFO && Array.isArray(INFO.my_calls)) ? INFO.my_calls : [];
+  if (my.length >= 3) return null;
+  const eff = effectiveRadiusKm();
+  const pool = PENDING.filter(function (c) {
+    if (!c || !c.id) return false;
+    const id = String(c.id);
+    if (HIDDEN_IDS.indexOf(id) >= 0) return false;
+    if (_autoTried[id]) return false;
+    const km = distanceToCall(c);
+    if (eff > 0 && (km == null || km > eff)) return false;
+    return true;
+  });
+  if (!pool.length) return null;
+  const pref = String(PREF_DEST || '').trim().toLowerCase();
+  const hitsPref = function (c) { return pref && String(c.to_addr || '').toLowerCase().indexOf(pref) >= 0; };
+  const byNear = function (a, b) {
+    const ka = distanceToCall(a), kb = distanceToCall(b);
+    if (ka == null && kb == null) return new Date(b.requested_at || 0).getTime() - new Date(a.requested_at || 0).getTime();
+    if (ka == null) return 1; if (kb == null) return -1;
+    if (ka !== kb) return ka - kb;
+    return new Date(b.requested_at || 0).getTime() - new Date(a.requested_at || 0).getTime();
+  };
+  if (AUTO_ARRIVE && !AUTO_GENERAL) { const pp = pool.filter(hitsPref); return pp.length ? pp.sort(byNear)[0] : null; }
+  if (AUTO_GENERAL) { if (AUTO_ARRIVE) { const pp = pool.filter(hitsPref); if (pp.length) return pp.sort(byNear)[0]; } return pool.sort(byNear)[0]; }
+  return null;
+}
+function tryAutoDispatch() {
+  if (_autoBusy) return;
+  const c = autoPickCandidate(); if (!c || !c.id) return;
+  const id = String(c.id);
+  _autoTried[id] = Date.now();
+  _autoBusy = true;
+  try {
+    Promise.resolve(acceptCall(id, null, { auto: true })).then(function () { _autoBusy = false; }, function () { _autoBusy = false; });
+  } catch (e) { _autoBusy = false; }
+}
+
+/* --- 📜 대리운전자 업무수칙 동의서 --- */
+function codeAgreed() {
+  if (CODE_AGREED) return true;
+  return !!(INFO && INFO.code_agreed_at);
+}
+function renderCodeState() {
+  const el = $('codeAgreeState'); if (!el) return;
+  const at = (INFO && INFO.code_agreed_at) || null;
+  if (codeAgreed()) el.textContent = '동의 완료' + (at ? ' · ' + fmtKst(at) : '');
+  else el.textContent = '아직 동의 전';
+}
+function maybeShowCodeGate() {
+  renderCodeState();
+  if (!D || codeAgreed()) return;
+  openCodeOverlay(false);
+}
+function openCodeOverlay(readonly) {
+  const body = $('codeBody'); if (body) body.innerHTML = CODE_RULES_HTML;
+  const chk = $('codeAgreeChk'); if (chk) chk.checked = false;
+  const already = codeAgreed();
+  const ro = !!readonly || already;
+  const line = $('codeAgreeLine'); if (line) line.style.display = ro ? 'none' : 'flex';
+  const btn = $('codeAgreeBtn'); if (btn) btn.style.display = ro ? 'none' : 'inline-flex';
+  const ov = $('codeOverlay'); if (ov) ov.classList.add('show');
+}
+function closeCodeOverlay() {
+  const ov = $('codeOverlay'); if (ov) ov.classList.remove('show');
+  if (D && !codeAgreed()) toast('📜 업무수칙에 동의하면 오더를 받을 수 있어요', true);
+}
+function agreeCode() {
+  const chk = $('codeAgreeChk');
+  if (chk && !chk.checked) { toast('업무수칙을 읽고 동의 체크를 해 주세요', true); return; }
+  CODE_AGREED = true; writeLS(LS_CODE, '1');
+  if (D && D.id) {
+    try {
+      rpc('wd_driver_agree_code', { p_driver_id: D.id }).then(function (r) {
+        if (r && r.ok && INFO) { INFO.code_agreed_at = r.code_agreed_at || new Date().toISOString(); try { renderCodeState(); } catch (e) {} }
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  closeCodeOverlay();
+  renderCodeState();
+  toast('📜 업무수칙 동의 완료! 안전운행 부탁드려요');
+}
+
+/* --- 💰 정산 3단 서브탭 · 완료 탭 · 입출금 내역 --- */
+function kstDayKeyOf(ts) { const p = kstParts(ts); return p.year + '-' + p.month + '-' + p.day; }
+function todayKstKey() { return kstDayKeyOf(Date.now()); }
+function yesterdayKstKey() { return kstDayKeyOf(Date.now() - 24 * 3600 * 1000); }
+function renderSettleSub() {
+  ['daily', 'ledger', 'trips'].forEach(function (sub) { const el = $('sub-' + sub); if (el) el.hidden = (sub !== _settleSub); });
+  try { document.querySelectorAll('#settleSubtabs button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-sub') === _settleSub); }); } catch (e) {}
+  if (_settleSub === 'daily') { try { renderDaily(); } catch (e) {} }
+  if (_settleSub === 'ledger') { try { renderLedger(); } catch (e) {} }
+  if (_settleSub === 'trips') { try { renderSettles(); } catch (e) {} }
+}
+function setSettleSub(sub) {
+  if (['daily', 'ledger', 'trips'].indexOf(sub) < 0) return;
+  _settleSub = sub;
+  renderSettleSub();
+}
+function openPayout() {
+  _payoutOpen = true;
+  const main = $('settleMain'), pv = $('tab-payout');
+  if (main) main.hidden = true;
+  if (pv) pv.hidden = false;
+  TAB = 'settle'; writeLS(LS_TAB, 'settle');
+  try { document.querySelectorAll('#tabBar button').forEach(function (b) { b.classList.toggle('on', b.dataset.tab === 'settle'); }); } catch (e) {}
+  ['calls', 'mine', 'done', 'settle', 'me'].forEach(function (t) { const el = $('tab-' + t); if (el) el.hidden = (t !== 'settle'); });
+  try { renderPayout(); } catch (e) {}
+  try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {}
+}
+function closePayout() {
+  _payoutOpen = false;
+  const main = $('settleMain'), pv = $('tab-payout');
+  if (pv) pv.hidden = true;
+  if (main) main.hidden = false;
+}
+function payoutQuick(kind) {
+  const inp = $('poAmount'); if (!inp) return;
+  const st = (INFO && INFO.settings) || {};
+  const minP = Number(st.min_payout || window._payoutMin || 30000);
+  const d = (INFO && INFO.driver) || D || {};
+  const bal = Number(d.bal || 0);
+  const pend = Number((INFO && INFO.pending_payout_total) || 0);
+  const avail = Math.max(0, bal - pend);
+  if (avail < minP) { toast('출금 가능 금액이 최소 ' + won(minP) + '보다 적어요 (현재 ' + won(avail) + ')', true); return; }
+  const cur = Math.round(Number(String(inp.value || '').replace(/[^0-9]/g, '')) || 0);
+  let next, clampedMin = false;
+  if (kind === 'max') { next = Math.floor(avail / 1000) * 1000; if (next < minP) next = avail; }
+  else {
+    const base = (cur >= avail) ? 0 : cur;   // 이미 전액이 채워져 있으면 0부터 다시 쌓기
+    next = Math.min(avail, base + Number(kind || 0));
+    next = Math.floor(next / 1000) * 1000;
+    if (next < minP) { next = Math.min(avail, minP); clampedMin = true; }
+  }
+  if (next > avail) next = avail;
+  inp.value = String(next);
+  inp.dataset.touched = '1';
+  const note = $('quickAmtNote');
+  if (note) note.textContent = '신청 금액 ' + won(next) + ' · 출금 가능 ' + won(avail) + ' · 베타 1기 하루 1회 무료 출금';
+  toast('💸 신청 금액 ' + won(next) + (clampedMin ? ' (최소 ' + won(minP) + '으로 맞췄어요)' : ''));
+}
+function renderDaily() {
+  const list = (INFO && Array.isArray(INFO.settlements)) ? INFO.settlements : [];
+  const tk = todayKstKey();
+  const todays = list.filter(function (s) { return s && s.settled_at && kstDayKeyOf(s.settled_at) === tk; });
+  let fare = 0, comm = 0, ins = 0, net = 0;
+  todays.forEach(function (s) {
+    fare += Number(s.fare || 0) + Number(s.extra_fare || 0);
+    comm += Number(s.commission_amt || 0);
+    ins += Number(s.ins_fee || 0);
+    net += Number(s.driver_delta || 0);
+  });
+  const payouts = (INFO && Array.isArray(INFO.payouts)) ? INFO.payouts : [];
+  let pfee = 0;
+  payouts.forEach(function (p) { if (p && p.requested_at && kstDayKeyOf(p.requested_at) === tk) pfee += Number(p.fee || 0); });
+  const set = function (id, txt) { const el = $(id); if (el) el.textContent = txt; };
+  set('dstatCount', todays.length + '건');
+  set('dstatFare', won(fare));
+  set('dstatCommission', comm ? '−' + won(comm) : '0원');
+  set('dstatIns', ins ? '−' + won(ins) : '0원');
+  set('dstatPayoutFee', pfee ? '−' + won(pfee) : '0원');
+  set('dstatNet', won(net));
+  const db = $('dailyDateBadge');
+  if (db) { const p = kstParts(Date.now()); db.textContent = Number(p.month) + '월 ' + Number(p.day) + '일'; }
+}
+function ledgerEntries() {
+  const out = [];
+  ((INFO && INFO.settlements) || []).forEach(function (s) {
+    if (!s || !s.settled_at) return;
+    out.push({ kind: 'in', at: s.settled_at, title: (s.from_addr || '가게') + ' → ' + (s.to_addr || '도착지'),
+      sub: payLabel(s.pay_method) + ' ' + won(Number(s.fare || 0) + Number(s.extra_fare || 0)) + ' · 수수료 ' + won(s.commission_amt) + ' · 보험 ' + won(s.ins_fee),
+      amount: Number(s.driver_delta || 0) });
+  });
+  ((INFO && INFO.payouts) || []).forEach(function (p) {
+    if (!p || !p.requested_at) return;
+    const stMap = { requested: '신청', approved: '승인', paid: '입금완료', rejected: '반려' };
+    out.push({ kind: 'out', at: p.requested_at, title: '출금 신청 ' + won(p.amount),
+      sub: '실입금 ' + won(p.net_amount != null ? p.net_amount : (Number(p.amount || 0) - Number(p.fee || 0))) + (Number(p.fee || 0) > 0 ? ' · 수수료 ' + won(p.fee) : '') + (p.status ? ' · ' + (stMap[p.status] || p.status) : ''),
+      amount: -Number(p.amount || 0) });
+  });
+  return out.sort(function (a, b) { return new Date(b.at || 0).getTime() - new Date(a.at || 0).getTime(); });
+}
+function ledgerInPeriod(at, period) {
+  if (!at) return false;
+  const k = kstDayKeyOf(at);
+  if (period === 'today') return k === todayKstKey();
+  if (period === 'yesterday') return k === yesterdayKstKey();
+  const t = new Date(at).getTime(); if (!isFinite(t)) return false;
+  if (period === 'week') return t >= Date.now() - 7 * 24 * 3600 * 1000;
+  if (period === 'month') return t >= Date.now() - 30 * 24 * 3600 * 1000;
+  return true;
+}
+function renderLedger() {
+  const box = $('ledgerList'); if (!box) return;
+  const rows = ledgerEntries().filter(function (e) {
+    if (!ledgerInPeriod(e.at, _ledgerPeriod)) return false;
+    if (_ledgerType === 'in' && e.kind !== 'in') return false;
+    if (_ledgerType === 'out' && e.kind !== 'out') return false;
+    return true;
+  });
+  if (!rows.length) { box.innerHTML = '<div class="empty">이 기간의 입출금 내역이 없어요.</div>'; return; }
+  box.innerHTML = rows.map(function (e) {
+    return '<div class="kv ledger-row" style="align-items:flex-start;">' +
+      '<div class="grow"><div style="font-weight:800; font-size:13px;">' + (e.kind === 'in' ? '<span class="qtag pay green">입금</span> ' : '<span class="qtag pay card">출금</span> ') + esc(e.title) + '</div>' +
+      '<div class="tiny" style="margin-top:2px;">' + esc(fmtKst(e.at)) + ' · ' + esc(e.sub) + '</div></div>' +
+      '<div class="v" style="color:' + (e.amount >= 0 ? 'var(--green)' : '#ffb3b3') + '; white-space:nowrap;">' + signedWon(e.amount) + '</div></div>';
+  }).join('');
+}
+function setLedgerFilter(kind, v) {
+  if (kind === 'period') {
+    _ledgerPeriod = v;
+    try { document.querySelectorAll('#ledgerPeriod button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-p') === v); }); } catch (e) {}
+  } else {
+    _ledgerType = v;
+    try { document.querySelectorAll('#ledgerType button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-t') === v); }); } catch (e) {}
+  }
+  renderLedger();
+}
+function renderDone() {
+  const list = ((INFO && Array.isArray(INFO.settlements)) ? INFO.settlements : []).slice();
+  const box = $('doneList'), cnt = $('doneCount'), strip = $('doneSummaryStrip');
+  if (cnt) cnt.textContent = list.length + '건';
+  if (strip) {
+    const tk = todayKstKey();
+    let tc = 0, tf = 0, tn = 0;
+    list.forEach(function (s) { if (s && s.settled_at && kstDayKeyOf(s.settled_at) === tk) { tc++; tf += Number(s.fare || 0) + Number(s.extra_fare || 0); tn += Number(s.driver_delta || 0); } });
+    strip.innerHTML = '<span>오늘 완료 <b>' + tc + '건</b></span><span>운행료 <b>' + won(tf) + '</b></span><span>실수령 <b>' + won(tn) + '</b></span>';
+  }
+  if (!box) return;
+  if (!list.length) { box.innerHTML = '<div class="empty">아직 완료한 운행이 없어요.<br>운행을 마치고 [✅ 운행 완료]를 누르면 여기에 쌓여요.</div>'; return; }
+  box.innerHTML = list.map(function (s) {
+    const delta = Number(s.driver_delta || 0);
+    return '<div class="done-row" data-done="' + esc(s.id || '') + '">' +
+      '<div class="grow"><div class="dr-route">' + esc(s.from_addr || '가게') + ' <i>→</i> <b>' + esc(s.to_addr || '도착지') + '</b></div>' +
+      '<div class="tiny">' + esc(fmtKst(s.settled_at)) + ' · ' + esc(payLabel(s.pay_method)) + ' ' + won(Number(s.fare || 0) + Number(s.extra_fare || 0)) + ' · 수수료 ' + won(s.commission_amt) + ' · 보험 ' + won(s.ins_fee) + '</div></div>' +
+      '<div class="dr-net" style="color:' + (delta >= 0 ? 'var(--green)' : 'var(--red)') + ';">' + signedWon(delta) + '</div></div>';
+  }).join('');
+}
+
+/* --- 하단 고정 도크 (내 잔액 · 자동배차 상태 · 우선/대기 건수) --- */
+function renderDock() {
+  const dock = $('driveDock'); if (!dock) return;
+  dock.style.display = D ? 'flex' : 'none';
+  const d = (INFO && INFO.driver) || D || {};
+  const bal = $('dockBal'); if (bal) bal.textContent = won(d.bal || 0);
+  const at = $('dockAutoTxt');
+  if (at) { at.textContent = (AUTO_GENERAL || AUTO_ARRIVE) ? '대기중' : '꺼짐'; at.className = 'dd-v' + ((AUTO_GENERAL || AUTO_ARRIVE) ? ' green' : ''); }
+  const vis = PENDING.filter(function (c) { return HIDDEN_IDS.indexOf(String(c.id)) < 0; }).length;
+  const pri = PENDING.filter(function (c) { return isPriorityCall(c) && HIDDEN_IDS.indexOf(String(c.id)) < 0; }).length;
+  const cnt = $('dockCountTxt');
+  if (cnt) { cnt.textContent = vis + ' · 우선 ' + pri; cnt.className = 'dd-v' + (pri > 0 ? ' gold' : ''); }
+  const mine = (INFO && Array.isArray(INFO.my_calls)) ? INFO.my_calls.length : 0;
+  const dot = $('mineDot'); if (dot) dot.style.display = mine > 0 ? 'block' : 'none';
 }
 
 function renderSettles() {
@@ -2304,6 +3279,7 @@ function renderPayout() {
   const bal = Number(d.bal || 0);
   const pend = Number((INFO && INFO.pending_payout_total) || 0);
   const avail = Math.max(0, bal - pend);
+  window._payoutAvail = avail; window._payoutMin = Number(st.min_payout || 30000);
   $('poBal').textContent = won(bal);
   $('poPending').textContent = won(pend);
   $('poToday').textContent = (INFO && INFO.today_payout_count != null ? INFO.today_payout_count : 0) + '회 / 무료 ' + (st.daily_free_payout_limit != null ? st.daily_free_payout_limit : 1) + '회' + (PENALTY && PENALTY.free_payout_blocked ? ' (혜택 제외)' : '');
@@ -2379,13 +3355,18 @@ async function submitPayout() {
 
 /* ---------- tabs / events ---------- */
 function setTab(tab) {
-  if (['calls', 'mine', 'payout', 'me'].indexOf(tab) < 0) tab = 'calls';
+  if (tab === 'payout' || tab === 'settle-payout') { openPayout(); return; }
+  if (tab === 'menu') tab = 'me';
+  if (['calls', 'mine', 'done', 'settle', 'me'].indexOf(tab) < 0) tab = 'calls';
   TAB = tab;
   writeLS(LS_TAB, tab);   // v58: 보던 탭을 저장해 창을 닫았다 열어도 그대로 복구
   document.querySelectorAll('#tabBar button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
-  ['calls', 'mine', 'payout', 'me'].forEach(function (t) { const el = $('tab-' + t); if (el) el.hidden = (t !== tab); });
-  if (tab === 'me') { try { renderPenaltyCard(); } catch (e) {} }
+  ['calls', 'mine', 'done', 'settle', 'me'].forEach(function (t) { const el = $('tab-' + t); if (el) el.hidden = (t !== tab); });
+  if (tab === 'me') { try { renderPenaltyCard(); } catch (e) {} try { renderAutoUI(); } catch (e) {} try { renderCodeState(); } catch (e) {} }
   if (tab === 'mine') { try { renderLastSettle(); } catch (e) {} }
+  if (tab === 'settle') { try { closePayout(); } catch (e) {} try { renderSettleSub(); } catch (e) {} try { renderDaily(); renderLedger(); } catch (e) {} }
+  if (tab === 'done') { try { renderDone(); } catch (e) {} }
+  if (tab === 'calls') { try { refreshPendingDynamic(); } catch (e) {} }
 }
 
 function bind() {
@@ -2417,6 +3398,7 @@ async function boot() {
     renderTop();
     setAuthMode('login');
     try { buildManualPosSelect(); renderDutyUI(); renderNavAppUi(); } catch (e) {}
+    try { restoreV60Prefs(); } catch (e) {}
   }
 }
 try {

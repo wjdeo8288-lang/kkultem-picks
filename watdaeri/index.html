@@ -4,8 +4,8 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <title>왔다대리</title>
-  <meta name="watdaeri-version" content="v59" />
-  <!-- watdaeri v59 (2026-12-29): 비회원 전화번호 필수 · 만취 2터치 [🏠 집으로 가기] · 호출 화면 세로 압축(추가 옵션 접이식) · "왔다! 왔다!" 3단계 시그니처 알림음 · 선적립 제거 · 사장님 대신호출 연속 다건·테이블 칩·매장번호 폴백 · 직원용 대신호출 바로 열기 · 이용약관/개인정보/고객센터 푸터 -->
+  <meta name="watdaeri-version" content="v60" />
+  <!-- watdaeri v60 (2026-12-29): 요금 올리기(+2,000/+5,000 호출 전·대기 중) · 다른 사람 불러주기(탑승자 번호 p_customer_phone) · 배차 화면 예상 도착 시간·대리보험 가입 배지·기사 별점·간편 메시지 1탭 칩 · 운행 완료 영수증(거래확인증)·기사 별점/평가 태그 -->
   <link rel="manifest" href="manifest.webmanifest" />
   <meta name="theme-color" content="#FFD43B" />
   <link rel="icon" type="image/png" href="icon-192.png" />
@@ -470,6 +470,50 @@
     .wd-footer button { background: none; border: none; padding: 4px 3px; color: var(--muted); font-size: 11.5px; font-weight: 700; text-decoration: underline; cursor: pointer; }
     .wd-footer .sep { opacity: .5; }
     .legal-body { font-size: 12.5px; line-height: 1.7; color: var(--text); white-space: pre-wrap; word-break: keep-all; max-height: 50dvh; overflow-y: auto; background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 11px 12px; margin-bottom: 10px; }
+
+    /* ================= v60: 요금 올리기 · 다른 사람 불러주기 · 배차 안심 정보 · 간편 메시지 · 영수증/별점 ================= */
+    .fab-row { display: flex; align-items: center; gap: 6px; margin: 4px 0 8px; flex-wrap: wrap; }
+    .fab-row .fb-t { font-size: 12px; font-weight: 900; color: var(--accent); margin-right: 2px; white-space: nowrap; }
+    .fb-chip { min-height: 40px; padding: 6px 12px; border-radius: 999px; border: 1.5px solid rgba(255,212,59,0.5); background: rgba(255,212,59,0.10); color: var(--accent); font-size: 13px; font-weight: 900; cursor: pointer; white-space: nowrap; }
+    .fb-chip:active { transform: scale(0.97); }
+    .fb-chip.ghost { border-color: var(--line-2); background: transparent; color: var(--muted); }
+    .fb-note { width: 100%; font-size: 11.5px; color: var(--muted); font-weight: 700; margin-top: 1px; line-height: 1.45; }
+    .fb-note b { color: var(--accent); }
+    .book-other { margin: 0 0 6px; padding: 7px 11px; border-radius: 13px; background: rgba(255,255,255,0.035); border: 1px solid var(--line); }
+    .book-other .bo-toggle { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 900; color: var(--text); cursor: pointer; min-height: 26px; }
+    .book-other .bo-toggle input { width: 18px; height: 18px; accent-color: var(--accent); flex-shrink: 0; }
+    .book-other .bo-toggle .bo-sub { font-size: 11px; font-weight: 700; color: var(--muted); }
+    .book-other .bo-box { margin-top: 7px; }
+    .book-other .bo-box .tiny { margin-top: 5px; }
+    .book-other .bo-box .tiny b { color: var(--accent); }
+    .wait-quick-row { display: flex; gap: 8px; margin: 0 0 10px; }
+    .wait-quick-row .fb-chip { flex: 1; min-height: 48px; font-size: 14.5px; }
+    .dispatch-safe-row { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 10px; }
+    .safe-chip { display: inline-flex; align-items: center; gap: 5px; padding: 7px 10px; border-radius: 999px; font-size: 12px; font-weight: 900; background: rgba(56,211,159,0.12); border: 1px solid rgba(56,211,159,0.42); color: #b9f6dd; white-space: nowrap; }
+    .safe-chip.eta { background: rgba(255,212,59,0.12); border-color: rgba(255,212,59,0.45); color: var(--accent); }
+    .safe-chip.rate { background: rgba(255,255,255,0.05); border-color: var(--line-2); color: var(--text); }
+    .qm-wrap { background: var(--surface-2); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; margin-bottom: 10px; }
+    .qm-title { font-size: 12px; font-weight: 900; color: var(--muted); margin-bottom: 7px; line-height: 1.45; }
+    .qm-title span { font-weight: 700; opacity: .85; }
+    .qm-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+    .qm-chip { min-height: 40px; padding: 7px 11px; border-radius: 999px; border: 1px solid rgba(56,211,159,0.4); background: rgba(56,211,159,0.08); color: #d7ffe9; font-size: 12.5px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+    .qm-chip:active { transform: scale(0.97); }
+    .qm-car-row { display: flex; gap: 6px; margin-top: 8px; }
+    .qm-car-row .input { min-height: 42px; font-size: 13.5px; }
+    .qm-car-row .btn { width: auto; min-height: 42px; font-size: 13px; padding: 8px 12px; flex-shrink: 0; }
+    .rate-tags { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin: 0 0 14px; }
+    .rate-tag { min-height: 40px; padding: 7px 12px; border-radius: 999px; border: 1.5px solid var(--line-2); background: var(--surface-2); color: var(--muted); font-size: 12.5px; font-weight: 800; cursor: pointer; }
+    .rate-tag.on { border-color: var(--accent); color: var(--accent); background: rgba(255,212,59,0.10); }
+    .receipt-head { text-align: center; margin-bottom: 10px; }
+    .receipt-head .rh-brand { font-size: 11.5px; font-weight: 900; color: var(--accent); letter-spacing: .1em; }
+    .receipt-head h3 { margin: 3px 0 2px; font-size: 21px; font-weight: 900; }
+    .receipt-head .rh-no { font-size: 11.5px; color: var(--muted); }
+    .receipt-row { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-bottom: 1px dashed var(--line); font-size: 13px; }
+    .receipt-row .rk { color: var(--muted); flex-shrink: 0; }
+    .receipt-row .rv { font-weight: 800; text-align: right; }
+    .receipt-total { display: flex; justify-content: space-between; align-items: center; padding: 12px 0 4px; font-size: 15px; font-weight: 900; }
+    .receipt-total .rv { font-size: 22px; color: var(--accent); }
+    .receipt-foot { font-size: 11px; color: var(--muted); line-height: 1.55; margin-top: 10px; }
 </style>
 </head>
 <body class="landing">
@@ -624,12 +668,30 @@
             <input class="input" id="guestPhoneInput" type="tel" inputmode="tel" maxlength="13" placeholder="010-1234-5678" oninput="fmtGuestPhoneInput(this)" />
           </div>
 
+          <!-- v60: 다른 사람 불러주기 — 호출·결제는 내 번호, 기사님 연락은 탑승자 번호로 -->
+          <div class="book-other" id="bookOtherBox">
+            <label class="bo-toggle" for="bookOtherChk"><input type="checkbox" id="bookOtherChk" onchange="toggleBookOther(this.checked)" /> 👥 다른 사람 불러주기 <span class="bo-sub">탑승자 번호 따로</span></label>
+            <div class="bo-box" id="bookOtherFields" style="display:none;">
+              <input class="input" id="passengerPhoneInput" type="tel" inputmode="tel" maxlength="13" placeholder="탑승자 휴대폰 번호 (예: 010-1234-5678)" oninput="fmtPassengerPhoneInput(this)" />
+              <div class="tiny">기사님이 출발 전 <b>탑승자 번호</b>로 연락해요 · 호출·결제는 내 번호로 진행돼요.</div>
+            </div>
+          </div>
+
           <div class="fare-wrap">
             <span class="fare-label">예상 요금</span>
             <strong id="simpleFareText">20,000원</strong>
             <div id="fareConfirmLine">✓ 이 금액으로 확정된 요금이에요</div>
           </div>
           <div id="simpleFareBreak"></div>
+
+          <!-- v60: 호출 전 요금 올리기 — +2,000 / +5,000 원터치 -->
+          <div class="fab-row" id="fareBoostRow">
+            <span class="fb-t">🔥 요금 올리기</span>
+            <button type="button" class="fb-chip" id="quickBoost2k" onclick="quickBoostFare(2000)">+2,000원</button>
+            <button type="button" class="fb-chip" id="quickBoost5k" onclick="quickBoostFare(5000)">+5,000원</button>
+            <button type="button" class="fb-chip ghost" id="quickBoostReset" onclick="quickBoostFareReset()" style="display:none;">되돌리기</button>
+            <div class="fb-note" id="quickBoostNote" style="display:none;"></div>
+          </div>
 
           <!-- v59: 빠른배정·경유·차량정보·킥보드 옵션은 접이식 1줄로 정리 (첫 화면에 요금·결제·호출 버튼이 바로 보이게) -->
           <details class="call-extra" id="callExtraOptions">
@@ -842,7 +904,7 @@
           <button type="button" class="mini-mic" title="음성 입력" onclick="voiceFill('inquiryInput')"><svg class="v-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor" stroke="none"/><path d="M5 11a7 7 0 0 0 14 0"/><line x1="12" y1="18" x2="12" y2="21"/><line x1="9" y1="21" x2="15" y2="21"/></svg></button>
         </div>
         <button class="btn btn-ghost btn-sm" style="margin-top:8px" onclick="submitInquiry()">✉️ 문의 접수</button>
-          <a class="btn btn-ghost btn-sm" style="margin-top:8px; text-decoration:none;" href="https://wjdeo8288-lang.github.io/kkultem-picks/watdaeri/driver.html?v=59" target="_blank" rel="noopener">🚕 기사님이신가요? 기사님 앱(driver.html) 열기</a>
+          <a class="btn btn-ghost btn-sm" style="margin-top:8px; text-decoration:none;" href="https://wjdeo8288-lang.github.io/kkultem-picks/watdaeri/driver.html?v=60" target="_blank" rel="noopener">🚕 기사님이신가요? 기사님 앱(driver.html) 열기</a>
       </section>
 
         <div class="safety-note"><span aria-hidden="true">🚫</span><span><b>전동킥보드·외발휠 등 이동수단 적재 및 동승 불가</b> — 대리기사님 차량에는 사람만 탑승할 수 있어요.</span></div>
@@ -1448,6 +1510,11 @@
       </div>
 
       <div id="waitingBoostHint" style="font-size:13px; color:var(--muted); margin-bottom:8px; font-weight:800;">더 빨리 배정받고 싶으신가요?</div>
+      <!-- v60: 대기 중 요금 올리기 — +2,000 / +5,000 원터치 -->
+      <div class="wait-quick-row" id="waitQuickBoostRow">
+        <button type="button" class="fb-chip" id="waitBoost2k" onclick="waitingQuickBoost(2000)">+2,000원 올리기</button>
+        <button type="button" class="fb-chip" id="waitBoost5k" onclick="waitingQuickBoost(5000)">+5,000원 올리기</button>
+      </div>
       <div class="boost-box" id="boostBoxWait" style="text-align:left;">
         <div class="boost-head"><span class="bh-t">⚡ 빠른 배정</span><span class="bh-s">+1,000원 단위 · 누적 후 [적용]</span></div>
         <div class="boost-row">
@@ -1516,6 +1583,28 @@
       <!-- v59: 배차 완료 후 [📞 기사님 전화하기] 왕버튼 강조 -->
       <div id="dispatchNearNote" style="display:none; margin:0 0 10px; padding:10px 12px; border-radius:12px; background:rgba(56,211,159,0.14); border:1.5px solid rgba(56,211,159,0.55); color:#b9f6dd; font-size:14px; font-weight:900; text-align:center;"></div>
       <a id="dispatchCallLink" class="big-call-btn" href="#" style="display:none; margin-bottom:10px;">📞 기사님 전화하기</a>
+
+      <!-- v60: 배차 안심 정보 — 예상 도착 시간 · 대리운전 보험 가입 기사 배지 · 기사 별점 -->
+      <div class="dispatch-safe-row" id="dispatchSafeRow">
+        <span class="safe-chip eta" id="dispatchEtaChip">⏱️ 도착 시간 확인 중…</span>
+        <span class="safe-chip" id="dispatchInsChip" style="display:none;">🛡️ 대리운전 보험 가입 기사</span>
+        <span class="safe-chip rate" id="dispatchRateChip" style="display:none;"></span>
+      </div>
+
+      <!-- v60: 간편 메시지 1탭 칩 — 누르면 기사님께 문자 문구가 채워져요 -->
+      <div class="qm-wrap" id="quickMsgWrap">
+        <div class="qm-title">💬 간편 메시지 <span>— 누르면 기사님께 문자 문구가 채워져요</span></div>
+        <div class="qm-chips" id="quickMsgChips">
+          <button type="button" class="qm-chip" onclick="sendQuickMsg('3분 뒤 나가요')">3분 뒤 나가요</button>
+          <button type="button" class="qm-chip" onclick="sendQuickMsg('지하 1층 주차장이에요')">지하 1층 주차장이에요</button>
+          <button type="button" class="qm-chip" onclick="openCarNoMsg()">🚗 차량번호 적기</button>
+          <button type="button" class="qm-chip" onclick="sendQuickMsg('조금만 기다려 주세요')">조금만 기다려 주세요</button>
+        </div>
+        <div class="qm-car-row" id="qmCarRow" style="display:none;">
+          <input class="input" id="qmCarInput" maxlength="24" placeholder="예: 12가 3456 · 흰색 SUV" />
+          <button type="button" class="btn btn-primary" onclick="sendCarNoMsg()">전송</button>
+        </div>
+      </div>
 
       <div id="dispatchMapTitle" style="font-size:12px; font-weight:800; color:var(--green); margin:0 2px 6px;">🏪 기사님이 오는 곳</div>
       <div style="border-radius:16px; overflow:hidden; border:1px solid var(--line); margin-bottom:8px; background:#182130; min-height:200px;">
@@ -1633,8 +1722,14 @@
     <div class="sheet" style="text-align:center;">
       <div style="font-size:32px; margin:2px auto 8px;">⭐</div>
       <h3 id="rateDriverTitle" style="margin:0 0 6px;">기사님 어떠셨어요?</h3>
-      <p class="s-sub" style="margin-bottom:12px;">별을 눌러 평가해 주세요</p>
-      <div id="rateStars" style="display:flex; justify-content:center; gap:8px; font-size:38px; margin-bottom:16px;"></div>
+      <p class="s-sub" style="margin-bottom:12px;">별을 누르고, 좋았던 점이 있으면 함께 골라 주세요 (선택)</p>
+      <div id="rateStars" style="display:flex; justify-content:center; gap:8px; font-size:38px; margin-bottom:12px;"></div>
+      <div class="rate-tags" id="rateTags">
+        <button type="button" class="rate-tag" data-tag="친절해요" onclick="toggleRateTag(this)">👍 친절해요</button>
+        <button type="button" class="rate-tag" data-tag="안전운전" onclick="toggleRateTag(this)">🛡️ 안전운전</button>
+        <button type="button" class="rate-tag" data-tag="시간 정확" onclick="toggleRateTag(this)">⏱️ 시간 정확</button>
+        <button type="button" class="rate-tag" data-tag="차량 깨끗" onclick="toggleRateTag(this)">✨ 차량 깨끗</button>
+      </div>
       <button class="btn btn-primary" onclick="submitRating()">평가하고 완료</button>
     </div>
   </div>
@@ -1655,8 +1750,8 @@
           <button type="button" class="pwa-cta-later" onclick="wdPwaDismiss()">나중에</button>
         </div>
       </div>
-      <button type="button" class="btn btn-ghost" style="margin-bottom:8px;" onclick="showReceipt(window._lastReceiptId)">🧾 거래내역서 보기</button>
-      <button class="btn btn-primary" onclick="closeOverlays(); resetToLanding();">확인 (첫 화면으로)</button>
+      <button type="button" class="btn btn-primary" style="margin-bottom:8px;" onclick="showReceipt(window._lastReceiptId)">🧾 영수증(거래확인증) 보기</button>
+      <button class="btn btn-ghost" onclick="closeOverlays(); resetToLanding();">확인 (첫 화면으로)</button>
     </div>
   </div>
 
@@ -1788,7 +1883,8 @@
       myHome: 'daeri_my_home',
       myHomeCoords: 'daeri_my_home_coords',
       proxyQueue: 'daeri_proxy_queue',
-      wadSound: 'daeri_wad_sound'
+      wadSound: 'daeri_wad_sound',
+      passengerPhone: 'daeri_passenger_phone'
     };
     const won = (n) => Math.round(n).toLocaleString('ko-KR') + '원';
     const loadJSON = (k, fb) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch { return fb; } };
@@ -2086,6 +2182,7 @@
       stops: 0,
       noKickboard: localStorage.getItem('daeri_no_kickboard') === '1',
       guestPhone: localStorage.getItem('daeri_guest_phone') || '',
+      passengerPhone: localStorage.getItem('daeri_passenger_phone') || '',
       myHome: localStorage.getItem('daeri_my_home') || '',
       myHomeLat: null,
       myHomeLon: null,
@@ -2922,6 +3019,7 @@
       const boost = Math.max(0, Math.round(Number(state.boost || 0) / 1000) * 1000);
       const stops = Math.max(0, Math.min(2, Number(state.stops || 0))) * STOP_FEE;
       state.fare = base + boost + stops;
+      try { renderQuickBoostUI(); } catch (e) {}
     }
     // ===== v55: 빠른 배정 공통 컴포넌트 (호출 전 'call' · 대기 중 'wait' · 사장님 대신호출 'proxy') =====
     //   +1,000원 버튼을 여러 번 누르면 화면에서만 누적되고, [적용] → 확인 창을 눌러야 딱 1번 반영된다.
@@ -3242,6 +3340,154 @@
         return { lat: null, lon: null };
       }
       return { lat: Number(MAP_SHOP.lat), lon: Number(MAP_SHOP.lon) };
+    }
+
+
+    /* ============================================================
+       v60: 요금 올리기(+2,000/+5,000) · 다른 사람 불러주기(탑승자 번호)
+            · 배차 안심 정보(예상 도착 시간·대리보험 배지·기사 별점) · 간편 메시지
+            · 기사님 별점/평가 태그 · 영수증(거래확인증)
+       ============================================================ */
+    let _rateTags = [];
+
+    function fmtPassengerPhoneInput(el) {
+      const d = String(el.value || '').replace(/[^0-9]/g, '').slice(0, 11);
+      let out = d;
+      if (d.length > 3 && d.length <= 7) out = d.slice(0, 3) + '-' + d.slice(3);
+      else if (d.length > 7) out = d.slice(0, 3) + '-' + d.slice(3, 7) + '-' + d.slice(7);
+      el.value = out;
+    }
+    function toggleBookOther(on) {
+      const box = document.getElementById('bookOtherFields'); if (box) box.style.display = on ? 'block' : 'none';
+      const inp = document.getElementById('passengerPhoneInput');
+      if (!inp) return;
+      if (on && !inp.value) {
+        const sv = normPhone(state.passengerPhone || localStorage.getItem(K.passengerPhone) || '');
+        if (sv) inp.value = sv.length === 11 ? (sv.slice(0, 3) + '-' + sv.slice(3, 7) + '-' + sv.slice(7)) : sv;
+      }
+      if (!on) inp.value = '';
+      if (on) { try { inp.focus(); } catch (e) {} }
+    }
+    function resetBookOtherUI() {
+      const chk = document.getElementById('bookOtherChk'); if (chk) chk.checked = false;
+      const box = document.getElementById('bookOtherFields'); if (box) box.style.display = 'none';
+      const inp = document.getElementById('passengerPhoneInput'); if (inp) inp.value = '';
+    }
+
+    /* --- 🔥 요금 올리기 (호출 전) --- */
+    function quickBoostFare(delta) {
+      const add = Math.max(0, Math.round(Number(delta || 0) / 1000) * 1000);
+      if (!(add > 0)) return;
+      const cur = Number(state.boost || 0);
+      if (cur + add > 50000) { toast('요금 올리기는 최대 50,000원까지 가능해요'); return; }
+      state.boost = cur + add;
+      state.fareMode = 'fast';
+      recalcFare();
+      try { renderSplit(); } catch (e) {}
+      try { renderQuickBoostUI(); } catch (e) {}
+      toast('🔥 +' + won(add) + ' 올렸어요 · 지금 ' + won(state.fare));
+    }
+    function quickBoostFareReset() {
+      state.boost = 0; state.fareMode = 'cheap';
+      recalcFare();
+      try { renderSplit(); } catch (e) {}
+      try { renderQuickBoostUI(); } catch (e) {}
+      toast('요금 올리기를 되돌렸어요 · 기본 요금 ' + won(state.fare));
+    }
+    function renderQuickBoostUI() {
+      const b = Math.max(0, Number(state.boost || 0));
+      const note = document.getElementById('quickBoostNote');
+      const rst = document.getElementById('quickBoostReset');
+      if (note) {
+        note.style.display = b > 0 ? 'block' : 'none';
+        note.innerHTML = b > 0 ? ('🔥 지금 <b>+' + won(b) + '</b> 올림 · 기사님께 이 금액으로 보여요') : '';
+      }
+      if (rst) rst.style.display = b > 0 ? 'inline-flex' : 'none';
+    }
+
+    /* --- 🔥 요금 올리기 (대기 중 · 서버 wd_boost_call 에 즉시 반영) --- */
+    function waitingQuickBoost(delta) {
+      if (!pendingCall) return;
+      const add = Math.max(0, Math.round(Number(delta || 0) / 1000) * 1000);
+      if (!(add > 0)) return;
+      if ((Number(pendingCall.boosted || 0) + add) > 50000) { toast('요금 올리기는 최대 50,000원까지 가능해요'); return; }
+      applyWaitingBoost(add);
+    }
+
+    /* --- 🛡️ 배차 안심 정보: 예상 도착 시간 · 대리보험 가입 기사 배지 · 기사 별점 --- */
+    function renderDispatchSafety(d) {
+      d = d || {};
+      const etaChip = document.getElementById('dispatchEtaChip');
+      const insChip = document.getElementById('dispatchInsChip');
+      const rateChip = document.getElementById('dispatchRateChip');
+      const dm = (d.distM != null && isFinite(Number(d.distM))) ? Math.max(0, Math.round(Number(d.distM))) : null;
+      const eta = (d.etaMin != null && isFinite(Number(d.etaMin))) ? Math.max(1, Math.round(Number(d.etaMin)))
+        : (dm != null ? Math.max(1, Math.round(dm / 250)) : null);
+      if (etaChip) {
+        if (dm != null && dm <= 120) etaChip.textContent = '⏱️ 거의 다 왔어요 (' + dm + 'm)';
+        else if (eta != null) etaChip.textContent = '⏱️ 약 ' + eta + '분 후 도착' + (dm != null ? ' (' + (dm >= 1000 ? (Math.round(dm / 100) / 10) + 'km' : dm + 'm') + ')' : '');
+        else etaChip.textContent = '⏱️ 도착 시간 확인 중…';
+      }
+      if (insChip) {
+        if (d.insured) { insChip.style.display = 'inline-flex'; insChip.textContent = '🛡️ 대리운전 보험 가입 기사'; }
+        else insChip.style.display = 'none';
+      }
+      if (rateChip) {
+        if (d.ratingAvg != null && Number(d.ratingCount) > 0) {
+          rateChip.style.display = 'inline-flex';
+          rateChip.textContent = '⭐ ' + Number(d.ratingAvg).toFixed(1) + ' (' + d.ratingCount + ')';
+        } else rateChip.style.display = 'none';
+      }
+    }
+
+    /* --- 💬 간편 메시지 1탭 칩 (기사님께 문자 문구 채움) --- */
+    function driverMsgPhone() {
+      const d = (pendingCall && pendingCall.driver) || null;
+      if (!d) return '';
+      return normPhone(d.safeNo || d.phone || '');
+    }
+    function sendQuickMsg(text) {
+      const msg = String(text || '').trim();
+      if (!msg) return;
+      if (pendingCall) pendingCall.lastMsg = msg;
+      const ph = driverMsgPhone();
+      if (ph) {
+        const url = 'sms:' + ph + '?body=' + encodeURIComponent(msg);
+        try {
+          const a = document.createElement('a');
+          a.href = url; a.style.display = 'none';
+          document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        } catch (e) { try { window.location.href = url; } catch (e2) {} }
+        toast('💬 "' + msg + '" — 기사님께 문자 문구를 열었어요 (전송만 누르면 돼요)');
+        return;
+      }
+      try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(msg); } catch (e) {}
+      toast('💬 "' + msg + '" — 기사님 번호가 확인되면 문자로 보내요');
+    }
+    function openCarNoMsg() {
+      const row = document.getElementById('qmCarRow'); if (!row) return;
+      row.style.display = (row.style.display === 'none' || !row.style.display) ? 'flex' : 'none';
+      const inp = document.getElementById('qmCarInput'); if (inp) { try { inp.focus(); } catch (e) {} }
+    }
+    function sendCarNoMsg() {
+      const inp = document.getElementById('qmCarInput');
+      const v = String(inp ? inp.value : '').trim();
+      if (!v) { toast('차량번호·색상을 먼저 적어 주세요'); return; }
+      sendQuickMsg(v + ' — 차량번호예요');
+    }
+
+    /* --- ⭐ 기사님 별점/평가 태그 --- */
+    function toggleRateTag(btn) {
+      if (!btn) return;
+      const tag = btn.getAttribute('data-tag') || '';
+      if (!tag) return;
+      btn.classList.toggle('on');
+      _rateTags = _rateTags.filter(function (t) { return t !== tag; });
+      if (btn.classList.contains('on')) _rateTags.push(tag);
+    }
+    function resetRateTagsUI() {
+      _rateTags = [];
+      try { document.querySelectorAll('#rateTags .rate-tag').forEach(function (b) { b.classList.remove('on'); }); } catch (e) {}
     }
 
     /* ============================================================
@@ -4059,6 +4305,8 @@
       switchTab('call');
       renderLandingState();
       renderSplit();
+      try { resetBookOtherUI(); } catch (e) {}
+      try { renderQuickBoostUI(); } catch (e) {}
     }
 
     function toggleDestPicker() {
@@ -4454,7 +4702,9 @@
       const bh = document.getElementById('waitingBoostHint'); if (bh) { bh.textContent = '계속 올리면 더 빨리 잡혀요'; bh.style.color = 'var(--muted)'; }
       clearTimeout(waitingBoostTimer);
       saveActiveCall('waiting');
-      pushPendingBoost(add);
+      // v60: 아직 서버 callId 가 없으면(접수 중) 미전송 부스트로 쌓아두고 callId 가 붙는 순간 wd_boost_call 로 반영
+      if (pendingCall.callId) pushPendingBoost(add);
+      else pendingCall.unsentBoost = (pendingCall.unsentBoost || 0) + add;
       toast(`+${won(add)} 올려서 ${won(pendingCall.fare)}으로 다시 호출했어요!`);
     }
     function pushPendingBoost(amt) {
@@ -4577,8 +4827,16 @@
           name: c.driver_name || (pendingCall.driver && pendingCall.driver.name) || '',
           car: c.driver_car || (pendingCall.driver && pendingCall.driver.car) || '',
           safeNo: c.driver_safe_no || (pendingCall.driver && pendingCall.driver.safeNo) || '',
-          phone: c.driver_phone || (pendingCall.driver && pendingCall.driver.phone) || ''
+          phone: c.driver_phone || (pendingCall.driver && pendingCall.driver.phone) || '',
+          // v60: 배차 안심 정보 — 예상 도착 시간 · 대리보험 가입 · 기사 별점
+          distM: (c.driver_dist_m != null && isFinite(Number(c.driver_dist_m))) ? Math.max(0, Math.round(Number(c.driver_dist_m))) : null,
+          etaMin: (c.driver_eta_min != null && isFinite(Number(c.driver_eta_min))) ? Math.max(1, Math.round(Number(c.driver_eta_min))) : null,
+          insured: c.driver_insured === true,
+          insuranceType: c.driver_insurance_type || '',
+          ratingAvg: (c.driver_rating_avg != null && isFinite(Number(c.driver_rating_avg))) ? Number(c.driver_rating_avg) : null,
+          ratingCount: Number(c.driver_rating_count || 0)
         };
+        try { renderDispatchSafety(pendingCall.driver); } catch (e) {}
         // v59: ① 배차 완료 알림음 (호출당 1회)
         if (!pendingCall.assignedSoundPlayed) { pendingCall.assignedSoundPlayed = true; triggerWadStage(1, 'call-' + cid); }
         // v59: ② 기사님 출발지 300m 이내 접근 알림음 + 안내 (호출당 1회)
@@ -4614,6 +4872,7 @@
           } else {
             const mt = document.getElementById('dispatchMapTitle');
             if (mt) mt.textContent = '🚗 기사님이 손님을 태우고 목적지로 운행 중이에요';
+            const ec = document.getElementById('dispatchEtaChip'); if (ec) ec.textContent = '🚕 운행 중';
           }
         }
         return;
@@ -4700,6 +4959,7 @@
       if (rb) rb.textContent = `🚗 ${driverDisplayName()} 오고 있어요 · 화면 다시 보기`;
       const badge = document.getElementById('dispatchEtaBadge');
       if (badge) badge.textContent = d && d.name ? '배정 완료 · 이동 중' : '기사님 확인 중';
+      try { renderDispatchSafety(d); } catch (e) {}
     }
 
     function openDispatchMap(dest, fare, driverNote) {
@@ -4731,6 +4991,9 @@
       }
       const nearN = document.getElementById('dispatchNearNote');
       if (nearN) { nearN.style.display = 'none'; nearN.textContent = ''; }
+      try { renderDispatchSafety((pendingCall && pendingCall.driver) || null); } catch (e) {}
+      const qcr = document.getElementById('qmCarRow'); if (qcr) qcr.style.display = 'none';
+      const qci = document.getElementById('qmCarInput'); if (qci) qci.value = '';
       document.getElementById('dispatchOverlay').classList.add('show');
       saveActiveCall('dispatched');
       try { pushNav({ ov: 'dispatchOverlay' }); } catch (e) {}
@@ -4867,6 +5130,7 @@
       clearActiveCall();
       ratedStars = 0;
       renderStars();
+      try { resetRateTagsUI(); } catch (e) {}
       showOverlayNav('rateOverlay');
     }
     function renderStars() {
@@ -4880,6 +5144,7 @@
     function submitRating() {
       if (!trip) return;
       const stars = ratedStars || 5;
+      const tags = (_rateTags || []).slice(0, 6);   // v60: 기사님 평가 태그
       const tripSnap = trip;
       const h = state.history.find(function (x) { return x.id === trip.historyId; }) || state.history[0];
       if (h) {
@@ -4887,8 +5152,8 @@
         const extraFare = Math.max(0, Number(trip.extra || 0));
         h.fare = trip.fare;
         h.pay = trip.pay;
-        h.trip = { from: trip.from, dest: trip.dest, stops: trip.stops, fare: trip.fare, pay: trip.pay, method: trip.method, stars: stars, at: new Date().toISOString(),
-          driverName: trip.driverName || '', driverCar: trip.driverCar || '' };
+        h.trip = { from: trip.from, dest: trip.dest, stops: trip.stops, fare: trip.fare, pay: trip.pay, method: trip.method, stars: stars, tags: tags, at: new Date().toISOString(),
+          driverName: trip.driverName || '', driverCar: trip.driverCar || '', extra: trip.extra || 0 };
         if (trip.pay === 'card' && trip.stops > 0) h.trip.stopFee = trip.stops * 3000;
         // 서버 평가·완료 반영 → (기사 id를 정확히 아는 경우에만) 정산 전표 보완 생성
         //   v54: 예전엔 p_driver_id 없이 wd_settle_call을 먼저 불러 기사 정산이 누락됐다(이중 정산 경쟁).
@@ -4922,7 +5187,7 @@
         ['도착지', trip.dest],
         ['결제', trip.pay === 'cash' ? '현금 (기사님께 직접)' : ((trip.method || '등록 카드') + ' 자동결제')],
         ['결제 금액', won(trip.fare)],
-        ['기사님 평가', '⭐'.repeat(stars)]
+        ['기사님 평가', '⭐'.repeat(stars) + (tags.length ? ' · ' + tags.join(' · ') : '')]
       ];
       const ds = document.getElementById('doneSummary');
       if (ds) ds.innerHTML = rows.map(function (r) { return '<div style="display:flex; justify-content:space-between; gap:10px;"><span style="color:var(--muted); flex-shrink:0;">' + r[0] + '</span><strong style="text-align:right;">' + r[1] + '</strong></div>'; }).join('');
@@ -4932,28 +5197,61 @@
       renderWallet();
       showOverlayNav('doneOverlay');
     }
+    function _rcptWhen(iso) {
+      try { return new Date(iso).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }); }
+      catch (e) { return String(iso || '-'); }
+    }
+    function receiptNoFor(h) {
+      const raw = String((h && (h.serverCallId || h.id)) || '').replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+      return 'WD-' + (raw ? raw.slice(-8) : String(Date.now()).slice(-8));
+    }
     function showReceipt(id) {
-      const h = state.history.find(function (x) { return x.id === id; });
-      if (!h) return;
+      const h = state.history.find(function (x) { return x.id === id; }) || state.history[0];
+      if (!h) { toast('영수증을 불러올 이용 내역이 없어요'); return; }
       const t = h.trip || {};
+      const fare = Number(t.fare != null ? t.fare : (h.fare || 0));
+      const extra = Math.max(0, Number(t.extra || 0));
+      const baseFare = Math.max(0, fare - extra);
+      const recNo = receiptNoFor(h);
+      const when = t.at ? _rcptWhen(t.at) : (h.time || '-');
+      const payTxt = h.pay === 'cash' ? '현금 (기사님께 직접)' : ((t.method || '카드') + ' 자동결제');
+      const drv = t.driverName ? (t.driverName + ' 기사님' + (t.driverCar ? ' · ' + t.driverCar : '')) : (h.driverNote ? '왔다대리 배정 기사님' : '-');
+      const rateTxt = t.stars ? ('⭐'.repeat(t.stars) + (t.tags && t.tags.length ? ' · ' + t.tags.join(' · ') : '')) : '-';
       const rows = [
-        ['출발지', t.from || state.shop],
-        ['도착지', t.dest || h.dest],
-        ['이용 시간', h.time],
-        ['운행 거리', t.stops ? `경유 ${t.stops}곳 포함` : '-'],
-        ['요금', won(t.fare || h.fare)],
-        ['결제수단', h.pay === 'cash' ? '현금 (기사님께 직접)' : ((t.method || '카드') + ' 자동결제')],
-        ['기사님', h.trip && h.trip.driverName ? (h.trip.driverName + ' 기사님' + (h.trip.driverCar ? ' · ' + h.trip.driverCar : '')) : (h.driverNote ? '왔다대리 배정 기사님' : '기사님 정보 없음')]
+        ['이용 일시', when],
+        ['출발지', t.from || h.from || state.shop || '-'],
+        ['도착지', t.dest || h.dest || '-'],
+        ['운행 거리', t.stops ? ('경유 ' + t.stops + '곳 포함') : '-'],
+        ['기본 요금', won(baseFare)]
       ];
-      if (h.pay !== 'cash') rows.push(['카드 수수료(참고)', '약 2.8% 별도']);
-      if (t.stars) rows.push(['기사님 평가', '⭐'.repeat(t.stars)]);
-      document.getElementById('receiptSheet').innerHTML = '<h3 style="margin:0 0 10px;">🧾 거래내역서</h3>' +
+      if (extra > 0) rows.push(['추가 요금(합의)', '+' + won(extra)]);
+      rows.push(['결제수단', payTxt]);
+      rows.push(['기사님', drv]);
+      rows.push(['기사님 평가', rateTxt]);
+      document.getElementById('receiptSheet').innerHTML =
+        '<div class="receipt-head"><div class="rh-brand">WATDAERI · 왔다대리</div><h3>🧾 거래확인증 (영수증)</h3><div class="rh-no">영수증 번호 ' + recNo + '</div></div>' +
         rows.map(function (r) {
-          return '<div style="display:flex; justify-content:space-between; gap:10px; padding:7px 0; border-bottom:1px dashed var(--line); font-size:13px;"><span style="color:var(--muted); flex-shrink:0;">' + r[0] + '</span><strong style="text-align:right;">' + r[1] + '</strong></div>';
+          return '<div class="receipt-row"><span class="rk">' + r[0] + '</span><span class="rv">' + r[1] + '</span></div>';
         }).join('') +
-        '<div style="font-size:11px; color:var(--muted); margin-top:10px;">※ 대리운전은 현금영수증 의무발행 업종이 아니에요. 카드 결제는 카드사 매출전표로 확인해 주세요.</div>' +
-        '<button class="btn btn-primary" style="margin-top:12px;" onclick="document.getElementById(\'receiptOverlay\').classList.remove(\'show\')">닫기</button>';
+        '<div class="receipt-total"><span>총 결제 금액</span><span class="rv">' + won(fare) + '</span></div>' +
+        '<div class="receipt-foot">※ 본 거래확인증은 왔다대리 앱에서 발급한 거래 확인용 영수증이에요. 회식·법인 비용 청구에 그대로 첨부하실 수 있어요.<br>· 대리운전은 현금영수증 의무발행 업종이 아니며, 카드 결제는 카드사 매출전표로 확인해 주세요.<br>· 문의: 앱 하단 [고객센터]</div>' +
+        '<div style="display:flex; gap:8px; margin-top:12px;">' +
+          '<button type="button" class="btn btn-ghost" style="flex:1;" onclick="copyReceiptText()">📋 내용 복사</button>' +
+          '<button type="button" class="btn btn-primary" style="flex:1;" onclick="document.getElementById(\'receiptOverlay\').classList.remove(\'show\')">닫기</button>' +
+        '</div>';
+      window._receiptText = '[왔다대리 거래확인증 ' + recNo + ']\n' + rows.map(function (r) { return r[0] + ': ' + r[1]; }).join('\n') + '\n총 결제 금액: ' + won(fare);
       document.getElementById('receiptOverlay').classList.add('show');
+    }
+    function copyReceiptText() {
+      const txt = window._receiptText || '';
+      if (!txt) { toast('복사할 영수증 내용이 없어요'); return; }
+      try {
+        if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(function () { toast('📋 거래확인증 내용을 복사했어요'); }, function () { toast('복사하지 못했어요'); });
+          return;
+        }
+      } catch (e) {}
+      toast('복사할 수 없는 브라우저예요');
     }
 
     function closeDispatch() {
@@ -5000,6 +5298,20 @@
         state.guestPhone = gp;
         try { localStorage.setItem(K.guestPhone, gp); } catch (e) {}
       }
+      // v60: 다른 사람 불러주기 — 탑승자 번호가 있으면 기사님 연락처(p_customer_phone)로 탑승자 번호를 보낸다
+      let passengerPhone = '';
+      const _boChk = document.getElementById('bookOtherChk');
+      if (_boChk && _boChk.checked) {
+        const _boInp = document.getElementById('passengerPhoneInput');
+        passengerPhone = normPhone(_boInp ? _boInp.value : state.passengerPhone);
+        if (!validPhone(passengerPhone)) {
+          toast('👥 탑승자 휴대폰 번호를 정확히 적어 주세요 (기사님이 이 번호로 연락해요)');
+          if (_boInp) { try { _boInp.focus(); } catch (e) {} try { _boInp.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {} }
+          return;
+        }
+        state.passengerPhone = passengerPhone;
+        try { localStorage.setItem(K.passengerPhone, passengerPhone); } catch (e) {}
+      }
       const driverNote = isMember ? '' : '출발전 고객님께 연락후 출발';
       const noKick = !!state.noKickboard;
       const usePt = isMember && document.getElementById('usePointChk').checked && state.guestBal >= MIN_POINT_USE;
@@ -5020,6 +5332,7 @@
         ownerPt, guestPt, net, driverNote, usedPt: used, earnBase, cardFee,
         stops: Number(state.stops || 0), boost: Number(state.boost || 0),
         noKickboard: noKick,
+        bookedForOther: !!passengerPhone, passengerPhone: passengerPhone || '',
         serverCallId: ''
       };
       state.history.unshift(histItem);
@@ -5028,7 +5341,8 @@
       // v58: 출발/도착 좌표 + 경유 수 + 차량 정보(수동/외제차/경유)도 함께 저장
       const fromC = originCoordsForCall();
       const toC = destCoordsFor(dest);
-      const contactPhone = isMember ? (state.member.phone || '') : (state.guestPhone || '');
+      // v60: 탑승자 번호를 따로 적었으면 그 번호로 기사님이 연락, 호출·결제(p_phone)는 내 번호 그대로
+      const contactPhone = passengerPhone || (isMember ? (state.member.phone || '') : (state.guestPhone || ''));
       const createPayload = {
         p_phone: isMember ? (state.member.phone || '') : (state.guestPhone || ''),
         p_customer_phone: contactPhone,
@@ -5103,6 +5417,11 @@
           if (pendingCall && pendingCall.dest === payload.p_to) {
             pendingCall.callId = r.call_id;
             pendingCall.createPayload = null;
+            // v60: 접수 전에 올려둔 요금(미전송 부스트)이 있으면 callId 가 붙은 지금 서버에 반영
+            if (pendingCall.unsentBoost > 0) {
+              const _ub = pendingCall.unsentBoost; pendingCall.unsentBoost = 0;
+              try { pushPendingBoost(_ub); } catch (e) {}
+            }
             saveActiveCall('waiting');
             startCallStatusWatch();
           }
