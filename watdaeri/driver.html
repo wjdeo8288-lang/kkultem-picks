@@ -4,9 +4,14 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <title>왔다대리 기사님</title>
-  <meta name="watdaeri-driver-version" content="v56" />
+  <meta name="watdaeri-driver-version" content="v57" />
+  <!-- watdaeri driver v57 (2026-12-29): 역할별 PWA 매니페스트(driver-manifest) · 홈 화면 추가 유도 배너/헤더 버튼 · 카카오톡 인앱 탈출 안내 -->
   <meta name="theme-color" content="#000000" />
   <meta name="robots" content="noindex,nofollow" />
+  <link rel="manifest" href="driver-manifest.webmanifest" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="왔다대리 기사" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <link rel="icon" type="image/png" href="icon-192.png" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <style>
@@ -190,6 +195,16 @@
     .pkg-box { margin: 0 0 10px; padding: 10px 11px; border-radius: 12px; background: #0d0e11; border: 1px solid #22252e; color: #e8ecf2; font-size: 11.5px; line-height: 1.55; white-space: pre-wrap; word-break: break-all; max-height: 38vh; overflow-y: auto; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
     .btn-112-call { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 56px; border-radius: 14px; background: #dc2626; color: #fff; font-size: 18px; font-weight: 900; text-decoration: none; margin-bottom: 8px; }
     .sos112-sheet { border-color: #ff6b6b !important; }
+
+    /* ================= v57: 홈 화면 추가 유도 (PWA · OLED 리얼 블랙) ================= */
+    .pwa-cta { text-align: left; background: #0a0a0c; border: 1.5px solid rgba(245,200,76,0.5); border-radius: 16px; padding: 12px 14px; margin: 0 0 12px; }
+    .pwa-cta-t { font-size: 13.5px; font-weight: 900; color: #e8ecf2; line-height: 1.45; }
+    .pwa-cta-s { font-size: 12px; color: var(--muted); line-height: 1.5; margin-top: 3px; }
+    .pwa-cta-row { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+    .pwa-cta-row .btn { width: auto; min-height: 40px; font-size: 13px; padding: 8px 14px; flex: 0 0 auto; }
+    .pwa-cta-later { background: none; border: none; color: var(--muted); font-size: 12px; text-decoration: underline; padding: 8px 4px; cursor: pointer; white-space: nowrap; }
+    .pwa-guide-item { margin-bottom: 10px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-2); font-size: 13px; line-height: 1.6; color: var(--text); }
+    .pwa-guide-item.cur { border-color: var(--accent); background: rgba(245,200,76,0.10); }
   </style>
 </head>
 <body>
@@ -246,6 +261,15 @@
 
   <!-- ===== 기사님 앱 본문 ===== -->
   <section id="appView" hidden>
+    <!-- v57: 로그인 후·대기 화면 상단 홈 화면 추가 유도 (PWA) -->
+    <div class="pwa-cta" id="pwaCtaDriver" style="display:none;">
+      <div class="pwa-cta-t">📲 새 콜을 놓치지 않으려면 홈 화면에 기사앱을 꼭 추가해 주세요</div>
+      <div class="pwa-cta-s">바탕화면 아이콘으로 한 번에 열고, 새 콜 알림도 놓치지 않아요.</div>
+      <div class="pwa-cta-row">
+        <button type="button" class="btn btn-primary btn-sm" onclick="wdPwaInstall()">📲 기사앱 추가</button>
+        <button type="button" class="pwa-cta-later" onclick="wdPwaDismiss()">나중에</button>
+      </div>
+    </div>
     <div id="penaltyBanner" class="penalty-banner" aria-live="polite"></div>
     <div class="card" style="padding:14px 16px;">
       <div class="row" style="justify-content:space-between;">
@@ -413,11 +437,36 @@
 
 <div id="toast" class="toast" hidden></div>
 
+<!-- v57: 홈 화면에 추가 안내 (브라우저별 가이드 · 카카오톡 인앱 탈출 안내) -->
+<div class="overlay" id="pwaInstallOverlay" onclick="if(event.target===this) wdPwaCloseGuide()">
+  <div class="sheet">
+    <!-- 카카오톡 인앱 브라우저 -->
+    <div id="pwaKakaoBox" style="display:none;">
+      <h3>💬 카카오톡 안에서는 홈 화면 추가가 안 돼요</h3>
+      <p class="s-sub">오른쪽 아래 <b>⋮ → '다른 브라우저로 열기'</b>로 여시면 바로 설치돼요!</p>
+      <button type="button" class="btn btn-primary" onclick="wdPwaOpenExternal()">🌐 다른 브라우저로 열기</button>
+      <button type="button" class="btn btn-ghost" style="margin-top:8px;" onclick="wdPwaCopyUrl()">🔗 주소 복사</button>
+      <div class="tiny" style="margin-top:10px;">주소를 복사해 크롬·사파리 주소창에 붙여넣어 열어도 돼요.</div>
+      <button type="button" class="btn btn-ghost btn-sm" style="margin-top:10px; width:100%; border-color:transparent; color:var(--muted);" onclick="wdPwaCloseGuide()">닫기</button>
+    </div>
+    <!-- 브라우저별 3줄 안내 -->
+    <div id="pwaGuideBox">
+      <h3>📲 홈 화면에 추가하는 방법</h3>
+      <p class="s-sub">한 번만 추가해 두면 다음부터 앱처럼 바로 열려요.</p>
+      <div class="pwa-guide-item" id="pwaGuide-chrome"><b>▶ 안드로이드 크롬</b><br>오른쪽 위 <b>⋮</b> 메뉴 → <b>홈 화면에 추가</b> (또는 앱 설치)</div>
+      <div class="pwa-guide-item" id="pwaGuide-samsung"><b>▶ 삼성 인터넷</b><br>아래 <b>☰</b> 메뉴 → <b>현재 페이지 추가</b> → <b>홈 화면</b></div>
+      <div class="pwa-guide-item" id="pwaGuide-ios"><b>▶ 아이폰 사파리</b><br>아래 <b>공유(⬆)</b> 버튼 → <b>홈 화면에 추가</b></div>
+      <button type="button" class="btn btn-primary" onclick="wdPwaCloseGuide()">알겠어요</button>
+    </div>
+  </div>
+</div>
+
 <script>
 /* ============================================================
-   왔다대리 기사님 앱 (2026-12-28 · v56)
+   왔다대리 기사님 앱 (2026-12-29 · v57)
    · OLED 리얼 블랙 테마 · 베타테스터 1기 10콜 게이지 · 이동수단 설정
    · 비공개 건의함 · AI 상황실 1차 응대 · 112 긴급 신고 증거 패키지
+   · v57: 역할별 PWA 매니페스트 · 홈 화면 추가 유도 · 카카오톡 인앱 안내
    · 같은 Supabase(watdaeri) DB · anon publishable 키 + wd_driver_* RPC
    * ============================================================ */
 const SB_URL = 'https://cqbdqdhttthebbntuore.supabase.co';
@@ -600,8 +649,9 @@ function logout() {
 }
 function renderTop() {
   const el = $('topActions');
-  if (D) el.innerHTML = '<button type="button" class="btn btn-danger btn-sm" style="white-space:nowrap;" onclick="openSos()">📞 상황실</button><button type="button" class="btn btn-ghost btn-sm" onclick="logout()">로그아웃</button>';
+  if (D) el.innerHTML = '<button type="button" id="btnPwaTop" class="btn btn-ghost btn-sm" style="white-space:nowrap;" onclick="wdPwaInstall()" aria-label="홈 화면 추가" title="홈 화면 추가">📲</button><button type="button" class="btn btn-danger btn-sm" style="white-space:nowrap;" onclick="openSos()">📞 상황실</button><button type="button" class="btn btn-ghost btn-sm" onclick="logout()">로그아웃</button>';
   else el.innerHTML = '';
+  try { if (window.wdPwaRefresh) window.wdPwaRefresh(); } catch (e) {}
 }
 
 /* ---------- v55: 상황실 · 취소 페널티 ---------- */
@@ -1107,6 +1157,7 @@ function beepNewCall() {
 async function enterApp() {
   $('authView').hidden = true; $('appView').hidden = false;
   renderTop();
+  try { if (window.wdPwaRefresh) window.wdPwaRefresh(); } catch (e) {}
   _seenPendingIds = null;
   await refreshAll();
   clearInterval(pollTimer); clearInterval(syncTimer);
@@ -1433,6 +1484,137 @@ boot();
 (function () {
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(function (r) { try { r.update(); } catch (e) {} }).catch(function () {});
+  }
+})();
+</script>
+<script>
+/* ===== v57: 홈 화면 추가 유도 (PWA) · 카카오톡 인앱 안내 ===== */
+(function () {
+  var PWA_NAG_KEY = 'wd_pwa_driver_nag_until';
+  var PWA_INSTALLED_KEY = 'wd_pwa_driver_installed';
+  var PWA_KAKAO_KEY = 'wd_pwa_kakao_notice';
+  var PWA_NAG_MS = 14 * 86400000;
+  var deferredInstall = null;
+
+  function pwaLsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function pwaLsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function pwaSsGet(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
+  function pwaSsSet(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }
+  function pwaEl(id) { return document.getElementById(id); }
+  function pwaSetDisplay(el, on) { if (!el) return; el.style.display = on ? '' : 'none'; }
+  function pwaToast(msg) { try { if (typeof toast === 'function') toast(msg); } catch (e) {} }
+
+  function pwaIsStandalone() {
+    try {
+      return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || (window.navigator && window.navigator.standalone === true);
+    } catch (e) { return false; }
+  }
+  function pwaIsKakao() { try { return /KAKAOTALK/i.test(navigator.userAgent || ''); } catch (e) { return false; } }
+  function pwaNagHidden() {
+    if (pwaLsGet(PWA_INSTALLED_KEY) === '1') return true;
+    return parseInt(pwaLsGet(PWA_NAG_KEY) || '0', 10) > Date.now();
+  }
+  function pwaRefresh() {
+    var standalone = pwaIsStandalone();
+    var banner = !standalone && !pwaNagHidden();
+    // 헤더의 작은 📲 버튼은 standalone 이 아닌 한 항상 보인다 (닫아도 다시 열 수 있게)
+    pwaSetDisplay(pwaEl('btnPwaTop'), !standalone);
+    // 로그인 후·대기 화면 상단 유도 배너
+    pwaSetDisplay(pwaEl('pwaCtaDriver'), banner);
+  }
+  function pwaHighlightBrowser() {
+    var ua = (navigator.userAgent || '');
+    var cur = 'chrome';
+    if (/SamsungBrowser/i.test(ua)) cur = 'samsung';
+    else if (/iPhone|iPad|iPod/i.test(ua)) cur = 'ios';
+    else if (/Android/i.test(ua) || /Edg\//i.test(ua) || /Chrome/i.test(ua)) cur = 'chrome';
+    ['chrome', 'samsung', 'ios'].forEach(function (k) {
+      var el = pwaEl('pwaGuide-' + k); if (!el) return;
+      if (k === cur) el.classList.add('cur'); else el.classList.remove('cur');
+    });
+  }
+  function pwaOpenModal(mode) {
+    var ov = pwaEl('pwaInstallOverlay'); if (!ov) return;
+    var kb = pwaEl('pwaKakaoBox'), gb = pwaEl('pwaGuideBox');
+    if (kb) kb.style.display = (mode === 'kakao') ? 'block' : 'none';
+    if (gb) gb.style.display = (mode === 'kakao') ? 'none' : 'block';
+    if (mode !== 'kakao') pwaHighlightBrowser();
+    ov.classList.add('show');
+  }
+  function pwaCloseModal() {
+    var ov = pwaEl('pwaInstallOverlay'); if (ov) ov.classList.remove('show');
+  }
+  function pwaInstall() {
+    if (pwaIsStandalone()) return;
+    if (pwaIsKakao()) { pwaOpenModal('kakao'); return; }
+    if (deferredInstall) {
+      var ev = deferredInstall; deferredInstall = null;
+      try { ev.prompt(); } catch (e) {}
+      try {
+        ev.userChoice.then(function (c) {
+          if (c && c.outcome === 'accepted') pwaLsSet(PWA_INSTALLED_KEY, '1');
+          pwaRefresh();
+        }).catch(function () { pwaRefresh(); });
+      } catch (e) { pwaRefresh(); }
+      return;
+    }
+    pwaOpenModal('guide');
+  }
+  function pwaDismiss() {
+    pwaLsSet(PWA_NAG_KEY, String(Date.now() + PWA_NAG_MS));
+    pwaRefresh();
+    pwaToast('홈 화면 추가 안내를 잠시 숨길게요 · 헤더 📲 버튼으로 언제든 추가할 수 있어요');
+  }
+  function pwaCopyUrl() {
+    var url = location.href;
+    function ok() { pwaToast('주소를 복사했어요 · 크롬·사파리 주소창에 붙여넣어 주세요'); }
+    function fallback() {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = url; ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed'; ta.style.left = '-9999px';
+        document.body.appendChild(ta); ta.select();
+        var done = false; try { done = document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta);
+        if (done) ok(); else pwaToast('주소창의 주소를 길게 눌러 복사해 주세요');
+      } catch (e) { pwaToast('주소창의 주소를 길게 눌러 복사해 주세요'); }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(ok).catch(fallback);
+    else fallback();
+  }
+  function pwaOpenExternal() {
+    var url = location.href;
+    try {
+      if (/Android/i.test(navigator.userAgent || '')) {
+        var scheme = /^https:/i.test(url) ? 'https' : 'http';
+        location.href = 'intent://' + url.replace(/^https?:\/\//, '') + '#Intent;scheme=' + scheme + ';package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(url) + ';end';
+      } else {
+        location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(url);
+      }
+    } catch (e) {}
+  }
+  window.addEventListener('beforeinstallprompt', function (e) {
+    try { e.preventDefault(); } catch (err) {}
+    deferredInstall = e;
+    pwaRefresh();
+  });
+  window.addEventListener('appinstalled', function () {
+    pwaLsSet(PWA_INSTALLED_KEY, '1');
+    deferredInstall = null;
+    pwaRefresh();
+  });
+  window.wdPwaInstall = pwaInstall;
+  window.wdPwaDismiss = pwaDismiss;
+  window.wdPwaRefresh = pwaRefresh;
+  window.wdPwaCloseGuide = pwaCloseModal;
+  window.wdPwaCopyUrl = pwaCopyUrl;
+  window.wdPwaOpenExternal = pwaOpenExternal;
+  window.wdPwaIsStandalone = pwaIsStandalone;
+
+  pwaRefresh();
+  if (pwaIsKakao() && !pwaIsStandalone() && pwaSsGet(PWA_KAKAO_KEY) !== '1') {
+    pwaSsSet(PWA_KAKAO_KEY, '1');
+    pwaOpenModal('kakao');
   }
 })();
 </script>
