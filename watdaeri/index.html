@@ -4,8 +4,8 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <title>왔다대리</title>
-  <meta name="watdaeri-version" content="v60" />
-  <!-- watdaeri v60 (2026-12-29): 요금 올리기(+2,000/+5,000 호출 전·대기 중) · 다른 사람 불러주기(탑승자 번호 p_customer_phone) · 배차 화면 예상 도착 시간·대리보험 가입 배지·기사 별점·간편 메시지 1탭 칩 · 운행 완료 영수증(거래확인증)·기사 별점/평가 태그 -->
+  <meta name="watdaeri-version" content="v61" />
+  <!-- watdaeri v61 (2026-12-29): 손님 UI OLED 프리미엄 리뉴얼(딥 네이비·샴페인 골드·에메랄드) · 대기 중 요금 올리기 +3천/+5천/+1만 원탭 · QR 진입 안내 "가게 앞 위치 자동 입력 · 간편 호출" · 직원 전용 4자리 코드(대신호출+방금 부른 콜 취소만) · 손님 찾기 메모(테이블·인상착의) 기사님 연동 · 사장님 3.3% 원천징수/정산 요약 · 불친절 기사 매장 차단 -->
   <link rel="manifest" href="manifest.webmanifest" />
   <meta name="theme-color" content="#FFD43B" />
   <link rel="icon" type="image/png" href="icon-192.png" />
@@ -574,6 +574,7 @@
           <button type="button" id="installBtn" onclick="wdPwaInstall()" style="background:none; border:1.5px solid rgba(255,212,59,0.6); border-radius:999px; color:var(--accent); font-size:11.5px; font-weight:800; padding:8px 10px; cursor:pointer; white-space:nowrap; flex-shrink:0;">📲 홈 화면에 추가</button>
         </div>
         <div class="land-shop">🏪 <b id="landShopName">우리 매장</b><span id="landShopAddr" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"></span></div>
+        <div class="land-qr-tip" id="landQrTip">📍 가게 앞 위치 자동 입력 · 간편 호출</div>
 
         <!-- 🌅 아침 카드: 어제 이용·적립 요약 (어제 회원 이용이 있을 때만) -->
         <section class="morning-card" id="morningCard" aria-live="polite">
@@ -921,7 +922,7 @@
           <button type="button" class="mini-mic" title="음성 입력" onclick="voiceFill('inquiryInput')"><svg class="v-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor" stroke="none"/><path d="M5 11a7 7 0 0 0 14 0"/><line x1="12" y1="18" x2="12" y2="21"/><line x1="9" y1="21" x2="15" y2="21"/></svg></button>
         </div>
         <button class="btn btn-ghost btn-sm" style="margin-top:8px" onclick="submitInquiry()">✉️ 문의 접수</button>
-          <a class="btn btn-ghost btn-sm" style="margin-top:8px; text-decoration:none;" href="https://wjdeo8288-lang.github.io/kkultem-picks/watdaeri/driver.html?v=60" target="_blank" rel="noopener">🚕 기사님이신가요? 기사님 앱(driver.html) 열기</a>
+          <a class="btn btn-ghost btn-sm" style="margin-top:8px; text-decoration:none;" href="https://wjdeo8288-lang.github.io/kkultem-picks/watdaeri/driver.html?v=61" target="_blank" rel="noopener">🚕 기사님이신가요? 기사님 앱(driver.html) 열기</a>
       </section>
 
         <div class="safety-note"><span aria-hidden="true">🚫</span><span><b>전동킥보드·외발휠 등 이동수단 적재 및 동승 불가</b> — 대리기사님 차량에는 사람만 탑승할 수 있어요.</span></div>
@@ -1049,6 +1050,7 @@
 
       <!-- 2) 손님 대신 불러주기 (현금 고정) -->
       <div id="ownerPane-call" style="display:none;">
+        <div class="v61-staff-banner" id="v61StaffBanner" style="display:none;"><span>👔 직원 모드 · 대신호출 + 방금 부른 테이블 콜 취소만 사용할 수 있어요</span><button type="button" onclick="v61ExitStaffMode()">종료</button></div>
         <!-- v59: 연속 다건 호출 — 접수한 대신호출이 진행 중 배차 배지 리스트에 쌓인다 -->
         <div class="proxy-active-box" id="proxyActiveBox" style="display:none;">
           <div class="pa-head"><span>🟢 진행 중 배차</span><span class="badge green" id="proxyActiveCount">0건</span></div>
@@ -1059,13 +1061,14 @@
           <div style="font-size:19px; font-weight:900; margin-bottom:10px;">📞 손님 대신 불러주기</div>
           <!-- v59: 테이블/메모 선택 칩 (기사님이 어느 손님 콜인지 구분) -->
           <div class="proxy-table-chips" id="proxyTableChips">
-            <span class="pt-label">테이블/메모</span>
+            <span class="pt-label">🔎 손님 찾기 메모 (테이블 · 인상착의)</span>
             <button type="button" class="pt-chip" data-t="1번" onclick="pickProxyTable(this)">1번</button>
             <button type="button" class="pt-chip" data-t="2번" onclick="pickProxyTable(this)">2번</button>
             <button type="button" class="pt-chip" data-t="3번" onclick="pickProxyTable(this)">3번</button>
             <button type="button" class="pt-chip" data-t="야외" onclick="pickProxyTable(this)">야외</button>
             <button type="button" class="pt-chip" data-t="직접" onclick="pickProxyTable(this)">직접입력</button>
-            <input class="input" id="proxyTableCustom" placeholder="예: 룸2" style="display:none;" oninput="onProxyTableCustom(this.value)" />
+            <input class="input" id="proxyTableCustom" placeholder="예: 룸2 · 검정 패딩 남성 2명" style="display:none;" oninput="onProxyTableCustom(this.value)" />
+            <div class="find-memo-hint">손님이 어디 있는지(테이블 번호 · 인상착의 · 옷차림)를 적으면 <b>기사님 콜 카드에 크게 표시</b>돼요.</div>
           </div>
 
           <div class="field" style="margin-bottom:12px;">
@@ -1208,6 +1211,28 @@
           <div class="sim-note" style="margin-top:8px;">사장님 출금 수수료 0원 · 실입금 = 신청 금액 전액 (세금 처리는 추후 별도 안내)</div>
         </section>
 
+        <!-- v61: 🧾 3.3% 원천징수 · 정산 내역 요약 -->
+        <section class="card" id="v61TaxCard">
+          <div class="card-title"><span>🧾 3.3% 원천징수 · 정산 내역 요약</span><span class="badge">사업소득세</span></div>
+          <div class="v61-tax-grid">
+            <div class="v61-tax-cell"><div class="k">이번 달 적립</div><div class="v" id="v61TaxMonthEarn">0원</div></div>
+            <div class="v61-tax-cell wh"><div class="k">원천징수 3.3%</div><div class="v" id="v61TaxWithheld">0원</div></div>
+            <div class="v61-tax-cell net"><div class="k">실지급 예상</div><div class="v" id="v61TaxNet">0원</div></div>
+          </div>
+          <div class="tiny" id="v61TaxNote" style="line-height:1.55;">이번 달 사장님 적립 기준 · 소득세 3% + 지방소득세 0.3% = 3.3% 원천징수 후 실지급 예상액이에요.</div>
+        </section>
+        <!-- v61: 🚫 불친절 기사 매장 차단 -->
+        <section class="card" id="v61ShopBlockCard">
+          <div class="card-title"><span>🚫 불친절 기사 매장 차단</span><span class="badge gray">우리 매장 전용</span></div>
+          <div class="tiny" style="margin-bottom:8px;">불친절·무단 취소 등 문제가 있었던 기사님을 우리 매장 콜에서 차단해요. 차단된 기사님은 우리 매장 콜을 보거나 수락할 수 없어요.</div>
+          <div id="v61ShopDriverList"></div>
+        </section>
+        <!-- v61: 👔 직원 전용 간편 코드 (4자리) -->
+        <section class="card" id="v61StaffCard">
+          <div class="card-title"><span>👔 직원 전용 간편 코드 (4자리)</span><span class="badge gray" id="v61StaffCodeState">미설정</span></div>
+          <div class="tiny" style="margin-bottom:8px;">직원은 4자리 코드만으로 <b>대신호출</b>과 <b>방금 부른 콜 취소</b>만 할 수 있어요. 사장님 정산·출금 화면은 보이지 않아요.</div>
+          <div class="v61-staff-box"><input class="input" id="v61StaffCodeInput" inputmode="numeric" maxlength="4" placeholder="••••" /><button type="button" class="btn btn-primary btn-sm" id="v61StaffCodeSave" onclick="v61SaveStaffCode()">코드 저장</button></div>
+        </section>
         <section class="card">
           <div class="card-title">
             <span>🧾 사장님 정산 내역</span>
@@ -1295,6 +1320,7 @@
     <div class="sheet">
       <h3>어떻게 호출할까요?</h3>
       <p class="s-sub" id="gateShopSub">원하시는 쪽을 눌러 주세요.</p>
+      <div class="gate-qr-note" id="gateQrNote">📍 <b>가게 앞 위치 자동 입력</b> · 간편 호출</div>
 
       <button class="gate-btn member-btn" onclick="enterAsMember()">
         <div>
@@ -1527,11 +1553,13 @@
       </div>
 
       <div id="waitingBoostHint" style="font-size:13px; color:var(--muted); margin-bottom:8px; font-weight:800;">더 빨리 배정받고 싶으신가요?</div>
-      <!-- v60: 대기 중 요금 올리기 — +2,000 / +5,000 원터치 -->
+      <!-- v61: 대기 중 요금 올리기 — +3천 / +5천 / +1만 원터치 -->
       <div class="wait-quick-row" id="waitQuickBoostRow">
-        <button type="button" class="fb-chip" id="waitBoost2k" onclick="waitingQuickBoost(2000)">+2,000원 올리기</button>
-        <button type="button" class="fb-chip" id="waitBoost5k" onclick="waitingQuickBoost(5000)">+5,000원 올리기</button>
+        <button type="button" class="fb-chip" id="waitBoost3k" onclick="waitingQuickBoost(3000)">+3천</button>
+        <button type="button" class="fb-chip" id="waitBoost5k" onclick="waitingQuickBoost(5000)">+5천</button>
+        <button type="button" class="fb-chip" id="waitBoost10k" onclick="waitingQuickBoost(10000)">+1만</button>
       </div>
+      <div class="tiny" id="waitQuickBoostNote" style="margin:-2px 0 8px;">누르면 바로 요금이 올라가요 · 한 번에 +3,000 / +5,000 / +10,000원</div>
       <div class="boost-box" id="boostBoxWait" style="text-align:left;">
         <div class="boost-head"><span class="bh-t">⚡ 빠른 배정</span><span class="bh-s">+1,000원 단위 · 누적 후 [적용]</span></div>
         <div class="boost-row">
@@ -2340,6 +2368,7 @@
         try { localStorage.setItem(K.ownerAcct, JSON.stringify(acct)); } catch (e) {}
       }
       localStorage.setItem(K.ownerLogin, '1');
+      try { localStorage.removeItem('daeri_staff_mode'); } catch (e) {}
       closeOwnerAuth();
       switchTab('owner');
       // v59: 직원용 [📞 대신호출 바로 열기] 로 들어온 경우 인증 후 바로 대신호출 화면으로
@@ -2350,6 +2379,8 @@
     }
     function logoutOwner() {
       localStorage.removeItem(K.ownerLogin);
+      try { localStorage.removeItem('daeri_staff_mode'); } catch (e) {}
+      try { v61ApplyStaffUI(); } catch (e) {}
       toast('로그아웃했어요');
       _ownerPane = 'home';
       renderShop();
@@ -3232,7 +3263,7 @@
       const nb = document.getElementById('nav-' + id); if (nb) nb.classList.add('active');
       if (id === 'owner') {
         const ol = document.getElementById('ownerAcctLine'); const ac = ownerAcct(); if (ol && ac) ol.textContent = '가게 번호 ' + ac.phone;
-        openOwnerScreen('home');
+        openOwnerScreen(v61StaffMode() ? 'call' : 'home');
       }
       if (id === 'call') { try { renderMorningCard(); } catch (e) {} }
       try { renderLandingState(); } catch (e) {}
@@ -5420,6 +5451,7 @@
         }
         if (r && r.ok && r.call_id) {
           histItem.serverCallId = r.call_id;
+          try { if (histItem && histItem.findMemo) wdRpc('wd_set_call_memo', { p_call_id: r.call_id, p_memo: histItem.findMemo }); } catch (e) {}
           try { localStorage.setItem(K.history, JSON.stringify(state.history.slice(0, 30))); } catch (e) {}
           if (proxyEntry) {
             // v59: 대신호출 다건 — 해당 배지에 callId 붙이고 대신호출 큐 감시 시작
@@ -5898,6 +5930,7 @@
       const shopPhone = normPhone(acct.phone || '');
       const contactPhone = validPhone(phone) ? phone : (validPhone(shopPhone) ? shopPhone : '');
       const table = proxyTableLabel();
+      const findMemo = table;
       const driverNote = '사장님 대신호출' + (table ? ' [' + table + ']' : '') + ' · 출발전 손님께 연락후 출발' + (contactPhone ? ' (' + formatPhone(contactPhone) + ')' : '');
       const noKick = !!state.noKickboard;
       const f = state.proxyFare;
@@ -5913,7 +5946,7 @@
       const histItem = {
         id: localId, at: now.getTime(), time: '대신호출 ' + ts + (table ? ' [' + table + ']' : ''),
         dest: `${dest}${contactPhone ? ` (${formatPhone(contactPhone)})` : ''}`,
-        fare: f, pay: state.proxyPay, caller: 'proxy', table: table, phone: contactPhone || '',
+        fare: f, pay: state.proxyPay, caller: 'proxy', table: table, phone: contactPhone || '', findMemo: findMemo,
         ownerPt, guestPt: 0, net, driverNote, noKickboard: noKick, serverCallId: ''
       };
       state.history.unshift(histItem);
@@ -5937,7 +5970,7 @@
         p_stops: 0,
         p_manual_car: !!state.carManual, p_foreign_car: !!state.carForeign, p_diesel_car: !!state.carDiesel
       };
-      const entry = { localId: localId, callId: '', dest: dest, table: table, fare: f, phone: contactPhone || '', driverNote: driverNote, status: 'requested', createdAt: now.getTime(), driver: null, near: false, historyId: localId };
+      const entry = { localId: localId, callId: '', dest: dest, table: table, findMemo: findMemo, fare: f, phone: contactPhone || '', driverNote: driverNote, status: 'requested', createdAt: now.getTime(), driver: null, near: false, historyId: localId };
       proxyQueue.unshift(entry);
       if (proxyQueue.length > 12) proxyQueue = proxyQueue.slice(0, 12);
       saveProxyQueue();
@@ -6887,5 +6920,478 @@
       }
     })();
     </script>
+<!-- v61: 직원 전용 4자리 코드 인증 창 -->
+  <div class="overlay" id="v61StaffOverlay" onclick="if(event.target===this) closeOverlays()">
+    <div class="sheet">
+      <h3>👔 직원 · 대신호출</h3>
+      <p class="s-sub">직원 전용 <b>4자리 코드</b>를 입력하면 대신호출과 방금 부른 콜 취소만 바로 쓸 수 있어요.<br><span style="color:var(--muted);font-size:12px;">사장님 정산·출금 화면은 보이지 않아요.</span></p>
+      <div class="field"><label for="v61StaffCodeInput2">직원 코드 (4자리)</label>
+        <input class="input" id="v61StaffCodeInput2" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••" style="text-align:center;letter-spacing:0.5em;font-size:22px;font-weight:900;" onkeydown="if(event.key==='Enter') v61SubmitStaffCode()" /></div>
+      <button type="button" class="btn btn-primary" id="v61StaffGoBtn" onclick="v61SubmitStaffCode()">입장하기</button>
+      <button type="button" class="btn btn-ghost" style="margin-top:8px;" onclick="v61OpenOwnerFallback()">사장님이에요 · 6자리 비번 로그인</button>
+      <div class="tiny" style="margin-top:8px;text-align:center;">직원 코드는 사장님 모드 → 매장 정보 &amp; 정산·출금에서 만들 수 있어요.</div>
+    </div>
+  </div>
+<!-- v61: 손님·매장 UI 리뉴얼 -->
+  <style id="v61-style">
+/* ================= 왔다대리 v61 · 손님·매장 OLED 프리미엄 테마 (딥 네이비 · 샴페인 골드 · 에메랄드) ================= */
+:root {
+  --bg: #070b13;
+  --bg-2: #04070d;
+  --surface: #0d1420;
+  --surface-2: #131d2d;
+  --surface-3: #1a2638;
+  --line: rgba(232, 205, 140, 0.14);
+  --line-2: rgba(232, 205, 140, 0.26);
+  --text: #f6f2e8;
+  --muted: #93a0b5;
+  --accent: #ecd08a;
+  --accent-2: #d2a85a;
+  --accent-ink: #1a1408;
+  --green: #34d399;
+  --blue: #6aa9ff;
+  --red: #ff6b6b;
+  --radius: 22px;
+  --shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+  --gold-grad: linear-gradient(135deg, #f8e6b6 0%, #e9c679 46%, #c99a45 100%);
+}
+html, body { background-color: var(--bg); }
+body {
+  background:
+    radial-gradient(820px 420px at 12% -10%, rgba(236, 208, 138, 0.13), transparent 62%),
+    radial-gradient(700px 420px at 100% 2%, rgba(52, 211, 153, 0.07), transparent 60%),
+    linear-gradient(180deg, #0a121f 0%, var(--bg) 44%, var(--bg-2) 100%);
+  background-attachment: fixed;
+  letter-spacing: -0.012em;
+}
+.topbar .brand h1 { letter-spacing: -0.03em; }
+.brand-mark { border-radius: 13px; box-shadow: 0 8px 20px rgba(201, 154, 69, 0.3); }
+.mode-badge { background: rgba(236, 208, 138, 0.08); border-color: var(--line-2); }
+.card {
+  background: linear-gradient(180deg, rgba(22, 32, 50, 0.94) 0%, rgba(11, 17, 28, 0.96) 100%);
+  border: 1px solid rgba(232, 205, 140, 0.13);
+  border-radius: var(--radius);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.045);
+  padding: 18px 16px;
+}
+.card-title { letter-spacing: -0.025em; }
+.badge { border: 1px solid rgba(236, 208, 138, 0.22); }
+.badge.green { border-color: rgba(52, 211, 153, 0.28); }
+.btn { border-radius: 16px; letter-spacing: -0.02em; }
+.btn-primary { background: var(--gold-grad); color: var(--accent-ink); box-shadow: 0 10px 26px rgba(201, 154, 69, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.45); }
+.btn-ghost { background: rgba(255, 255, 255, 0.035); border-color: rgba(232, 205, 140, 0.22); }
+.input { background: rgba(255, 255, 255, 0.04); border-color: rgba(232, 205, 140, 0.22); border-radius: 14px; }
+.input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(236, 208, 138, 0.14); }
+
+/* --- 랜딩 (손님 첫 화면) --- */
+.land-title { color: var(--accent); text-shadow: 0 2px 18px rgba(236, 208, 138, 0.22); }
+.land-title img { box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4); }
+.land-qr-tip {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  margin: 0 0 10px; padding: 8px 12px; border-radius: 999px;
+  background: linear-gradient(90deg, rgba(236, 208, 138, 0.12), rgba(52, 211, 153, 0.10));
+  border: 1px solid rgba(232, 205, 140, 0.26);
+  font-size: 12.5px; font-weight: 800; color: #f2e3bd; letter-spacing: -0.01em;
+}
+.cta-main {
+  min-height: 96px; border-radius: 24px;
+  background: var(--gold-grad);
+  box-shadow: 0 18px 38px rgba(201, 154, 69, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  position: relative; overflow: hidden;
+}
+.cta-main::after { content: ''; position: absolute; inset: 0; background: linear-gradient(115deg, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0) 38%); pointer-events: none; }
+.cta-main .t { letter-spacing: -0.04em; }
+.cta-sub { background: linear-gradient(180deg, #121b2b, #0d1420); border-color: rgba(232, 205, 140, 0.24); border-radius: 18px; }
+.land-signup, .land-owner, .land-quick-proxy { border-color: rgba(232, 205, 140, 0.2); }
+.perk-chip { background: rgba(255, 255, 255, 0.035); border-color: rgba(232, 205, 140, 0.18); }
+.perk-chip.green { border-color: rgba(52, 211, 153, 0.26); }
+
+/* --- 호출 요약 히어로 --- */
+.simple-hero {
+  background:
+    radial-gradient(120% 130% at 50% 0%, rgba(236, 208, 138, 0.17) 0%, rgba(14, 21, 34, 0) 56%),
+    linear-gradient(180deg, #121c2c 0%, #0b121e 100%);
+  border: 1px solid rgba(236, 208, 138, 0.34);
+  border-radius: 28px;
+  box-shadow: 0 24px 52px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+.simple-hero.compact #simpleFareText, .simple-hero #simpleFareText {
+  background: linear-gradient(180deg, #fff7e1 0%, #ecd08a 58%, #c99a45 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  font-weight: 900; letter-spacing: -0.045em;
+  filter: drop-shadow(0 6px 16px rgba(201, 154, 69, 0.25));
+}
+.fare-label { letter-spacing: 0.08em; text-transform: uppercase; font-size: 11px; color: var(--accent); opacity: 0.85; }
+.route-box {
+  background: rgba(6, 10, 18, 0.55); border: 1px solid rgba(232, 205, 140, 0.14);
+  border-radius: 16px;
+}
+.route-row .k { color: var(--accent); font-weight: 800; opacity: 0.8; }
+.pay-opt { background: linear-gradient(180deg, #131d2d, #0d1420); border-color: rgba(232, 205, 140, 0.16); border-radius: 18px; }
+.pay-opt.active { border-color: var(--accent); background: linear-gradient(180deg, rgba(236, 208, 138, 0.16), rgba(13, 20, 32, 0.95)); box-shadow: 0 10px 24px rgba(201, 154, 69, 0.16); }
+.btn-huge {
+  min-height: 72px; border-radius: 20px; font-size: 21px;
+  background: var(--gold-grad); color: var(--accent-ink);
+  box-shadow: 0 18px 38px rgba(201, 154, 69, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  letter-spacing: -0.04em;
+}
+.btn-huge:active { transform: scale(0.985); }
+.fab-row { gap: 7px; }
+.fab-row .fb-t { color: var(--accent); letter-spacing: -0.02em; }
+.fb-chip {
+  border-color: rgba(236, 208, 138, 0.45);
+  background: linear-gradient(180deg, rgba(236, 208, 138, 0.16), rgba(236, 208, 138, 0.06));
+  color: #f6e3b5; font-weight: 900; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.fb-chip:active { transform: scale(0.96); }
+.call-extra { border-radius: 16px; }
+.call-extra summary { color: var(--accent); }
+.stop-btn, .car-chip { border-color: rgba(232, 205, 140, 0.24); }
+
+/* --- 배차 대기 / 모달 --- */
+.overlay { background: rgba(3, 6, 12, 0.82); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.overlay .sheet {
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(236, 208, 138, 0.10) 0%, rgba(13, 20, 32, 0) 52%),
+    linear-gradient(180deg, #111a29 0%, #0a101b 100%);
+  border: 1px solid rgba(232, 205, 140, 0.2);
+  border-radius: 28px;
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.66), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+.overlay .sheet h3 { letter-spacing: -0.03em; }
+#waitingOverlay .sheet > div:first-child { box-shadow: 0 0 0 8px rgba(236, 208, 138, 0.06), 0 10px 26px rgba(201, 154, 69, 0.25); }
+#waitingFareText {
+  background: linear-gradient(180deg, #fff7e1 0%, #ecd08a 58%, #c99a45 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  letter-spacing: -0.045em;
+  filter: drop-shadow(0 6px 16px rgba(201, 154, 69, 0.25));
+}
+.wait-quick-row { gap: 7px; }
+.wait-quick-row .fb-chip {
+  min-height: 52px; font-size: 14.5px; border-radius: 16px; padding: 6px 6px;
+  background: linear-gradient(180deg, rgba(236, 208, 138, 0.2), rgba(236, 208, 138, 0.08));
+  border-width: 1.5px;
+}
+.wait-quick-row .fb-chip:first-child { border-color: rgba(236, 208, 138, 0.5); }
+.gate-btn {
+  border-radius: 20px;
+  background: linear-gradient(160deg, #16233a 0%, #0e1726 100%);
+  border-color: rgba(232, 205, 140, 0.22);
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+.gate-btn.member-btn {
+  border-color: rgba(52, 211, 153, 0.55);
+  background: linear-gradient(160deg, rgba(52, 211, 153, 0.16), rgba(14, 23, 38, 0.96) 70%);
+}
+.gate-qr-note {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 9px 12px; margin: -4px 0 14px; border-radius: 14px;
+  background: rgba(236, 208, 138, 0.1); border: 1px solid rgba(236, 208, 138, 0.28);
+  font-size: 12.5px; font-weight: 800; color: #f4e5c0;
+}
+.gate-qr-note b { color: var(--accent); }
+
+/* --- 하단 내비 / 사장님 화면 --- */
+.bottom-nav { background: rgba(7, 11, 19, 0.94); border-top: 1px solid rgba(232, 205, 140, 0.14); }
+.owner-menu-card { border-radius: 20px; background: linear-gradient(160deg, #131d2d, #0c1420); border-color: rgba(232, 205, 140, 0.16); }
+.owner-score { border-radius: 24px; }
+.owner-exit { border-radius: 12px; }
+
+/* --- v61: 손님 찾기 메모 강조 --- */
+.proxy-table-chips {
+  background: linear-gradient(180deg, rgba(236, 208, 138, 0.10), rgba(236, 208, 138, 0.03));
+  border: 1px solid rgba(236, 208, 138, 0.32);
+  border-radius: 16px; padding: 10px 10px 12px;
+}
+.proxy-table-chips .pt-label { color: var(--accent); font-weight: 900; letter-spacing: -0.02em; }
+.proxy-table-chips .pt-chip.on { background: var(--gold-grad); color: var(--accent-ink); border-color: transparent; font-weight: 900; box-shadow: 0 6px 14px rgba(201, 154, 69, 0.3); }
+.proxy-table-chips #proxyTableCustom { border-color: rgba(236, 208, 138, 0.45); background: rgba(6, 10, 18, 0.6); }
+.find-memo-hint { font-size: 11.5px; color: var(--muted); margin-top: 6px; width: 100%; line-height: 1.45; }
+
+/* --- v61: 직원 모드 / 사장님 정산 요약 / 기사 차단 --- */
+.v61-staff-banner {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 10px 12px; margin-bottom: 10px; border-radius: 16px;
+  background: linear-gradient(90deg, rgba(106, 169, 255, 0.16), rgba(236, 208, 138, 0.08));
+  border: 1px solid rgba(106, 169, 255, 0.4);
+  font-size: 12.5px; font-weight: 800; color: #dbe9ff;
+}
+.v61-staff-banner button { flex: 0 0 auto; border: 1px solid rgba(255, 255, 255, 0.25); background: rgba(0, 0, 0, 0.25); color: #fff; border-radius: 10px; padding: 6px 10px; font-size: 12px; font-weight: 800; cursor: pointer; }
+.v61-tax-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin: 8px 0 6px; }
+.v61-tax-cell { background: rgba(255, 255, 255, 0.035); border: 1px solid rgba(232, 205, 140, 0.14); border-radius: 14px; padding: 9px 6px; text-align: center; min-width: 0; }
+.v61-tax-cell .k { font-size: 11px; color: var(--muted); font-weight: 700; }
+.v61-tax-cell .v { font-size: 14.5px; font-weight: 900; margin-top: 2px; white-space: nowrap; letter-spacing: -0.03em; }
+.v61-tax-cell.wh .v { color: #ffb3b3; }
+.v61-tax-cell.net .v { color: var(--green); }
+.v61-drv-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.v61-drv-row:last-child { border-bottom: 0; }
+.v61-drv-row .nm { font-size: 13.5px; font-weight: 800; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.v61-drv-row .meta { font-size: 11.5px; color: var(--muted); }
+.v61-mini-btn { flex: 0 0 auto; border: 1px solid rgba(255, 107, 107, 0.5); background: rgba(255, 107, 107, 0.1); color: #ffc2c2; border-radius: 10px; padding: 6px 10px; font-size: 12px; font-weight: 800; cursor: pointer; }
+.v61-mini-btn.ghost { border-color: var(--line-2); background: transparent; color: var(--text); }
+.v61-blocked-chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 8px; border-radius: 999px; background: rgba(255, 107, 107, 0.1); border: 1px solid rgba(255, 107, 107, 0.3); font-size: 12px; font-weight: 800; margin: 3px 4px 0 0; }
+.v61-blocked-chip button { border: 0; background: transparent; color: #ffc2c2; font-size: 11px; text-decoration: underline; cursor: pointer; padding: 0; }
+.v61-staff-box { display: flex; align-items: center; gap: 8px; }
+.v61-staff-box input { width: 96px; text-align: center; letter-spacing: 0.4em; font-weight: 900; font-size: 18px; }
+.v61-staff-box .btn { flex: 0 0 auto; }
+.proxy-cancel-btn { border: 1px solid rgba(255, 107, 107, 0.45); background: rgba(255, 107, 107, 0.1); color: #ffc2c2; border-radius: 10px; padding: 6px 10px; font-size: 12px; font-weight: 800; cursor: pointer; }
+.proxy-item .pa-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+
+  </style>
+  <script>
+/* ================= 왔다대리 v61 · 손님·매장 보강 (직원 코드 · 손님 찾기 메모 · 3.3% 원천징수 요약 · 기사 차단) ================= */
+function v61Esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function v61StaffMode() { try { return localStorage.getItem('daeri_staff_mode') === '1'; } catch (e) { return false; } }
+function v61StaffHash(shopId, code) { return ownerPinHash('staff|' + String(shopId || ''), String(code || '')); }
+
+/* --- 직원 인증 창 --- */
+function v61OpenStaffAuth() {
+  const inp = document.getElementById('v61StaffCodeInput2');
+  if (inp) inp.value = '';
+  showOverlayNav('v61StaffOverlay');
+}
+function v61OpenOwnerFallback() {
+  closeOverlays();
+  window._afterOwnerAuthPane = 'call';
+  openOwnerAuth();
+}
+function v61EnterStaff(acct, shopId, name) {
+  const sid = shopId || (acct && acct.shopId) || state.ownerShopId || '';
+  if (sid) { state.ownerShopId = sid; try { localStorage.setItem(K.ownerShopId, sid); } catch (e) {} }
+  if (name) { state.shop = name; try { localStorage.setItem(K.shop, name); } catch (e) {} }
+  try { localStorage.setItem('daeri_staff_mode', '1'); localStorage.setItem(K.ownerLogin, '1'); } catch (e) {}
+  closeOverlays();
+  v61ApplyStaffUI();
+  switchTab('owner');
+  openOwnerScreen('call');
+  toast('👔 직원 모드 · 대신호출과 방금 부른 콜 취소만 사용할 수 있어요');
+}
+function v61SubmitStaffCode() {
+  const inp = document.getElementById('v61StaffCodeInput2');
+  const code = String((inp && inp.value) || '').trim();
+  if (!/^[0-9]{4}$/.test(code)) { toast('직원 코드 4자리를 입력해 주세요', true); return; }
+  const acct = ownerAcct();
+  const sid = (acct && acct.shopId) || state.ownerShopId || ownerShopId();
+  let localOk = !!(acct && acct.staffHash && acct.staffHash === v61StaffHash(sid, code));
+  if (localOk) { v61EnterStaff(acct, sid); return; }
+  const btn = document.getElementById('v61StaffGoBtn');
+  if (btn) btn.disabled = true;
+  wdRpc('wd_shop_staff_login', { p_shop_id: sid, p_code: code }).then(function (r) {
+    if (btn) btn.disabled = false;
+    if (r && r.ok) {
+      let a = ownerAcct();
+      if (!a) {
+        a = { phone: '', pinHash: '', shopId: r.shop_id || sid, shop: r.name || state.shop || '', shopAddr: r.addr || state.shopAddr || '', staffOnly: true, at: Date.now() };
+        try { localStorage.setItem(K.ownerAcct, JSON.stringify(a)); } catch (e) {}
+      } else if (r.shop_id && !a.shopId) {
+        a.shopId = r.shop_id;
+        try { localStorage.setItem(K.ownerAcct, JSON.stringify(a)); } catch (e) {}
+      }
+      v61EnterStaff(ownerAcct(), (r && r.shop_id) || sid, r && r.name);
+      return;
+    }
+    if (r && r.offline) { toast('서버 연결이 필요해요. 잠시 후 다시 시도해 주세요', true); return; }
+    toast((r && r.message) || '직원 코드가 맞지 않아요', true);
+  }).catch(function () { if (btn) btn.disabled = false; toast('직원 코드를 확인하지 못했어요', true); });
+}
+function v61ExitStaffMode() {
+  try { localStorage.removeItem('daeri_staff_mode'); } catch (e) {}
+  _ownerPane = 'call';
+  v61ApplyStaffUI();
+  toast('직원 모드를 종료했어요');
+  switchTab('call');
+}
+function v61ApplyStaffUI() {
+  const on = v61StaffMode();
+  const bn = document.getElementById('v61StaffBanner');
+  if (bn) bn.style.display = on ? 'flex' : 'none';
+  const bb = document.getElementById('ownerBackBar');
+  if (bb && on) bb.style.display = 'none';
+  const t = document.querySelector('#view-owner .ot-title');
+  if (t) t.textContent = on ? '👔 직원 모드' : '🏪 사장님 모드';
+  document.body.classList.toggle('v61-staff-mode', on);
+}
+function quickOpenProxyCall() {
+  if (v61StaffMode()) {
+    if (ownerAuthOK()) { switchTab('owner'); openOwnerScreen('call'); return; }
+    try { localStorage.removeItem('daeri_staff_mode'); } catch (e) {}
+  }
+  if (ownerAuthOK() && !ownerAcct().staffOnly) { switchTab('owner'); openOwnerScreen('call'); return; }
+  v61OpenStaffAuth();
+}
+function openOwnerScreen(name) {
+  if (v61StaffMode() && name !== 'call') name = 'call';
+  if (name !== _ownerPane) { _ownerPane = name; if (name !== 'home') pushNav({ ownerPane: name }); }
+  ['home', 'call', 'kit', 'manage', 'benefit'].forEach(function (k) {
+    const pane = document.getElementById('ownerPane-' + k);
+    if (pane) pane.style.display = (k === name) ? 'block' : 'none';
+  });
+  const bb = document.getElementById('ownerBackBar');
+  if (bb) bb.style.display = (name === 'home' || v61StaffMode()) ? 'none' : 'block';
+  if (name === 'kit') { try { renderKit(); drawBigQR(); } catch (e) {} }
+  if (name === 'call') { try { renderProxyQueue(); } catch (e) {} }
+  if (name === 'home' || name === 'manage') { try { renderOwnerScore(); renderWallet(); } catch (e) {} }
+  v61ApplyStaffUI();
+  if (name === 'manage') { try { v61LoadShopSummary(); } catch (e) {} }
+}
+function openGate() {
+  state.gpsMode = false;
+  document.getElementById('gateShopSub').textContent = activeShopName() + ' · 원하시는 쪽을 눌러 주세요.';
+  document.getElementById('gateMemberAuto').textContent = state.member
+    ? state.member.name + '님 집주소 자동입력'
+    : '집 주소 자동입력';
+  document.getElementById('gateMemberSub').textContent = '현금결제 7%, 카드 5% 적립';
+  const gn = document.getElementById('gateQrNote');
+  if (gn) gn.innerHTML = '📍 <b>' + v61Esc(activeShopName()) + '</b> · 가게 앞 위치 자동 입력 · 간편 호출';
+  showOverlayNav('gateOverlay');
+}
+
+/* --- 방금 부른 테이블 콜 즉시 취소 (직원/사장님 공통) --- */
+function v61CancelProxyCall(i) {
+  const e = proxyQueue[i];
+  if (!e) return;
+  if (!e.callId) { toast('아직 접수 중이에요 · 잠시 후 다시 시도해 주세요', true); return; }
+  if (typeof confirm === 'function' && !confirm('[' + (e.table || e.dest) + '] 방금 부른 콜을 취소할까요?\n기사님 배정 전에는 무료로 취소돼요.')) return;
+  wdRpc('wd_cancel_call', { p_call_id: e.callId, p_reason: 'staff_cancel' }).then(function (r) {
+    if (r && r.ok) {
+      e.status = 'canceled'; e.doneAt = Date.now();
+      saveProxyQueue(); renderProxyQueue();
+      toast('[' + (e.table || e.dest) + '] 호출을 취소했어요');
+    } else {
+      toast((r && (r.message || r.error)) || '취소하지 못했어요', true);
+    }
+  }).catch(function () { toast('취소하지 못했어요 · 연결을 확인해 주세요', true); });
+}
+function renderProxyQueue() {
+  const box = document.getElementById('proxyActiveBox'); const list = document.getElementById('proxyActiveList'); const cnt = document.getElementById('proxyActiveCount');
+  if (!box || !list) return;
+  try {
+    const now = Date.now();
+    proxyQueue = proxyQueue.filter(function (e) {
+      if (!e) return false;
+      const fin = ['done', 'canceled', 'cancelled'].indexOf(String(e.status || '')) >= 0;
+      if (fin && e.doneAt && now - Number(e.doneAt) > 30 * 60 * 1000) return false;
+      return true;
+    });
+  } catch (e) {}
+  if (!proxyQueue.length) { box.style.display = 'none'; list.innerHTML = ''; if (cnt) cnt.textContent = '0건'; return; }
+  box.style.display = 'block';
+  const activeCount = proxyQueue.filter(function (e) { return ['requested', 'assigned', 'arrived', 'riding', ''].indexOf(String(e.status || '')) >= 0; }).length;
+  if (cnt) cnt.textContent = proxyQueue.length + '건' + (activeCount !== proxyQueue.length ? ' (진행 ' + activeCount + ')' : '');
+  list.innerHTML = proxyQueue.map(function (e, i) {
+    const info = proxyStatusInfo(e.status);
+    const near = !!e.near && (e.status === 'assigned' || e.status === 'arrived');
+    const drv = e.driver && e.driver.name ? (e.driver.name + ' 기사님' + (e.driver.car ? ' · ' + e.driver.car : '')) : '';
+    const tel = e.driver ? String(e.driver.safeNo || e.driver.phone || '').replace(/[^0-9+]/g, '') : '';
+    const dtxt = (e.driver && e.driver.dist_m != null && (e.status === 'assigned' || e.status === 'arrived')) ? (' · 기사님 위치 ' + Math.max(0, Math.round(Number(e.driver.dist_m))) + 'm') : '';
+    const tbl = e.table ? '[' + v61Esc(e.table) + '] ' : '';
+    const memo = e.findMemo && e.findMemo !== e.table ? ' · 🔎 ' + v61Esc(e.findMemo) : '';
+    const canCancel = e.callId && String(e.status || 'requested') === 'requested';
+    return '<div class="pa-item ' + (e.status === 'done' ? 'done' : ((e.status === 'canceled' || e.status === 'cancelled') ? 'cancel' : '')) + (near ? ' near' : '') + '" data-pq="' + i + '">' +
+      '<div class="pa-top"><span class="pa-dest">' + tbl + v61Esc(e.dest || '') + '</span><span class="badge ' + info.cls + '">' + info.txt + '</span></div>' +
+      '<div class="pa-meta">' + won(e.fare || 0) + ' · 현금' + (e.phone ? ' · ☎ ' + v61Esc(e.phone) : '') + (drv ? ' · ' + v61Esc(drv) : '') + dtxt + memo + (near ? ' · 🚕 300m 이내!' : '') + '</div>' +
+      '<div class="pa-actions">' + (tel ? '<a class="call" href="tel:' + tel + '">📞 기사님 전화</a>' : '') +
+      (canCancel ? '<button type="button" class="proxy-cancel-btn" onclick="v61CancelProxyCall(' + i + ')">✕ 방금 부른 콜 취소</button>' : '') +
+      (['done', 'canceled', 'cancelled'].indexOf(String(e.status || '')) >= 0 ? '<button type="button" onclick="removeProxyEntry(' + i + ')">지우기</button>' : '') + '</div></div>';
+  }).join('');
+}
+
+/* --- 사장님: 직원 코드 설정 · 3.3% 원천징수/정산 요약 · 불친절 기사 차단 --- */
+function v61RenderStaffBox() {
+  const st = document.getElementById('v61StaffCodeState');
+  const acct = ownerAcct();
+  const set = !!(acct && acct.staffHash);
+  if (st) { st.textContent = set ? '설정됨' : '미설정'; st.className = set ? 'badge green' : 'badge gray'; }
+}
+function v61SaveStaffCode() {
+  const inp = document.getElementById('v61StaffCodeInput');
+  const code = String((inp && inp.value) || '').trim();
+  if (!/^[0-9]{4}$/.test(code)) { toast('직원 코드는 숫자 4자리로 정해 주세요', true); return; }
+  const acct = ownerAcct();
+  if (!acct) { toast('사장님 로그인이 필요해요', true); return; }
+  const sid = ownerShopId();
+  acct.staffHash = v61StaffHash(sid, code);
+  try { localStorage.setItem(K.ownerAcct, JSON.stringify(acct)); } catch (e) {}
+  if (inp) inp.value = '';
+  v61RenderStaffBox();
+  wdRpc('wd_shop_set_staff_code', { p_shop_id: sid, p_code: code }).then(function (r) {
+    if (r && r.ok) toast('👔 직원 전용 4자리 코드를 저장했어요');
+    else if (r && r.message) toast(r.message + ' · 이 기기에는 저장됐어요', true);
+    else toast('이 기기에 저장했어요 (서버 반영은 연결 후 다시 저장)', true);
+  }).catch(function () { toast('이 기기에 저장했어요 (서버 반영은 연결 후 다시 저장)', true); });
+}
+let _v61ShopInfo = null;
+function v61LoadShopSummary() {
+  const sid = ownerShopId();
+  if (!sid) return;
+  try {
+    wdRpc('wd_shop_get', { p_shop_id: sid }).then(function (r) {
+      if (!r || !r.ok) {
+        v61RenderShopSummary(null);
+        return;
+      }
+      _v61ShopInfo = r;
+      v61RenderShopSummary(r);
+      if (r.shop && r.shop.staff_code_set && !(ownerAcct() && ownerAcct().staffHash)) {
+        // 서버에만 코드가 있는 경우 — 이 기기에는 해시를 알 수 없으므로 상태만 안내
+      }
+    }).catch(function () { v61RenderShopSummary(null); });
+  } catch (e) { v61RenderShopSummary(null); }
+}
+function v61Won(n) { return Number(n || 0).toLocaleString('ko-KR') + '원'; }
+function v61RenderShopSummary(r) {
+  const sm = (r && r.summary) || null;
+  const setTxt = function (id, t) { const el = document.getElementById(id); if (el) el.textContent = t; };
+  if (sm) {
+    setTxt('v61TaxMonthEarn', v61Won(sm.month_earn));
+    setTxt('v61TaxWithheld', '−' + v61Won(sm.month_withholding));
+    setTxt('v61TaxNet', v61Won(sm.month_net));
+    setTxt('v61TaxNote', '이번 달 사장님 적립 ' + Number(sm.month_count || 0) + '건 · 소득세 3% + 지방소득세 0.3% = 3.3% 원천징수 후 실지급 예상액이에요. (누적 적립 ' + v61Won(sm.total_earn) + ')');
+  } else {
+    setTxt('v61TaxMonthEarn', '0원'); setTxt('v61TaxWithheld', '0원'); setTxt('v61TaxNet', '0원');
+    setTxt('v61TaxNote', '가게가 서버에 등록되면 이번 달 적립·원천징수 요약이 표시돼요. (매장 QR을 한 번 발행하면 등록돼요)');
+  }
+  const box = document.getElementById('v61ShopDriverList');
+  if (box) {
+    const blocked = (r && Array.isArray(r.blocked_drivers)) ? r.blocked_drivers : [];
+    const drivers = (r && Array.isArray(r.drivers)) ? r.drivers : [];
+    let html = '';
+    if (blocked.length) {
+      html += '<div class="tiny" style="margin-bottom:4px;font-weight:800;color:#ffc2c2;">🚫 차단한 기사님 (' + blocked.length + '명)</div><div style="margin-bottom:10px;">' +
+        blocked.map(function (b) {
+          return '<span class="v61-blocked-chip">' + v61Esc(b.driver_name || '기사') + ' <button type="button" onclick="v61UnblockDriver(\'' + v61Esc(b.driver_id) + '\')">해제</button></span>';
+        }).join('') + '</div>';
+    }
+    if (drivers.length) {
+      html += '<div class="tiny" style="margin:2px 0 4px;font-weight:800;">최근 우리 매장 운행 기사님</div>' +
+        drivers.map(function (d) {
+          const isB = blocked.some(function (b) { return String(b.driver_id) === String(d.driver_id); });
+          return '<div class="v61-drv-row"><div style="min-width:0;"><div class="nm">' + v61Esc(d.name || '기사') + ' 기사님</div><div class="meta">운행 ' + Number(d.cnt || 0) + '건' + (d.last_at ? ' · 최근 ' + v61Esc(String(d.last_at).slice(5, 10).replace('-', '.')) : '') + '</div></div>' +
+            (isB ? '<span class="badge red" style="border-color:rgba(255,107,107,.35);color:#ffc2c2;background:rgba(255,107,107,.1);">차단됨</span>' :
+              '<button type="button" class="v61-mini-btn" onclick="v61BlockDriver(\'' + v61Esc(d.driver_id) + '\',\'' + v61Esc(d.name || '기사') + '\')">불친절 차단</button>') + '</div>';
+        }).join('');
+    }
+    if (!blocked.length && !drivers.length) html = '<div class="tiny">아직 우리 매장에서 운행 완료된 기사님이 없어요. 운행이 쌓이면 여기서 불친절한 기사님을 차단할 수 있어요.</div>';
+    box.innerHTML = html;
+  }
+  v61RenderStaffBox();
+}
+function v61BlockDriver(driverId, name) {
+  if (typeof confirm === 'function' && !confirm((name || '이') + ' 기사님을 우리 매장 콜에서 차단할까요?\n차단된 기사님은 우리 매장 콜을 보거나 수락할 수 없어요.')) return;
+  wdRpc('wd_shop_block_driver', { p_shop_id: ownerShopId(), p_driver_id: driverId, p_reason: '불친절' }).then(function (r) {
+    if (r && r.ok) { toast(r.message || '차단했어요'); v61LoadShopSummary(); }
+    else toast((r && r.message) || '차단하지 못했어요', true);
+  }).catch(function () { toast('차단하지 못했어요', true); });
+}
+function v61UnblockDriver(driverId) {
+  wdRpc('wd_shop_unblock_driver', { p_shop_id: ownerShopId(), p_driver_id: driverId }).then(function (r) {
+    if (r && r.ok) { toast('차단을 해제했어요'); v61LoadShopSummary(); }
+    else toast((r && r.message) || '해제하지 못했어요', true);
+  }).catch(function () { toast('해제하지 못했어요', true); });
+}
+
+/* --- v61 초기 상태 반영 (DOM 은 정적 마크업) --- */
+(function v61InitIndexState(){ try { v61RenderStaffBox(); v61ApplyStaffUI(); } catch (e) {} })();
+  </script>
 </body>
 </html>

@@ -4,8 +4,8 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <title>왔다대리 정산 관리자</title>
-  <meta name="watdaeri-admin-version" content="v60" />
-  <!-- watdaeri admin v60 (2026-12-29): v60 연결(손님 요금 올리기·다른 사람 불러주기·배차 안심 정보·영수증/별점, 기사님 5탭 콕핏·자동배차·정산 3단) · ⑦ 실시간 콜 관제 · ⑧ 제휴 매장(QR) 현황 · 기사님 승인/예치금 관리 · 푸터 -->
+  <meta name="watdaeri-admin-version" content="v61" />
+  <!-- watdaeri admin v61 (2026-12-29): ⑦ 실시간 콜 관제 액션(강제 배차·요금 인상 권유·강제 취소·현장 추가요금 승인) · ⑨ 예치금 충전 요청 승인/반려 · 대리보험 인증 승인/반려 · 월별 노무제공자(고용·산재) 원천징수 CSV · 손님 찾기 메모 표시 -->
   <meta name="theme-color" content="#FFD43B" />
   <meta name="robots" content="noindex,nofollow" />
   <link rel="manifest" href="admin-manifest.webmanifest" />
@@ -373,7 +373,7 @@
     </div>
     <div class="top-actions">
       <button id="btnPwaInstall" class="btn btn-ghost btn-sm" onclick="wdPwaInstall()">📲 홈 화면 추가</button>
-      <a class="btn btn-ghost btn-sm" href="https://wjdeo8288-lang.github.io/kkultem-picks/watdaeri/driver.html?v=60" target="_blank" rel="noopener" style="text-decoration:none;">🚕 기사님 앱</a>
+      <a class="btn btn-ghost btn-sm" href="https://wjdeo8288-lang.github.io/kkultem-picks/watdaeri/driver.html?v=61" target="_blank" rel="noopener" style="text-decoration:none;">🚕 기사님 앱</a>
       <button id="btnRefresh" class="btn btn-ghost btn-sm" hidden>↻ 새로고침</button>
       <button id="btnLogout" class="btn btn-ghost btn-sm" hidden>로그아웃</button>
     </div>
@@ -431,6 +431,7 @@
       <button data-tab="sos">⑥ 📞 상황실·페널티</button>
       <button data-tab="live">⑦ 🟢 실시간 콜 관제</button>
       <button data-tab="shops">⑧ 🏪 제휴 매장(QR)</button>
+      <button data-tab="ops">⑨ 💳 예치금·보험·노무</button>
     </nav>
 
     <!-- ① 요약 & 시뮬레이터 -->
@@ -655,6 +656,10 @@
         <p class="tiny" style="margin-bottom:10px;">지금 <b>대기 중</b> · <b>배차·운행 중</b>인 콜을 실시간으로 확인해요. <b style="color:#ff6b6b;">5분 이상 대기 콜은 빨간색</b>으로 강조되고, 10초마다 자동으로 갱신돼요.</p>
         <div class="live-kpis" id="liveKpis"></div>
         <div id="liveCallsList"></div>
+        <div class="card" id="liveExtraBox" style="margin-top:10px; background:rgba(245,200,76,0.05); border-color:rgba(245,200,76,0.3);">
+          <div class="card-head"><h3>➕ 현장 추가요금 요청 (경유·대기비)</h3><span class="badge" id="liveExtraCount">0건</span></div>
+          <div id="liveExtraList"></div>
+        </div>
         <div class="tiny" id="liveGenAt" style="margin-top:8px;"></div>
       </div>
     </section>
@@ -667,6 +672,31 @@
         <div class="live-kpis" id="shopsKpis"></div>
         <div id="shopsList"></div>
         <div class="tiny" id="shopsGenAt" style="margin-top:8px;"></div>
+      </div>
+    </section>
+
+    <!-- ⑨ 예치금 충전 요청 · 대리보험 인증 승인 · 노무 원천징수 CSV (v61) -->
+    <section id="tab-ops" class="tab-pane" hidden>
+      <div class="card">
+        <div class="card-head"><h3>💳 기사 예치금 충전 요청</h3><button class="btn btn-ghost btn-sm" id="btnTopupReqReload" type="button" onclick="loadTopupRequests(true)">↻ 새로고침</button></div>
+        <p class="tiny" style="margin-bottom:10px;">기사님이 보낸 <b>예치금(잔액) 충전 요청</b>이에요. 입금을 확인한 요청만 <b>[승인]</b>해 주세요 — 승인하면 기사님 잔액에 즉시 반영되고 원장(ledger)에 기록돼요.</p>
+        <div class="live-kpis" id="topupReqKpis"></div>
+        <div id="topupReqList"></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>🛡️ 대리보험 인증 승인·반려</h3><button class="btn btn-ghost btn-sm" id="btnInsAdminReload" type="button" onclick="loadInsuranceAdmin(true)">↻ 새로고침</button></div>
+        <p class="tiny" style="margin-bottom:10px;">기사님이 제출한 <b>대리운전 자동차보험 증권</b>(보험사·증권번호·만기일·사진)을 확인하고 <b>[승인]</b> 또는 <b>[반려]</b>해 주세요. 승인 전에는 기사님 콜 수락이 제한돼요.</p>
+        <div class="live-kpis" id="insAdminKpis"></div>
+        <div id="insAdminList"></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>📊 월별 노무제공자(고용·산재) 원천징수 신고용 CSV</h3><span class="badge">참고용</span></div>
+        <p class="tiny" style="margin-bottom:10px;">월별 기사님 정산을 <b>운행요금 · 수수료 · 자동차보험 · 고용보험 · 산재보험 · 실지급액</b>으로 모아 CSV로 내려받아요. 고용·산재보험 신고 및 노무제공자 소득 자료로 활용하세요.</p>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <input class="input" id="laborMonth" type="month" style="max-width:190px;" onchange="this.setAttribute('data-touched','1'); previewLaborReport()" />
+          <button class="btn btn-primary" type="button" id="btnLaborCsv" style="width:auto; padding:0 16px;" onclick="downloadLaborCsv()">⬇️ CSV 다운로드</button>
+        </div>
+        <div id="laborSummary" class="tiny" style="margin-top:10px;"></div>
       </div>
     </section>
   </section>
@@ -1994,7 +2024,7 @@ function bind() {
     if (!b) return;
     TAB = b.dataset.tab;
     document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x === b));
-    ['summary', 'ledger', 'payout', 'policy', 'fare', 'sos', 'live', 'shops'].forEach(t => {
+    ['summary', 'ledger', 'payout', 'policy', 'fare', 'sos', 'live', 'shops', 'ops'].forEach(t => {
       document.getElementById('tab-' + t).hidden = (t !== TAB);
     });
     if (TAB === 'fare' && (!FARE || FARE_EDIT !== null)) loadFareConfig(true);
@@ -2002,6 +2032,7 @@ function bind() {
     if (TAB === 'live') { loadLiveCalls(); startLiveTimer(); } else stopLiveTimer();
     if (TAB === 'shops') loadShopsOverview();
     if (TAB === 'payout') loadDriversAdmin();
+    if (TAB === 'ops') loadOpsAdmin();
   });
 
   // simulator
@@ -2217,6 +2248,332 @@ boot();
     pwaOpenModal('kakao');
   }
 })();
+</script>
+
+<style id="v61-style">
+/* ================= 왔다대리 v61 · 관리자 (관제 액션 · 예치금/보험 승인 · 노무 CSV) ================= */
+.lc-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line); }
+.lc-actions select { min-height: 34px; padding: 4px 8px; font-size: 12px; border-radius: 9px; border: 1px solid var(--line-2); background: var(--surface-2); color: var(--text); max-width: 150px; min-width: 0; flex: 1 1 110px; }
+.lc-actions .btn-sm { min-height: 34px; padding: 4px 10px; font-size: 12px; width: auto; border-radius: 9px; }
+.lc-actions .v61-a-boost { background: rgba(245, 200, 76, 0.14); color: var(--accent); border: 1px solid rgba(245, 200, 76, 0.4); }
+.lc-actions .v61-a-ghost { background: rgba(255, 255, 255, 0.05); color: var(--text); border: 1px solid var(--line-2); }
+.v61-extra-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 0; border-bottom: 1px dashed var(--line); }
+.v61-extra-row:last-child { border-bottom: 0; }
+.v61-extra-row .acts { display: flex; gap: 5px; flex-shrink: 0; }
+.v61-extra-row .acts .btn-sm { min-height: 34px; padding: 4px 9px; font-size: 12px; width: auto; }
+.v61-ops-row { border: 1px solid var(--line); border-radius: 13px; padding: 11px 12px; margin-bottom: 8px; background: var(--surface-2); }
+.v61-ops-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.v61-ops-name { font-size: 14px; font-weight: 900; }
+.v61-ops-amt { font-size: 16px; font-weight: 900; color: var(--accent); margin-top: 3px; }
+.v61-ops-actions { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.v61-ops-actions .btn-sm { min-height: 36px; padding: 5px 12px; font-size: 12.5px; width: auto; }
+.v61-ins-photo { max-width: 100%; max-height: 200px; border-radius: 10px; border: 1px solid var(--line-2); margin-top: 6px; display: block; }
+.v61-ops-thumb { display: inline-block; margin-top: 6px; font-size: 12px; color: var(--accent); text-decoration: underline; cursor: pointer; }
+.v61-ops-detail { font-size: 12px; color: var(--muted); line-height: 1.6; margin-top: 4px; }
+.v61-ops-detail b { color: var(--text); }
+#laborSummary { padding: 8px 10px; border-radius: 11px; background: var(--surface-2); border: 1px solid var(--line); line-height: 1.6; }
+
+</style>
+<script>
+/* ================= 왔다대리 v61 · 관리자 보강 (관제 액션 · 예치금 충전 승인 · 대리보험 인증 승인 · 노무 원천징수 CSV) ================= */
+let TOPUPS = null;
+let INS_ADMIN = null;
+let LABOR_REPORT = null;
+
+/* ---------- ⑦ 실시간 콜 관제 (v61: 강제 배차 · 요금 인상 권유 · 관리자 강제 취소 + 현장 추가요금 승인) ---------- */
+function renderLiveCalls() {
+  const sm = (LIVE && LIVE.summary) || {};
+  const kp = document.getElementById('liveKpis');
+  if (kp) kp.innerHTML =
+    '<div class="live-kpi urgent"><div class="k">⏳ 대기 중 (5분 이상)</div><div class="v">' + Number(sm.requested || 0) + '건' + (Number(sm.urgent || 0) ? ' <span style="font-size:12px;color:#ff6b6b;">· ' + Number(sm.urgent || 0) + ' 긴급</span>' : '') + '</div></div>' +
+    '<div class="live-kpi"><div class="k">🚗 배차 완료·도착</div><div class="v">' + Number(sm.assigned || 0) + '건</div></div>' +
+    '<div class="live-kpi ok"><div class="k">🛣️ 운행 중</div><div class="v">' + Number(sm.riding || 0) + '건</div></div>' +
+    '<div class="live-kpi"><div class="k">✅ 오늘 완료 / 전체</div><div class="v">' + Number(sm.today_done || 0) + ' / ' + Number(sm.today_total || 0) + '건</div></div>';
+  const drvList = (LIVE && Array.isArray(LIVE.drivers)) ? LIVE.drivers : [];
+  const box = document.getElementById('liveCallsList');
+  const list = (LIVE && Array.isArray(LIVE.calls)) ? LIVE.calls : [];
+  if (box) {
+    if (!list.length) box.innerHTML = '<div class="empty">지금 대기·배차·운행 중인 콜이 없어요 🎉</div>';
+    else box.innerHTML = list.map(function (c) {
+      const st = String(c.status || '');
+      const stTxt = st === 'requested' ? '⏳ 기사님 찾는 중' : (st === 'assigned' ? '🚗 배차 완료' : (st === 'arrived' ? '📍 기사님 도착' : (st === 'riding' ? '🛣️ 운행 중' : st)));
+      const urgent = !!c.urgent || (st === 'requested' && Number(c.wait_sec || 0) >= 300);
+      const waitLabel = st === 'requested' ? ('⏱ 대기 ' + fmtSecShort(c.wait_sec)) : ('⏱ 경과 ' + fmtSecShort(c.elapsed_sec));
+      const badges = [];
+      if (c.manual_car) badges.push('수동');
+      if (c.foreign_car) badges.push('외제차');
+      if (c.diesel_car) badges.push('경유');
+      if (Number(c.stops || 0) > 0) badges.push('경유 ' + Number(c.stops) + '곳');
+      if (Number(c.boosted_fare || 0) > 0) badges.push('⚡ 우선 +' + Number(c.boosted_fare || 0).toLocaleString('ko-KR'));
+      const phone = c.customer_phone ? String(c.customer_phone) : '';
+      const drvTel = String(c.driver_safe_no || c.driver_phone || '').replace(/[^0-9+]/g, '');
+      const drvTxt = c.driver_name ? (' · 기사 ' + esc(c.driver_name) + (drvTel ? ' <a href="tel:' + drvTel + '">📞 ' + esc(c.driver_safe_no || c.driver_phone) + '</a>' : '')) : '';
+      const memo = c.find_memo ? '<div class="tiny" style="margin-top:4px;color:#cfe4ff;font-weight:800;">🔎 손님 찾기 메모: ' + esc(c.find_memo) + '</div>' : '';
+      let acts = '';
+      if (st === 'requested') {
+        const opts = drvList.map(function (d) {
+          return '<option value="' + esc(d.id) + '">' + esc(d.name || '기사') + (d.insurance_status === 'approved' ? '' : ' (보험미인증)') + ' · ' + (Number(d.active_calls || 0) ? '진행 ' + Number(d.active_calls) : '대기') + '</option>';
+        }).join('');
+        acts += '<div class="lc-actions">' +
+          (drvList.length ? '<select id="fa-sel-' + esc(c.id) + '" aria-label="강제 배차 기사 선택">' + opts + '</select>' +
+            '<button type="button" class="btn btn-primary btn-sm" onclick="adminForceAssign(\'' + esc(c.id) + '\')">🚕 강제 배차</button>' : '<span class="tiny" style="margin:0;">활성 기사님 없음</span>') +
+          '<button type="button" class="btn btn-sm v61-a-boost" onclick="adminBoostCall(\'' + esc(c.id) + '\',3000)">💰 요금 인상 +3천</button>' +
+          '<button type="button" class="btn btn-sm v61-a-boost" onclick="adminBoostCall(\'' + esc(c.id) + '\',5000)">+5천</button>' +
+          '<button type="button" class="btn btn-sm v61-a-boost" onclick="adminBoostCall(\'' + esc(c.id) + '\',10000)">+1만</button>' +
+          '</div>';
+      }
+      acts += '<div class="lc-actions"><button type="button" class="btn btn-danger btn-sm" onclick="adminForceCancel(\'' + esc(c.id) + '\')">✕ 관리자 강제 취소</button></div>';
+      return '<div class="live-card' + (urgent ? ' urgent' : '') + '" data-call="' + esc(c.id) + '">' +
+        '<div class="lc-top"><span class="lc-status">' + stTxt + (urgent ? ' <span class="badge red">5분 이상!</span>' : '') + '</span><span class="lc-wait">' + waitLabel + '</span></div>' +
+        '<div class="lc-route">' + esc(c.from_addr || '출발지') + ' → <span class="to">' + esc(c.to_addr || '도착지') + '</span></div>' +
+        '<div class="lc-meta">' + callerLabel(c.caller_type) + ' · ' + payLabel(c.pay_method) + ' ' + won(c.fare) + (c.shop_name ? ' · 🏪 ' + esc(c.shop_name) + (c.shop_id ? ' (' + esc(c.shop_id) + ')' : '') : '') +
+        (phone ? ' · ☎ ' + esc(phone) : ' · ☎ 번호 없음') + drvTxt + (badges.length ? ' · ' + badges.join(' ') : '') + '<br>' + fmtKst(c.requested_at, true) + ' 접수 · #' + esc(String(c.id).slice(0, 8)) + '</div>' + memo + acts + '</div>';
+    }).join('');
+  }
+  // 현장 추가요금 요청
+  const extraBox = document.getElementById('liveExtraList');
+  const extraCnt = document.getElementById('liveExtraCount');
+  const exList = (LIVE && Array.isArray(LIVE.extra_requests)) ? LIVE.extra_requests : [];
+  if (extraCnt) extraCnt.textContent = exList.length + '건';
+  if (extraBox) {
+    const kindMap = { stop: '🛣️ 경유 추가', waiting: '⏱️ 대기비', other: '➕ 기타' };
+    if (!exList.length) extraBox.innerHTML = '<div class="tiny">처리 대기 중인 현장 추가요금 요청이 없어요.</div>';
+    else extraBox.innerHTML = exList.map(function (e) {
+      return '<div class="v61-extra-row" data-extra="' + esc(e.id) + '"><div style="min-width:0;"><div style="font-weight:800;font-size:13px;">' + (kindMap[e.kind] || '➕ 기타') + ' · <span style="color:var(--accent);">+' + won(e.amount) + '</span> · ' + esc(e.driver_name || '기사') + '</div>' +
+        '<div class="tiny">' + esc(e.from_addr || '출발지') + ' → ' + esc(e.to_addr || '도착지') + ' · 콜 #' + esc(String(e.call_id || '').slice(0, 8)) + ' · 현재 요금 ' + won(e.call_fare || 0) + (e.note ? ' · ' + esc(e.note) : '') + ' · ' + fmtKst(e.created_at, true) + '</div></div>' +
+        '<div class="acts"><button type="button" class="btn btn-green btn-sm" onclick="adminProcessExtra(' + Number(e.id) + ',\'approve\')">승인</button><button type="button" class="btn btn-ghost btn-sm" onclick="adminProcessExtra(' + Number(e.id) + ',\'reject\')">반려</button></div></div>';
+    }).join('');
+  }
+  const g = document.getElementById('liveGenAt');
+  if (g) g.textContent = '기준 ' + fmtKst(LIVE && LIVE.generated_at, true) + ' KST · 10초 자동 갱신';
+}
+async function adminForceAssign(callId) {
+  if (!TOKEN) return;
+  const sel = document.getElementById('fa-sel-' + callId);
+  const driverId = sel && sel.value;
+  if (!driverId) { toast('강제 배차할 기사님을 선택해 주세요', true); return; }
+  const drv = ((LIVE && LIVE.drivers) || []).find(function (d) { return String(d.id) === String(driverId); });
+  const c = ((LIVE && LIVE.calls) || []).find(function (x) { return String(x.id) === String(callId); });
+  const msg = (drv ? drv.name + ' 기사님' : '선택한 기사님') + '께 이 콜을 강제 배차할까요?\n' + (c ? (c.from_addr || '출발지') + ' → ' + (c.to_addr || '도착지') + ' · ' + won(c.fare) : '');
+  if (typeof window !== 'undefined' && window.confirm && !window.confirm(msg)) return;
+  const r = await rpc('wd_admin_force_assign', { p_token: TOKEN, p_call_id: callId, p_driver_id: driverId });
+  if (!r || !r.ok) { toast((r && r.message) || '강제 배차하지 못했어요', true); return; }
+  toast(r.message || '강제 배차했어요');
+  await loadLiveCalls();
+}
+async function adminBoostCall(callId, add) {
+  if (!TOKEN) return;
+  if (typeof window !== 'undefined' && window.confirm && !window.confirm('이 콜의 요금을 +' + won(add) + ' 올릴까요?\n(요금 인상 권유 · 우선 콜로 전환돼요)')) return;
+  const r = await rpc('wd_admin_boost_call', { p_token: TOKEN, p_call_id: callId, p_add_fare: add });
+  if (!r || !r.ok) { toast((r && r.message) || '요금을 올리지 못했어요', true); return; }
+  toast(r.message || '요금을 올렸어요');
+  await loadLiveCalls();
+}
+async function adminForceCancel(callId) {
+  if (!TOKEN) return;
+  if (typeof window !== 'undefined' && window.confirm && !window.confirm('이 콜을 관리자 권한으로 강제 취소할까요?\n기사님·손님에게 페널티는 적용되지 않아요.')) return;
+  const r = await rpc('wd_admin_force_cancel', { p_token: TOKEN, p_call_id: callId, p_reason: '관리자 강제 취소' });
+  if (!r || !r.ok) { toast((r && r.message) || '강제 취소하지 못했어요', true); return; }
+  toast(r.message || '콜을 강제 취소했어요');
+  await loadLiveCalls();
+}
+async function adminProcessExtra(reqId, action) {
+  if (!TOKEN) return;
+  let memo = null;
+  if (action === 'approve') {
+    if (typeof window !== 'undefined' && window.confirm && !window.confirm('이 현장 추가요금 요청을 승인해 운행 요금에 반영할까요?')) return;
+  } else {
+    if (typeof window !== 'undefined' && window.prompt) memo = window.prompt('반려 사유 (선택)', '');
+  }
+  const r = await rpc('wd_admin_process_extra', { p_token: TOKEN, p_request_id: reqId, p_action: action, p_memo: memo || null });
+  if (!r || !r.ok) { toast((r && r.message) || '처리하지 못했어요', true); return; }
+  toast(r.message || '처리했어요');
+  await loadLiveCalls();
+}
+
+/* ---------- ⑨ 예치금 충전 요청 · 대리보험 인증 승인 · 노무 원천징수 CSV ---------- */
+async function loadOpsAdmin(showToast) {
+  if (!TOKEN) return;
+  await Promise.all([loadTopupRequests(showToast), loadInsuranceAdmin(showToast)]);
+  try { v61InitLaborMonth(); } catch (e) {}
+}
+async function loadTopupRequests(showToast) {
+  if (!TOKEN) return;
+  const r = await rpc('wd_admin_topup_overview', { p_token: TOKEN });
+  if (!r || !r.ok) {
+    if (r && r.error === 'unauthorized') { await loadOverview(); return; }
+    if (showToast) toast((r && r.message) || '예치금 충전 요청을 불러오지 못했어요', true);
+    return;
+  }
+  TOPUPS = r;
+  renderTopupRequests();
+  if (showToast) toast('예치금 충전 요청을 새로 불러왔어요');
+}
+function renderTopupRequests() {
+  const kp = document.getElementById('topupReqKpis');
+  const sm = (TOPUPS && TOPUPS.summary) || {};
+  if (kp) kp.innerHTML =
+    '<div class="live-kpi' + (Number(sm.pending || 0) ? ' urgent' : '') + '"><div class="k">⏳ 승인 대기</div><div class="v">' + Number(sm.pending || 0) + '건</div></div>' +
+    '<div class="live-kpi ok"><div class="k">💰 대기 금액 합계</div><div class="v">' + won(sm.pending_amount || 0) + '</div></div>';
+  const box = document.getElementById('topupReqList'); if (!box) return;
+  const list = (TOPUPS && Array.isArray(TOPUPS.requests)) ? TOPUPS.requests : [];
+  if (!list.length) { box.innerHTML = '<div class="empty">예치금 충전 요청이 없어요.</div>'; return; }
+  const stMap = { requested: ['blue', '승인 대기'], approved: ['green', '승인 완료'], rejected: ['red', '반려'] };
+  box.innerHTML = list.map(function (t) {
+    const m = stMap[t.status] || ['gray', t.status || '-'];
+    const acts = t.status === 'requested'
+      ? '<div class="v61-ops-actions"><button type="button" class="btn btn-green btn-sm" onclick="processTopupRequest(' + Number(t.id) + ',\'approve\')">✅ 승인 · 예치금 반영</button>' +
+        '<button type="button" class="btn btn-danger btn-sm" onclick="processTopupRequest(' + Number(t.id) + ',\'reject\')">❌ 반려</button></div>'
+      : '';
+    return '<div class="v61-ops-row" data-tup="' + Number(t.id) + '">' +
+      '<div class="v61-ops-top"><span class="v61-ops-name">' + esc(t.driver_name || '기사') + ' <span class="tiny" style="margin:0;font-weight:600;">' + esc(t.driver_phone || '') + '</span></span><span class="badge ' + m[0] + '">' + m[1] + '</span></div>' +
+      '<div class="v61-ops-amt">+' + won(t.amount) + '</div>' +
+      '<div class="v61-ops-detail">현재 예치금 <b>' + signedWon(t.driver_bal || 0) + '</b> · 신청 ' + fmtKst(t.requested_at, true) + (t.memo ? ' · 메모: ' + esc(t.memo) : '') +
+      (t.processed_at ? ' · 처리 ' + fmtKst(t.processed_at, true) : '') + (t.admin_memo ? ' · 관리자 메모: ' + esc(t.admin_memo) : '') + '</div>' + acts + '</div>';
+  }).join('');
+}
+async function processTopupRequest(id, action) {
+  if (!TOKEN) return;
+  const t = ((TOPUPS && TOPUPS.requests) || []).find(function (x) { return Number(x.id) === Number(id); });
+  let memo = null;
+  if (action === 'approve') {
+    if (typeof window !== 'undefined' && window.confirm && !window.confirm((t ? (t.driver_name + ' 기사님 예치금 +' + won(t.amount) + '(으)로 승인할까요?\n입금 확인된 경우에만 승인해 주세요.') : '승인할까요?'))) return;
+  } else {
+    if (typeof window !== 'undefined' && window.prompt) memo = window.prompt('반려 사유 (선택)', '');
+  }
+  const r = await rpc('wd_admin_process_topup', { p_token: TOKEN, p_request_id: id, p_action: action, p_memo: memo || null });
+  if (!r || !r.ok) { toast((r && r.message) || '처리하지 못했어요', true); return; }
+  toast(r.message || '처리했어요');
+  await loadTopupRequests();
+  try { await loadOverview(true); } catch (e) {}
+  try { await loadDriversAdmin(); } catch (e) {}
+}
+async function loadInsuranceAdmin(showToast) {
+  if (!TOKEN) return;
+  const r = await rpc('wd_admin_insurance_overview', { p_token: TOKEN });
+  if (!r || !r.ok) {
+    if (r && r.error === 'unauthorized') { await loadOverview(); return; }
+    if (showToast) toast((r && r.message) || '대리보험 인증 현황을 불러오지 못했어요', true);
+    return;
+  }
+  INS_ADMIN = r;
+  renderInsuranceAdmin();
+  if (showToast) toast('대리보험 인증 요청을 새로 불러왔어요');
+}
+function renderInsuranceAdmin() {
+  const kp = document.getElementById('insAdminKpis');
+  const sm = (INS_ADMIN && INS_ADMIN.summary) || {};
+  if (kp) kp.innerHTML =
+    '<div class="live-kpi' + (Number(sm.pending || 0) ? ' urgent' : '') + '"><div class="k">⏳ 승인 대기</div><div class="v">' + Number(sm.pending || 0) + '명</div></div>' +
+    '<div class="live-kpi ok"><div class="k">✅ 인증 완료</div><div class="v">' + Number(sm.approved || 0) + '명</div></div>' +
+    '<div class="live-kpi"><div class="k">⚠️ 미인증·반려</div><div class="v">' + Number(sm.other || 0) + '명</div></div>';
+  const box = document.getElementById('insAdminList'); if (!box) return;
+  const list = (INS_ADMIN && Array.isArray(INS_ADMIN.drivers)) ? INS_ADMIN.drivers : [];
+  if (!list.length) { box.innerHTML = '<div class="empty">보험 인증 신청·반려 내역이 없어요.</div>'; return; }
+  const stMap = { pending: ['blue', '⏳ 승인 대기'], approved: ['green', '✅ 인증 완료'], rejected: ['red', '❌ 반려'], unverified: ['gray', '미인증'] };
+  box.innerHTML = list.map(function (d) {
+    const m = stMap[d.insurance_status] || ['gray', d.insurance_status || '-'];
+    const photo = (d.policy_photo && /^data:image\//.test(d.policy_photo)) ? String(d.policy_photo) : '';
+    const acts = d.insurance_status === 'pending' || d.insurance_status === 'rejected'
+      ? '<div class="v61-ops-actions">' +
+        '<button type="button" class="btn btn-green btn-sm" onclick="processInsurance(\'' + esc(d.driver_id) + '\',\'approve\')">✅ 승인</button>' +
+        (d.insurance_status === 'pending' ? '<button type="button" class="btn btn-danger btn-sm" onclick="processInsurance(\'' + esc(d.driver_id) + '\',\'reject\')">❌ 반려</button>' : '') + '</div>'
+      : '';
+    return '<div class="v61-ops-row" data-ins="' + esc(d.driver_id) + '">' +
+      '<div class="v61-ops-top"><span class="v61-ops-name">' + esc(d.name || '기사') + ' <span class="tiny" style="margin:0;font-weight:600;">' + esc(d.phone || '') + '</span></span><span class="badge ' + m[0] + '">' + m[1] + '</span></div>' +
+      '<div class="v61-ops-detail">🛡️ <b>' + esc(d.insurer || '보험사 미입력') + '</b> · 증권번호 <b>' + esc(d.policy_no || '-') + '</b> · 만기 <b>' + esc(d.policy_expires_on ? String(d.policy_expires_on).slice(0, 10) : '-') + '</b>' +
+      (d.insurance_submitted_at ? ' · 신청 ' + fmtKst(d.insurance_submitted_at, true) : '') +
+      (d.insurance_verified_at ? ' · 승인 ' + fmtKst(d.insurance_verified_at, true) : '') +
+      (d.insurance_reject_reason ? ' · 반려 사유: ' + esc(d.insurance_reject_reason) : '') + '</div>' +
+      (photo ? '<img class="v61-ins-photo" src="' + photo + '" alt="증권 사진" />' : '<div class="tiny">증권 사진 첨부 없음</div>') + acts + '</div>';
+  }).join('');
+}
+async function processInsurance(driverId, action) {
+  if (!TOKEN) return;
+  let reason = null;
+  if (action === 'approve') {
+    if (typeof window !== 'undefined' && window.confirm && !window.confirm('이 기사님의 대리보험 인증을 승인할까요?\n승인하면 바로 콜을 수락할 수 있어요.')) return;
+  } else {
+    if (typeof window !== 'undefined' && window.prompt) reason = window.prompt('반려 사유 (기사님에게 표시돼요)', '증권 정보를 확인할 수 없어요');
+  }
+  const r = await rpc('wd_admin_review_insurance', { p_token: TOKEN, p_driver_id: driverId, p_action: action, p_reason: reason || null });
+  if (!r || !r.ok) { toast((r && r.message) || '처리하지 못했어요', true); return; }
+  toast(r.message || '처리했어요');
+  await loadInsuranceAdmin();
+  try { await loadDriversAdmin(); } catch (e) {}
+}
+
+/* ---------- 월별 노무제공자(고용·산재) 원천징수 신고용 CSV ---------- */
+function v61KstMonthNow() {
+  try {
+    const p = {};
+    new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit' }).formatToParts(new Date()).forEach(function (x) { p[x.type] = x.value; });
+    return p.year + '-' + p.month;
+  } catch (e) {
+    const d = new Date(Date.now() + 9 * 3600 * 1000);
+    return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0');
+  }
+}
+function v61InitLaborMonth() {
+  const inp = document.getElementById('laborMonth');
+  if (inp && !inp.value) inp.value = v61KstMonthNow();
+  if (inp && !inp.getAttribute('data-touched')) { try { previewLaborReport(); } catch (e) {} }
+}
+async function previewLaborReport() {
+  if (!TOKEN) return;
+  const inp = document.getElementById('laborMonth');
+  const month = (inp && inp.value) || v61KstMonthNow();
+  const box = document.getElementById('laborSummary');
+  const r = await rpc('wd_admin_labor_report', { p_token: TOKEN, p_month: month });
+  if (!r || !r.ok) {
+    LABOR_REPORT = null;
+    if (box) box.textContent = (r && r.message) || '노무 신고 자료를 불러오지 못했어요.';
+    return;
+  }
+  LABOR_REPORT = r;
+  const t = r.totals || {};
+  if (box) box.innerHTML = '<b>' + esc(r.month) + '</b> · 기사님 <b>' + Number(t.driver_count || 0) + '명</b> · 운행 <b>' + Number(t.call_count || 0) + '건</b><br>' +
+    '운행요금 ' + won(t.gross_total) + ' · 수수료 ' + won(t.commission_total) + '<br>' +
+    '자동차보험 ' + won(t.auto_ins_total) + ' · 고용보험 ' + won(t.employment_ins_total) + ' · 산재보험 ' + won(t.industrial_ins_total) + ' (합 ' + won(t.ins_total) + ')';
+  return r;
+}
+async function downloadLaborCsv() {
+  const inp = document.getElementById('laborMonth');
+  if (inp) inp.setAttribute('data-touched', '1');
+  const rep = await previewLaborReport();
+  if (!rep || !rep.ok) { toast('노무 신고 자료를 불러오지 못했어요', true); return; }
+  const rows = Array.isArray(rep.rows) ? rep.rows : [];
+  const t = rep.totals || {};
+  const head = ['귀속월', '기사명', '연락처', '운행건수', '운행요금합계', '추가요금합계', '수수료', '자동차보험', '고용보험', '산재보험', '보험합계', '실지급액(운행요금-수수료-보험)', '잔액반영'];
+  const lines = [head.join(',')];
+  rows.forEach(function (x) {
+    const gross = Number(x.gross_total || 0), comm = Number(x.commission_total || 0), ins = Number(x.ins_total || 0);
+    const net = gross - comm - ins;
+    lines.push([rep.month, x.name || '', x.phone || '', Number(x.call_count || 0), Number(x.fare_total || 0), Number(x.extra_total || 0), comm,
+      Number(x.auto_ins_total || 0), Number(x.employment_ins_total || 0), Number(x.industrial_ins_total || 0), ins, net, Number(x.driver_delta_total || 0)].map(csvCell).join(','));
+  });
+  const tg = Number(t.gross_total || 0), tc = Number(t.commission_total || 0), ti = Number(t.ins_total || 0);
+  lines.push(['합계', '', '', Number(t.call_count || 0), Number(t.gross_total || 0), '', tc,
+    Number(t.auto_ins_total || 0), Number(t.employment_ins_total || 0), Number(t.industrial_ins_total || 0), ti, tg - tc - ti, Number(t.driver_delta_total || 0)].map(csvCell).join(','));
+  const csvText = lines.join(String.fromCharCode(13) + String.fromCharCode(10));
+  try { window.__lastLaborCsv = csvText; } catch (e) {}
+  try {
+    const BOM = String.fromCharCode(0xFEFF);
+    const blob = new Blob([BOM + csvText], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'watdaeri_labor_withholding_' + rep.month + '.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 1500);
+    toast('노무제공자 원천징수 CSV 내려받았어요 · ' + rep.month + ' · 기사 ' + rows.length + '명');
+  } catch (e) {
+    toast('CSV를 만들었어요 (다운로드 미지원 환경)');
+  }
+}
+
 </script>
 </body>
 </html>

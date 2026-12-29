@@ -4,8 +4,8 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <title>왔다대리 기사님</title>
-  <meta name="watdaeri-driver-version" content="v60" />
-  <!-- watdaeri driver v60 (2026-12-29): 상단 5탭(조회·배차·완료·정산·메뉴)+GPS 필 · 초압축 오더 리스트(거리|결제·출발지|도착지|요금, 한줄/두줄, 흰색·우선 골드·숨김 회색) · 거리/최신/요금 정렬 · 숨김/복구 · 원터치/투터치(10초 상세확인) · 자동배차 대기(일반 자동/도착 자동)+희망 도착지 · 오더 음성 안내(TTS) · 글자 크기 조절 · 대리운전자 업무수칙 동의서 · 정산 3단 서브탭(일별 수입·입출금 내역·운행 내역)+출금 빠른 금액 -->
+  <meta name="watdaeri-driver-version" content="v61" />
+  <!-- watdaeri driver v61 (2026-12-29): 상단 5탭(조회·배차·완료·정산·메뉴)+GPS 필 · 초압축 오더 리스트(거리|결제·출발지|도착지|요금, 한줄/두줄, 흰색·우선 골드·숨김 회색) · 거리/최신/요금 정렬 · 숨김/복구 · 원터치/투터치(10초 상세확인) · 자동배차 대기(일반 자동/도착 자동)+희망 도착지 · 오더 음성 안내(TTS) · 글자 크기 조절 · 대리운전자 업무수칙 동의서 · 정산 3단 서브탭(일별 수입·입출금 내역·운행 내역)+출금 빠른 금액 -->
   <meta name="theme-color" content="#000000" />
   <meta name="robots" content="noindex,nofollow" />
   <link rel="manifest" href="driver-manifest.webmanifest" />
@@ -579,6 +579,7 @@
 
     <!-- ===== 탭 1: 조회 (초압축 오더 리스트) ===== -->
     <section id="tab-calls">
+      <div class="v61-ins-banner" id="v61InsBanner" style="display:none;"></div>
       <div class="card v58-panel duty-strip" id="dutyPanel">
         <div class="duty-row">
           <button type="button" id="btnDuty" class="duty-btn on" onclick="toggleDuty()" aria-pressed="true">🟢 출근 중 · 대기 ON</button>
@@ -659,6 +660,7 @@
             <div class="card-head"><h3>💰 출금 가능 잔액</h3><button type="button" class="btn btn-ghost btn-sm" id="btnRefresh">↻ 새로고침</button></div>
             <div class="hero-bal" id="drvBal">0원</div>
             <div class="tiny" id="drvBalSub" style="margin-top:4px;"></div>
+            <div class="v61-deposit-row"><span>💳 예치금 잔액 <b id="v61DepositBal">0원</b></span><button type="button" class="btn btn-primary btn-sm" id="btnTopupOpen" onclick="openTopupOverlay()">💳 예치금 충전</button></div>
             <div class="note-box sched" style="margin-bottom:0; margin-top:10px;">⏰ <b>새벽 5시 이전 신청 → 당일 오전 9시 일괄 입금</b><br><span class="tiny">5시 이후 신청은 다음 날 오전 9시 입금 · 3만 원 이상 · 하루 1회 출금 수수료 무료 (2회차부터 500원 차감)</span></div>
             <button type="button" class="btn btn-green btn-lg" id="btnOpenPayout" style="margin-top:12px;" onclick="openPayout()">💸 즉시 출금 신청하기</button>
           </div>
@@ -668,11 +670,12 @@
               <div class="dstat"><div class="ds-k">수행 콜</div><div class="ds-v" id="dstatCount">0건</div></div>
               <div class="dstat"><div class="ds-k">운행료 합계</div><div class="ds-v" id="dstatFare">0원</div></div>
               <div class="dstat"><div class="ds-k">수수료 (20%)</div><div class="ds-v" id="dstatCommission">0원</div></div>
-              <div class="dstat"><div class="ds-k">보험료</div><div class="ds-v" id="dstatIns">0원</div></div>
+              <div class="dstat"><div class="ds-k">보험 3종 (자동차·고용·산재)</div><div class="ds-v" id="dstatIns">0원</div></div>
               <div class="dstat"><div class="ds-k">출금 수수료</div><div class="ds-v" id="dstatPayoutFee">0원</div></div>
               <div class="dstat"><div class="ds-k">실수령 합계</div><div class="ds-v gold" id="dstatNet">0원</div></div>
             </div>
-            <div class="tiny" style="margin-top:8px;">오늘 수행 콜 기준 · 운행을 마치고 [✅ 운행 완료]를 누르면 정산 전표가 쌓여요.</div>
+            <div class="tiny" id="v61InsBreak" style="margin-top:8px;"></div>
+            <div class="tiny" style="margin-top:8px;">오늘 수행 콜 기준 · 운행을 마치고 [✅ 운행 완료]를 누르면 정산 전표가 쌓여요 · 운행 내역 행을 누르면 <b>건별 정산 명세표</b>가 열려요.</div>
           </div>
         </div>
 
@@ -698,8 +701,19 @@
         <!-- 정산 3: 운행 내역 -->
         <div id="sub-trips" hidden>
           <div class="card">
-            <div class="card-head"><h3>🧾 운행 내역</h3></div>
+            <div class="card-head"><h3>🧾 운행 내역</h3><span class="badge" id="tripPeriodBadge">전체</span></div>
+            <div class="chip-scroll" id="tripPeriod">
+              <button type="button" class="chip-btn on" data-tp="all" onclick="setTripPeriod('all')">전체</button>
+              <button type="button" class="chip-btn" data-tp="today" onclick="setTripPeriod('today')">오늘</button>
+              <button type="button" class="chip-btn" data-tp="week" onclick="setTripPeriod('week')">7일</button>
+              <button type="button" class="chip-btn" data-tp="month" onclick="setTripPeriod('month')">30일</button>
+            </div>
             <div id="settleList"></div>
+            <div class="trip-sum-bar" id="tripSummaryBar" aria-label="운행 내역 합계">
+              <div class="ts-cell"><span>건수</span><b id="tripSumCount">0건</b></div>
+              <div class="ts-cell"><span>운행요금</span><b id="tripSumFare">0원</b></div>
+              <div class="ts-cell"><span>수수료</span><b id="tripSumFee">0원</b></div>
+            </div>
           </div>
         </div>
       </div>
@@ -759,6 +773,18 @@
         </div>
         <span class="badge green" id="drvTier">🧪 베타테스터 1기 · 월 0원</span>
       </div>
+    </div>
+    <!-- v61: 🛡️ 대리운전 자동차보험 인증 · 💳 예치금 충전 -->
+    <div class="card" id="v61InsCard">
+      <div class="card-head"><h3>🛡️ 대리운전 자동차보험</h3><span class="v61-ins-status-badge none" id="v61InsBadge">⚠️ 미인증</span></div>
+      <div class="tiny" id="v61InsSub" style="margin-bottom:8px;">보험 인증을 마쳐야 콜을 수락할 수 있어요</div>
+      <div class="tiny" style="margin-bottom:10px;">KB손해보험 · 메리츠화재 등 <b>대리운전 자동차보험</b>에 미리 가입하고 증권을 인증해 주세요. 승인 전에는 콜 수락이 제한돼요.</div>
+      <button type="button" class="btn btn-primary btn-sm" id="v61InsOpenBtn" style="width:100%;" onclick="openInsuranceOverlay()">🛡️ 대리보험 인증 · 가입 안내</button>
+    </div>
+    <div class="card" id="v61TopupCard">
+      <div class="card-head"><h3>💳 예치금 (잔액)</h3><span class="badge" id="v61TopupBalBadge">0원</span></div>
+      <div class="tiny" style="margin-bottom:8px;">현금 콜 수수료·보험료를 미리 충전해 두면 바로 콜을 받을 수 있어요. 입금 후 충전 요청 → 관리자 승인으로 즉시 반영돼요.</div>
+      <button type="button" class="btn btn-green btn-sm" id="v61TopupOpenBtn" style="width:100%;" onclick="openTopupOverlay()">💳 예치금 충전 요청</button>
     </div>
     <!-- 🧪 베타테스터 1기 · 10콜 달성 게이지 + 내 이동수단 + 건의함 (v56) -->
     <div class="card beta-card" id="betaCard">
@@ -847,7 +873,7 @@
         <div class="card-head"><h3>👤 기사님 정보</h3></div>
         <div class="kv"><span class="k">이름 / 전화</span><span class="v" id="meNamePhone">-</span></div>
         <div class="kv"><span class="k">내 이동수단</span><span class="v" id="meMobility">-</span></div>
-        <div class="kv"><span class="k">앱 버전</span><span class="v">v60</span></div>
+        <div class="kv"><span class="k">앱 버전</span><span class="v">v61</span></div>
         <div class="spacer"></div>
         <button type="button" class="btn btn-danger" id="btnEndShift" onclick="endShift()">🔚 업무종료 (로그아웃 · 상태 초기화)</button>
       </div>
@@ -2024,6 +2050,8 @@ function renderAll() {
   try { renderTtsUI(); } catch (e) {}
   try { renderDispatchModeUI(); } catch (e) {}
   try { renderHiddenPanel(); } catch (e) {}
+  try { v61RenderInsuranceUI(); } catch (e) {}
+  try { v61MaybeInsuranceGate(); } catch (e) {}
 }
 
 function renderHeader() {
@@ -2311,6 +2339,7 @@ function callRowHtml(c) {
   const noKick = c.no_kickboard ? '<span class="mob-badge warn">🛴 킥보드·외발휠 없는 기사님 요청</span>' : '';
   const boostTag = priority ? '<span class="qtag gold">⚡ 우선 +' + esc(fareShort(c.boosted_fare)) + '</span>' : '';
   const newTag = isNew ? '<span class="qtag new">NEW</span>' : '';
+  const memoTag = c.find_memo ? '<span class="qtag memo">🔎 ' + esc(c.find_memo) + '</span>' : '';
   const payTag = '<span class="qc-pay ' + payCls + '">' + payTxt + '</span>';
   const shopName = (c.shop_name || c.shop_id || '');
   const hideBtn = hidden
@@ -2321,7 +2350,7 @@ function callRowHtml(c) {
       '<div class="qc-dist"><b data-dist>' + esc(kmTxt) + '</b><span>km</span></div>' +
       '<div class="qc-mid">' +
         '<div class="qc-line">' + payTag + '<span class="qc-from">' + esc(c.from_addr || '가게') + '</span><i class="qc-arrow">→</i><b class="qc-to">' + esc(c.to_addr || '도착지') + '</b></div>' +
-        '<div class="qc-sub">' + boostTag + newTag + (shopName ? '<span class="qc-shop">🏪 ' + esc(shopName) + '</span>' : '') + '<span class="qc-time">' + esc(fmtKst(c.requested_at)) + '</span><span class="mob-badge">' + mobilityLabel(mobilityType()) + '</span>' + noKick + '</div>' +
+        '<div class="qc-sub">' + boostTag + newTag + memoTag + (shopName ? '<span class="qc-shop">🏪 ' + esc(shopName) + '</span>' : '') + '<span class="qc-time">' + esc(fmtKst(c.requested_at)) + '</span><span class="mob-badge">' + mobilityLabel(mobilityType()) + '</span>' + noKick + '</div>' +
       '</div>' +
       '<div class="qc-right">' +
         '<div class="qc-fare">' + esc(fareShort(c.fare)) + '</div>' +
@@ -2374,6 +2403,11 @@ async function acceptCall(callId, btn, opts) {
       if (r && r.error === 'need_topup') {
         if (warn) { warn.style.display = 'block'; warn.innerHTML = `🚫 <b>${esc(r.message || '적립금을 채워주세요')}</b> (부족 ${won(r.shortfall || 0)})`; }
       }
+      if (r && (r.error === 'insurance_required' || r.error === 'insurance_expired')) {
+        if (warn) { warn.style.display = 'block'; warn.innerHTML = '🛡️ ' + esc(r.message || '대리보험 인증을 먼저 마쳐 주세요'); }
+        try { openInsuranceOverlay(true); } catch (e) {}
+      }
+      if (r && r.error === 'shop_blocked' && warn) { warn.style.display = 'block'; warn.innerHTML = '🚫 ' + esc(r.message || '이 매장에서 차단된 기사님이에요'); }
       toast((r && (r.message || r.error)) || '수락하지 못했어요', true);
       await refreshAll();
       return false;
@@ -2423,7 +2457,7 @@ function myCallCard(c) {
         <div class="row" style="gap:5px; flex-wrap:wrap;"><span class="badge driving">🚕 운행 중 · 목적지로 이동</span>${vehicleBadgesHtml(c)}</div>
         <span class="tiny" style="margin:0">${fmtKst(c.started_at || c.accepted_at)} 시작</span>
       </div>
-      <div class="call-summary">${summaryLineHtml(c)}</div>
+      <div class="call-summary">${summaryLineHtml(c)}</div>${v61ExtraRowHtml(c)}
       <div class="call-route">🧍 ${esc(c.from_addr || '가게')} <span style="color:var(--muted);">→</span> <span class="to">${esc(c.to_addr || '도착지')}</span></div>
       <div class="call-meta">${esc(c.caller_type === 'proxy' ? '사장님 대신호출' : callerLabel(c.caller_type))}${c.customer_phone ? ' · 손님 연락처 ' + esc(c.customer_phone) : ''}</div>
       <div class="call-meta" style="margin-top:5px; display:flex; gap:6px; flex-wrap:wrap;"><span class="mob-badge">${mobilityLabel(mobilityType())}</span>${noKick}</div>
@@ -2442,7 +2476,7 @@ function myCallCard(c) {
         <div class="row" style="gap:5px; flex-wrap:wrap;"><span class="badge assigned">🤝 손님에게 이동 중</span>${vehicleBadgesHtml(c)}</div>
         <span class="tiny" style="margin:0">${fmtKst(c.accepted_at || c.requested_at)} 수락</span>
       </div>
-      <div class="call-summary">${summaryLineHtml(c)}</div>
+      <div class="call-summary">${summaryLineHtml(c)}</div>${v61ExtraRowHtml(c)}
       <div class="call-route">🧍 ${esc(c.from_addr || '가게')} <span style="color:var(--muted);">→</span> <span class="to">${esc(c.to_addr || '도착지')}</span></div>
       <div class="call-meta">${esc(c.caller_type === 'proxy' ? '사장님 대신호출' : callerLabel(c.caller_type))}${c.customer_phone ? ' · 손님 연락처 ' + esc(c.customer_phone) : ''}</div>
       <div class="call-meta" style="margin-top:5px; display:flex; gap:6px; flex-wrap:wrap;"><span class="mob-badge">${mobilityLabel(mobilityType())}</span>${noKick}</div>
@@ -3558,6 +3592,620 @@ boot();
     pwaOpenModal('kakao');
   }
 })();
+</script>
+<!-- MODAL v61: 정산 상세 명세표 -->
+<div class="overlay" id="stmtOverlay" onclick="if(event.target===this) closeSettleStatement()">
+  <div class="sheet"><div id="stmtBody"></div></div>
+</div>
+
+<!-- MODAL v61: 🛡️ 대리운전 자동차보험 사전 가입·인증 -->
+<div class="overlay" id="insOverlay" onclick="if(event.target===this) closeInsuranceOverlay()">
+  <div class="sheet">
+    <h3>🛡️ 대리운전 자동차보험 사전 가입·인증</h3>
+    <p class="s-sub">콜을 받기 전에 <b>대리운전 자동차보험</b>을 미리 가입하고 인증해 주세요. 무보험 운행 사고를 막기 위해 <b>인증 전에는 콜 수락이 제한</b>돼요.</p>
+    <div id="insStatusLine" style="margin-bottom:10px;"></div>
+    <div class="v61-seg" id="insSeg">
+      <button type="button" data-ins="form" class="on" onclick="v61ShowInsTab('form')">🛡️ 보험 있음 · 인증</button>
+      <button type="button" data-ins="guide" onclick="v61ShowInsTab('guide')">📄 보험 없음 · 가입 안내</button>
+    </div>
+    <div id="insFormBox">
+      <div class="field"><label for="insInsurer">보험사</label>
+        <select class="input" id="insInsurer" onchange="this.setAttribute('data-touched','1')">
+          <option value="">보험사 선택</option>
+          <option value="KB손해보험">KB손해보험</option>
+          <option value="메리츠화재">메리츠화재</option>
+          <option value="DB손해보험">DB손해보험</option>
+          <option value="삼성화재">삼성화재</option>
+          <option value="현대해상">현대해상</option>
+          <option value="한화손해보험">한화손해보험</option>
+          <option value="기타">기타</option>
+        </select></div>
+      <div class="field"><label for="insPolicyNo">증권번호</label><input class="input" id="insPolicyNo" placeholder="예: 123-456-7890" /></div>
+      <div class="field"><label for="insExpiresOn">보험 만기일</label><input class="input" id="insExpiresOn" type="date" /></div>
+      <label class="photo-drop" id="insPhotoDrop" for="insPhotoInput"><img id="insPhotoPreview" alt="증권 사진" /><span id="insPhotoLabel">📷 증권 사진 촬영/첨부 (탭해서 선택)</span></label>
+      <input id="insPhotoInput" type="file" accept="image/*" capture="environment" style="display:none;" onchange="v61InsPhotoChanged(this)" />
+      <button type="button" class="btn btn-primary" id="insSubmitBtn" onclick="submitInsurance()">🛡️ 인증 신청 보내기</button>
+      <p class="msg" id="insMsg" hidden></p>
+      <div class="tiny" style="margin-top:8px;">신청하면 관리자가 증권 정보를 확인한 뒤 승인해요. 승인되면 콜 수락이 바로 가능해져요.</div>
+    </div>
+    <div id="insGuideBox" style="display:none;">
+      <div style="font-size:13.5px;font-weight:800;margin-bottom:8px;">아직 대리보험 없으신가요? 대표 대리운전 보험사 2곳에서 미리 가입해 두세요.</div>
+      <div class="ins-plan kb"><div class="logo">KB</div><div class="grow"><div class="nm">KB손해보험 · 대리운전기사 보험</div><div class="ds">개인/건당 대리운전 자동차보험 — 가입 후 증권번호로 인증</div></div><a href="https://www.kbinsure.co.kr" target="_blank" rel="noopener">홈페이지</a></div>
+      <div class="ins-plan mz"><div class="logo">M</div><div class="grow"><div class="nm">메리츠화재 · 대리운전기사 보험</div><div class="ds">대리운전 전용 보험 — 가입 후 증권번호로 인증</div></div><a href="https://www.meritzfire.com" target="_blank" rel="noopener">홈페이지</a></div>
+      <button type="button" class="btn btn-primary" onclick="v61ShowInsTab('form')">보험 가입했어요 · 인증하러 가기</button>
+      <div class="tiny" style="margin-top:8px;">※ 보험사 사정에 따라 상품·요율이 달라요. 가입 전 보험사 상담으로 대리운전 기사 전용 상품인지 확인해 주세요. (추후 단체 건당보험 연동 예정)</div>
+    </div>
+    <button type="button" class="btn btn-ghost" style="margin-top:8px;" onclick="closeInsuranceOverlay()">나중에 하기</button>
+  </div>
+</div>
+
+<!-- MODAL v61: 💳 예치금(잔액) 충전 요청 -->
+<div class="overlay" id="topupOverlay" onclick="if(event.target===this) closeTopupOverlay()">
+  <div class="sheet">
+    <h3>💳 예치금(잔액) 충전</h3>
+    <p class="s-sub">현금 콜 수수료·보험료를 미리 채워 두면 콜을 바로 받을 수 있어요. 입금 후 <b>[충전 요청]</b>을 보내면 관리자 승인으로 바로 반영돼요.</p>
+    <div class="v61-bank-box">입금 계좌 <b>토스뱅크 1000-4039-6861</b> (예금주 윤정대)<br><button type="button" class="v61-extra-btn" style="margin-top:6px;" onclick="v61CopyDepositAccount()">📋 계좌 복사</button></div>
+    <div class="kv"><span class="k">현재 예치금 잔액</span><span class="v" id="topupBalNow">0원</span></div>
+    <div class="v61-amt-chips" id="topupChips">
+      <button type="button" data-amt="10000" onclick="v61PickTopup(10000)">+1만</button>
+      <button type="button" data-amt="30000" class="on" onclick="v61PickTopup(30000)">+3만</button>
+      <button type="button" data-amt="50000" onclick="v61PickTopup(50000)">+5만</button>
+      <button type="button" data-amt="100000" onclick="v61PickTopup(100000)">+10만</button>
+    </div>
+    <div class="field"><label for="topupCustomAmt">직접 입력 (원)</label><input class="input" id="topupCustomAmt" inputmode="numeric" placeholder="예: 70000" oninput="v61PickTopupCustom()" /></div>
+    <div class="field"><label for="topupMemo">입금자명 · 메모 (입금 확인용)</label><input class="input" id="topupMemo" placeholder="예: 홍길동 · 12:30 입금" /></div>
+    <button type="button" class="btn btn-green" id="topupSubmitBtn" onclick="submitTopupRequest()">💳 충전 요청 보내기</button>
+    <p class="msg" id="topupMsg" hidden></p>
+    <div class="tiny" style="font-weight:800;margin:10px 0 2px;color:var(--text);">최근 충전 요청</div>
+    <div id="topupList"></div>
+    <button type="button" class="btn btn-ghost" style="margin-top:8px;" onclick="closeTopupOverlay()">닫기</button>
+  </div>
+</div>
+
+<!-- MODAL v61: ➕ 현장 추가요금 (경유·대기비) 요청 -->
+<div class="overlay" id="extraOverlay" onclick="if(event.target===this) closeExtraOverlay()">
+  <div class="sheet">
+    <h3>➕ 현장 추가요금 (경유·대기비) 요청</h3>
+    <p class="s-sub">운행 중 경유지 추가·장시간 대기 등이 생기면 손님과 합의한 금액을 요청해 주세요. 관리자 확인 후 운행 요금에 반영돼요.</p>
+    <div class="field"><label for="extraCallSel">대상 콜</label><select class="input" id="extraCallSel" onchange="_extraCallId=this.value"></select></div>
+    <div class="tiny" style="font-weight:800;margin:2px 0 4px;color:var(--text);">사유</div>
+    <div class="v61-amt-chips" id="extraKindChips">
+      <button type="button" class="kind on" data-kind="stop" onclick="v61PickExtraKind('stop')">🛣️ 경유 추가</button>
+      <button type="button" class="kind" data-kind="waiting" onclick="v61PickExtraKind('waiting')">⏱️ 대기비</button>
+      <button type="button" class="kind" data-kind="other" onclick="v61PickExtraKind('other')">➕ 기타</button>
+    </div>
+    <div class="tiny" style="font-weight:800;margin:2px 0 4px;color:var(--text);">금액</div>
+    <div class="v61-amt-chips" id="extraAmtChips">
+      <button type="button" data-amt="3000" class="on" onclick="v61PickExtraAmt(3000)">+3,000원</button>
+      <button type="button" data-amt="5000" onclick="v61PickExtraAmt(5000)">+5,000원</button>
+      <button type="button" data-amt="10000" onclick="v61PickExtraAmt(10000)">+10,000원</button>
+    </div>
+    <div class="field"><label for="extraCustomAmt">직접 입력 (원)</label><input class="input" id="extraCustomAmt" inputmode="numeric" placeholder="예: 8000" /></div>
+    <div class="field"><label for="extraNote">메모 (선택)</label><input class="input" id="extraNote" placeholder="예: 편의점 경유 1곳 · 15분 대기" /></div>
+    <button type="button" class="btn btn-primary" id="extraSubmitBtn" onclick="submitExtraRequest()">➕ 현장 추가요금 요청 보내기</button>
+    <p class="msg" id="extraMsg" hidden></p>
+    <button type="button" class="btn btn-ghost" style="margin-top:8px;" onclick="closeExtraOverlay()">닫기</button>
+  </div>
+</div>
+
+<style id="v61-style">
+/* ================= 왔다대리 v61 · 기사님 (보험 3종 분리 · 명세표 · 기간/합계 · 대리보험 인증 · 예치금 충전 · 현장 추가요금) ================= */
+.v61-ins-banner { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; padding: 10px 12px; border-radius: 14px; background: rgba(245, 200, 76, 0.10); border: 1px solid rgba(245, 200, 76, 0.45); font-size: 12.5px; font-weight: 800; color: #ffe6a3; line-height: 1.45; }
+.v61-ins-banner button { flex: 0 0 auto; border: 0; border-radius: 10px; background: var(--accent); color: var(--accent-ink); padding: 8px 11px; font-size: 12px; font-weight: 900; cursor: pointer; }
+.v61-deposit-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; padding: 10px 12px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--line); font-size: 13px; font-weight: 800; }
+.v61-deposit-row b { color: var(--accent); font-size: 15px; }
+#dstatInsBreak { margin-top: 8px; padding: 8px 10px; border-radius: 11px; background: var(--surface-2); border: 1px solid var(--line); font-size: 11.5px; color: var(--muted); line-height: 1.55; }
+#dstatInsBreak b { color: var(--text); font-weight: 800; }
+.qtag.memo, .call-memo-tag { display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 800; background: rgba(111, 182, 255, 0.2); color: #cfe4ff; border: 1px solid rgba(111, 182, 255, 0.35); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.call-memo-line { margin-top: 7px; padding: 8px 10px; border-radius: 11px; background: rgba(111, 182, 255, 0.12); border: 1px solid rgba(111, 182, 255, 0.4); font-size: 13px; font-weight: 900; color: #d9eaff; line-height: 1.4; word-break: keep-all; }
+.call-extra-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
+.v61-extra-btn { border: 1px solid rgba(245, 200, 76, 0.5); background: rgba(245, 200, 76, 0.10); color: var(--accent); border-radius: 10px; padding: 7px 10px; font-size: 12px; font-weight: 800; cursor: pointer; }
+.v61-extra-pend { display: inline-flex; align-items: center; gap: 4px; padding: 5px 8px; border-radius: 999px; background: rgba(245, 200, 76, 0.14); border: 1px solid rgba(245, 200, 76, 0.4); font-size: 11.5px; font-weight: 800; color: #ffe6a3; }
+
+/* --- 운행내역 기간 + 하단 고정 합계 바 --- */
+.trip-sum-bar { position: sticky; bottom: 74px; z-index: 20; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; padding: 9px; border-radius: 16px; background: rgba(14, 16, 22, 0.96); border: 1px solid rgba(245, 200, 76, 0.4); box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.trip-sum-bar .ts-cell { text-align: center; min-width: 0; }
+.trip-sum-bar .ts-cell span { display: block; font-size: 10.5px; color: var(--muted); font-weight: 700; }
+.trip-sum-bar .ts-cell b { display: block; font-size: 14px; font-weight: 900; color: var(--accent); white-space: nowrap; letter-spacing: -0.02em; }
+.trip-sum-bar .ts-cell:nth-child(2) b { color: var(--text); }
+.stmt-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px dashed var(--line); font-size: 13px; }
+.stmt-row:last-child { border-bottom: 0; }
+.stmt-row .k { color: var(--muted); font-weight: 700; }
+.stmt-row .v { font-weight: 900; white-space: nowrap; }
+.stmt-row.sum { border-top: 1px solid var(--line-2); border-bottom: 0; margin-top: 2px; padding-top: 10px; font-size: 14px; }
+.stmt-row.sum .v.plus { color: var(--green); }
+.stmt-row.sum .v.minus { color: var(--red); }
+.stmt-hero { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-bottom: 10px; }
+.stmt-hero .sh { background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 9px 5px; text-align: center; min-width: 0; }
+.stmt-hero .sh .k { font-size: 10.5px; color: var(--muted); font-weight: 700; }
+.stmt-hero .sh .v { font-size: 14px; font-weight: 900; margin-top: 2px; white-space: nowrap; letter-spacing: -0.02em; }
+.stmt-hero .sh.net .v { color: var(--accent); }
+.stmt-hero .sh.ded .v { color: #ffb0b0; }
+.stmt-time-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; margin: 8px 0; font-size: 12px; }
+.stmt-time-grid .lbl { color: var(--muted); font-weight: 700; margin-right: 4px; }
+.stmt-loc { background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 9px 10px; margin-bottom: 7px; }
+.stmt-loc .ad { font-size: 13px; font-weight: 800; word-break: keep-all; line-height: 1.4; }
+.stmt-loc .acts { display: flex; gap: 6px; margin-top: 6px; }
+.stmt-loc .acts a { flex: 1; text-align: center; text-decoration: none; border-radius: 10px; padding: 8px 6px; font-size: 12px; font-weight: 800; border: 1px solid var(--line-2); color: var(--text); }
+.stmt-loc .acts a.primary { background: rgba(245, 200, 76, 0.16); border-color: rgba(245, 200, 76, 0.5); color: var(--accent); }
+
+/* --- 대리보험 인증 · 예치금 충전 · 현장 추가요금 모달 --- */
+.v61-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 12px; }
+.v61-seg button { min-height: 44px; border-radius: 12px; border: 1px solid var(--line-2); background: var(--surface-2); color: var(--muted); font-size: 13px; font-weight: 800; cursor: pointer; padding: 6px; }
+.v61-seg button.on { background: rgba(245, 200, 76, 0.16); border-color: var(--accent); color: var(--accent); }
+.ins-plan { display: flex; align-items: center; gap: 10px; padding: 12px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--line); margin-bottom: 8px; }
+.ins-plan .logo { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; font-size: 20px; flex-shrink: 0; }
+.ins-plan.kb .logo { background: #ffbc00; color: #3a2a00; }
+.ins-plan.mz .logo { background: #e60012; color: #fff; }
+.ins-plan .nm { font-size: 14px; font-weight: 900; }
+.ins-plan .ds { font-size: 11.5px; color: var(--muted); line-height: 1.45; }
+.ins-plan a { flex: 0 0 auto; text-decoration: none; border: 1px solid var(--line-2); color: var(--text); border-radius: 10px; padding: 8px 10px; font-size: 12px; font-weight: 800; }
+.photo-drop { display: flex; align-items: center; gap: 8px; border: 1px dashed var(--line-2); border-radius: 12px; padding: 10px; font-size: 12.5px; color: var(--muted); margin-bottom: 10px; cursor: pointer; }
+.photo-drop.has { border-color: var(--green); color: var(--green); }
+.photo-drop img { width: 56px; height: 56px; border-radius: 9px; object-fit: cover; display: none; }
+.photo-drop.has img { display: block; }
+.v61-amt-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+.v61-amt-chips button { flex: 1 1 auto; min-width: 68px; min-height: 42px; border-radius: 12px; border: 1px solid rgba(245, 200, 76, 0.45); background: rgba(245, 200, 76, 0.10); color: var(--accent); font-size: 12.5px; font-weight: 800; cursor: pointer; padding: 4px 6px; }
+.v61-amt-chips button.on { background: var(--accent); color: var(--accent-ink); }
+.v61-amt-chips button.kind { border-color: var(--line-2); background: var(--surface-2); color: var(--muted); }
+.v61-amt-chips button.kind.on { background: rgba(111, 182, 255, 0.2); border-color: rgba(111, 182, 255, 0.6); color: #cfe4ff; }
+.v61-bank-box { background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font-size: 12.5px; line-height: 1.6; margin: 8px 0; }
+.v61-bank-box b { font-size: 14px; color: var(--accent); }
+.v61-req-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px dashed var(--line); font-size: 12.5px; }
+.v61-req-row:last-child { border-bottom: 0; }
+.v61-req-row .meta { font-size: 11px; color: var(--muted); }
+.v61-ins-status-badge { display: inline-flex; padding: 3px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 800; }
+.v61-ins-status-badge.ok { background: rgba(74, 222, 156, 0.16); color: var(--green); }
+.v61-ins-status-badge.pending { background: rgba(245, 200, 76, 0.16); color: var(--accent); }
+.v61-ins-status-badge.bad { background: rgba(255, 107, 107, 0.16); color: var(--red); }
+.v61-ins-status-badge.none { background: rgba(140, 148, 164, 0.16); color: var(--muted); }
+
+</style>
+<script>
+/* ================= 왔다대리 v61 · 기사님 보강 (보험 3종 분리 · 명세표 모달 · 운행내역 기간/합계 · 대리보험 인증 · 예치금 충전 · 현장 추가요금) ================= */
+let _tripPeriod = 'all';
+let _insPhotoData = '';
+let _extraCallId = '';
+let _extraKind = 'stop';
+let _extraAmt = 3000;
+let _topupAmt = 30000;
+
+/* ---------- 보험 3종 분리 계산 헬퍼 ---------- */
+function v61InsParts(s) {
+  let auto = Number(s && s.auto_ins_fee || 0), emp = Number(s && s.employment_ins_fee || 0), ind = Number(s && s.industrial_ins_fee || 0);
+  const totalOld = Number(s && s.ins_fee || 0);
+  if (!auto && !emp && !ind && totalOld > 0) auto = totalOld;
+  return { auto: auto, emp: emp, ind: ind, total: auto + emp + ind };
+}
+function v61InsBreakText(parts, count) {
+  return '🛡️ 보험 3종 분리 <b>자동차보험 ' + won(parts.auto) + '</b> · <b>고용보험 ' + won(parts.emp) + '</b> · <b>산재보험 ' + won(parts.ind) + '</b>' + (count ? ' <span style="opacity:.8;">(' + count + '건 합계)</span>' : '');
+}
+function v61InsStatus() {
+  const d = (INFO && INFO.driver) || {};
+  return d.insurance_status || (D && D.insurance_status) || 'unverified';
+}
+function v61InsStatusInfo(st) {
+  if (st === 'approved') return { txt: '✅ 대리보험 인증 완료', cls: 'ok' };
+  if (st === 'pending') return { txt: '⏳ 관리자 승인 대기 중', cls: 'pending' };
+  if (st === 'rejected') return { txt: '❌ 반려됨 · 다시 신청해 주세요', cls: 'bad' };
+  return { txt: '⚠️ 대리보험 미인증', cls: 'none' };
+}
+function v61InsOk() {
+  const d = (INFO && INFO.driver) || {};
+  const st = v61InsStatus();
+  if (st === 'approved') return true;
+  if (st === 'pending' && d.insurance_verified_at && d.policy_expires_on) {
+    const k = kstDayKeyOf(Date.now());
+    return String(d.policy_expires_on).slice(0, 10) >= k;
+  }
+  return false;
+}
+
+/* ---------- 헤더(예치금 3종 보험 문구) ---------- */
+function renderHeader() {
+  if (!D) return;
+  const d = (INFO && INFO.driver) || D;
+  $('drvHello').textContent = '반가워요, ' + (d.name || '기사님') + '님';
+  $('drvName').textContent = d.phone ? (d.name + ' · ' + d.phone) : d.name;
+  const tier = $('drvTier');
+  if (d.plan_tier === 'early_bird_free' || d.early_bird) { tier.textContent = '🧪 베타테스터 1기 · 평생 월 0원'; tier.className = 'badge green'; }
+  else { tier.textContent = '일반 · 월 10,000원'; tier.className = 'badge gray'; }
+  $('drvBal').textContent = won(d.bal || 0);
+  const pend = (INFO && INFO.pending_payout_total) || 0;
+  $('drvBalSub').innerHTML = '수수료 20% · 보험 3종(자동차보험 건당 + 고용보험 + 산재보험) 분리 차감' + (pend > 0 ? ' · 출금 대기 ' + won(pend) : '');
+  try { renderDock(); } catch (e) {}
+  try { v61RenderInsuranceUI(); } catch (e) {}
+}
+
+/* ---------- 정산 1: 일별 수입 (보험 3종 분리 표시) ---------- */
+function renderDaily() {
+  const list = (INFO && Array.isArray(INFO.settlements)) ? INFO.settlements : [];
+  const tk = todayKstKey();
+  const todays = list.filter(function (s) { return s && s.settled_at && kstDayKeyOf(s.settled_at) === tk; });
+  let fare = 0, comm = 0, ins = 0, net = 0;
+  const parts = { auto: 0, emp: 0, ind: 0, total: 0 };
+  todays.forEach(function (s) {
+    fare += Number(s.fare || 0) + Number(s.extra_fare || 0);
+    comm += Number(s.commission_amt || 0);
+    ins += Number(s.ins_fee || 0);
+    net += Number(s.driver_delta || 0);
+    const p = v61InsParts(s);
+    parts.auto += p.auto; parts.emp += p.emp; parts.ind += p.ind; parts.total += p.total;
+  });
+  const payouts = (INFO && Array.isArray(INFO.payouts)) ? INFO.payouts : [];
+  let pfee = 0;
+  payouts.forEach(function (p) { if (p && p.requested_at && kstDayKeyOf(p.requested_at) === tk) pfee += Number(p.fee || 0); });
+  const set = function (id, txt) { const el = $(id); if (el) el.textContent = txt; };
+  set('dstatCount', todays.length + '건');
+  set('dstatFare', won(fare));
+  set('dstatCommission', comm ? '−' + won(comm) : '0원');
+  set('dstatIns', ins ? '−' + won(ins) : '0원');
+  set('dstatPayoutFee', pfee ? '−' + won(pfee) : '0원');
+  set('dstatNet', won(net));
+  const br = $('v61InsBreak');
+  if (br) br.innerHTML = v61InsBreakText(parts, todays.length);
+  const db = $('dailyDateBadge');
+  if (db) { const p = kstParts(Date.now()); db.textContent = Number(p.month) + '월 ' + Number(p.day) + '일'; }
+  const dep = $('v61DepositBal');
+  if (dep) dep.textContent = won(((INFO && INFO.driver) || D || {}).bal || 0);
+}
+
+/* ---------- 정산 3: 운행 내역 (기간 조회 + 하단 합계 바 + 행 클릭 명세표) ---------- */
+function v61InTripPeriod(at, period) {
+  if (!at) return false;
+  if (period === 'all') return true;
+  const kstKey = kstDayKeyOf(at);
+  if (period === 'today') return kstKey === todayKstKey();
+  const t = new Date(at).getTime(); if (!isFinite(t)) return false;
+  if (period === 'week') return t >= Date.now() - 7 * 24 * 3600 * 1000;
+  if (period === 'month') return t >= Date.now() - 30 * 24 * 3600 * 1000;
+  return true;
+}
+function setTripPeriod(p) {
+  _tripPeriod = (['all', 'today', 'week', 'month'].indexOf(p) >= 0) ? p : 'all';
+  try { document.querySelectorAll('#tripPeriod button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-tp') === _tripPeriod); }); } catch (e) {}
+  renderSettles();
+}
+function renderSettles() {
+  const all = (INFO && Array.isArray(INFO.settlements)) ? INFO.settlements : [];
+  const list = all.filter(function (s) { return s && v61InTripPeriod(s.settled_at, _tripPeriod); });
+  const box = $('settleList');
+  let cnt = 0, fare = 0, fee = 0;
+  list.forEach(function (s) { cnt++; fare += Number(s.fare || 0) + Number(s.extra_fare || 0); fee += Number(s.commission_amt || 0); });
+  const sc = $('tripSumCount'), sf = $('tripSumFare'), sx = $('tripSumFee');
+  if (sc) sc.textContent = cnt + '건';
+  if (sf) sf.textContent = won(fare);
+  if (sx) sx.textContent = fee ? '−' + won(fee) : '0원';
+  try { document.querySelectorAll('#tripPeriod button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-tp') === _tripPeriod); }); } catch (e) {}
+  if (!box) return;
+  if (!list.length) { box.innerHTML = '<div class="empty">이 기간의 운행 내역이 없어요.</div>'; return; }
+  box.innerHTML = list.map(function (s) {
+    const delta = Number(s.driver_delta || 0);
+    const p = v61InsParts(s);
+    const total = Number(s.fare || 0) + Number(s.extra_fare || 0);
+    return '<div class="kv" data-settle="' + esc(s.id) + '" onclick="openSettleStatement(\'' + esc(s.id) + '\')" role="button" tabindex="0" style="align-items:flex-start; cursor:pointer;">' +
+      '<div class="grow">' +
+      '<div style="font-weight:800; font-size:13px;">' + esc(s.from_addr || '가게') + ' → ' + esc(s.to_addr || '도착지') + '</div>' +
+      '<div class="tiny" style="margin-top:2px;">' + fmtKst(s.settled_at) + ' · ' + payLabel(s.pay_method) + ' ' + won(total) + ' · 수수료 ' + won(s.commission_amt) + '</div>' +
+      '<div class="tiny">보험 자동차 ' + won(p.auto) + ' · 고용 ' + won(p.emp) + ' · 산재 ' + won(p.ind) + (Number(s.extra_fare || 0) > 0 ? ' · 추가요금 ' + won(s.extra_fare) : '') + (s.used_pt ? ' · 적립금 ' + won(s.used_pt) : '') + ' <span style="color:var(--accent);font-weight:800;">· 명세표 ›</span></div>' +
+      '</div>' +
+      '<div class="v" style="color:' + (delta >= 0 ? 'var(--green)' : 'var(--red)') + '; white-space:nowrap;">' + signedWon(delta) + '</div></div>';
+  }).join('');
+}
+
+/* ---------- 완료 탭 (행 클릭 → 명세표) ---------- */
+function renderDone() {
+  const list = ((INFO && Array.isArray(INFO.settlements)) ? INFO.settlements : []).slice();
+  const box = $('doneList'), cnt = $('doneCount'), strip = $('doneSummaryStrip');
+  if (cnt) cnt.textContent = list.length + '건';
+  if (strip) {
+    const tk = todayKstKey();
+    let tc = 0, tf = 0, tn = 0;
+    list.forEach(function (s) { if (s && s.settled_at && kstDayKeyOf(s.settled_at) === tk) { tc++; tf += Number(s.fare || 0) + Number(s.extra_fare || 0); tn += Number(s.driver_delta || 0); } });
+    strip.innerHTML = '<span>오늘 완료 <b>' + tc + '건</b></span><span>운행료 <b>' + won(tf) + '</b></span><span>실수령 <b>' + won(tn) + '</b></span>';
+  }
+  if (!box) return;
+  if (!list.length) { box.innerHTML = '<div class="empty">아직 완료한 운행이 없어요.<br>운행을 마치고 [✅ 운행 완료]를 누르면 여기에 쌓여요.</div>'; return; }
+  box.innerHTML = list.map(function (s) {
+    const delta = Number(s.driver_delta || 0);
+    const p = v61InsParts(s);
+    return '<div class="done-row" data-done="' + esc(s.id || '') + '" onclick="openSettleStatement(\'' + esc(s.id) + '\')" role="button" tabindex="0" style="cursor:pointer;">' +
+      '<div class="grow"><div class="dr-route">' + esc(s.from_addr || '가게') + ' <i>→</i> <b>' + esc(s.to_addr || '도착지') + '</b></div>' +
+      '<div class="tiny">' + esc(fmtKst(s.settled_at)) + ' · ' + esc(payLabel(s.pay_method)) + ' ' + won(Number(s.fare || 0) + Number(s.extra_fare || 0)) + ' · 수수료 ' + won(s.commission_amt) + '</div>' +
+      '<div class="tiny">보험 자동차 ' + won(p.auto) + ' · 고용 ' + won(p.emp) + ' · 산재 ' + won(p.ind) + ' <span style="color:var(--accent);font-weight:800;">· 명세표 ›</span></div></div>' +
+      '<div class="dr-net" style="color:' + (delta >= 0 ? 'var(--green)' : 'var(--red)') + ';">' + signedWon(delta) + '</div></div>';
+  }).join('');
+}
+
+/* ---------- 건별 정산 상세 명세표 모달 ---------- */
+function openSettleStatement(id) {
+  const list = (INFO && Array.isArray(INFO.settlements)) ? INFO.settlements : [];
+  const s = list.find(function (x) { return String(x.id) === String(id); });
+  if (!s) { toast('정산 내역을 찾을 수 없어요'); return; }
+  const fare = Number(s.fare || 0), extra = Number(s.extra_fare || 0), total = fare + extra;
+  const comm = Number(s.commission_amt || 0);
+  const p = v61InsParts(s);
+  const usedPt = Number(s.used_pt || 0);
+  const paid = Number(s.paid_amount != null ? s.paid_amount : (total - usedPt));
+  const deduct = comm + p.total;
+  const net = paid - deduct;
+  const delta = Number(s.driver_delta || 0);
+  const rate = Number(((INFO && INFO.settings) || {}).commission_rate || 0.2);
+  const empRate = Number(((INFO && INFO.settings) || {}).employment_ins_rate || 0.0044);
+  const indRate = Number(((INFO && INFO.settings) || {}).industrial_ins_rate || 0.0051);
+  const pct = function (r) { return (Math.round(r * 10000) / 100) + '%'; };
+  const callNo = String(s.call_id || '').replace(/-/g, '').slice(0, 8).toUpperCase();
+  const tRow = function (lbl, v) { return '<div class="stmt-row"><span class="k">' + lbl + '</span><span class="v">' + (v == null || v === '' ? '—' : esc(fmtKst(v, true))) + '</span></div>'; };
+  const fromName = s.from_addr || '출발지', toName = s.to_addr || '도착지';
+  const flat = numOrNull(s.from_lat), flon = numOrNull(s.from_lon), tlat = numOrNull(s.to_lat), tlon = numOrNull(s.to_lon);
+  const app = NAV_APP || 'kakao';
+  const navHref = function (name, lat, lon) { try { return buildNaviLaunchUrl(app, name, lat, lon); } catch (e) { return webMapUrl(name, lat, lon); } };
+  const mapHref = function (name, lat, lon) { try { return webMapUrl(name, lat, lon); } catch (e) { return '#'; } };
+  const html =
+    '<div class="card-head" style="margin-bottom:6px;"><h3>🧾 정산 상세 명세표</h3><span class="badge">#' + esc(callNo || '-') + '</span></div>' +
+    '<div class="stmt-hero">' +
+      '<div class="sh"><div class="k">입금합계</div><div class="v">' + won(total) + '</div></div>' +
+      '<div class="sh ded"><div class="k">차감합계</div><div class="v">−' + won(deduct) + '</div></div>' +
+      '<div class="sh net"><div class="k">실수령</div><div class="v">' + won(net) + '</div></div>' +
+    '</div>' +
+    '<div class="tiny" style="margin:0 0 6px;">' + esc(payLabel(s.pay_method)) + ' · ' + esc(callerLabel(s.caller_type)) + (usedPt ? ' · 적립금 ' + won(usedPt) + ' 사용' : '') + ' · 항목을 누르면 길안내로 이어져요</div>' +
+    '<div style="margin-bottom:10px;">' +
+      '<div class="stmt-row"><span class="k">기본 운행요금</span><span class="v">' + won(fare) + '</span></div>' +
+      '<div class="stmt-row"><span class="k">추가요금 (경유·대기 합의)</span><span class="v">' + (extra ? '+' + won(extra) : '0원') + '</span></div>' +
+      '<div class="stmt-row"><span class="k">수수료 (' + pct(rate) + ')</span><span class="v" style="color:#ffb0b0;">−' + won(comm) + '</span></div>' +
+      '<div class="stmt-row"><span class="k">자동차보험 (건당)</span><span class="v" style="color:#ffb0b0;">−' + won(p.auto) + '</span></div>' +
+      '<div class="stmt-row"><span class="k">고용보험 (' + pct(empRate) + ')</span><span class="v" style="color:#ffb0b0;">−' + won(p.emp) + '</span></div>' +
+      '<div class="stmt-row"><span class="k">산재보험 (' + pct(indRate) + ')</span><span class="v" style="color:#ffb0b0;">−' + won(p.ind) + '</span></div>' +
+      '<div class="stmt-row sum"><span class="k"><b>입금합계 − 차감합계</b></span><span class="v plus">' + won(net) + '</span></div>' +
+      '<div class="stmt-row"><span class="k">잔액 정산 반영 (' + (s.pay_method === 'card' ? '카드 정산 입금' : '현금은 고객 수령 · 수수료·보험 차감') + ')</span><span class="v" style="color:' + (delta >= 0 ? 'var(--green)' : 'var(--red)') + ';">' + signedWon(delta) + '</span></div>' +
+    '</div>' +
+    '<div class="tiny" style="font-weight:800;color:var(--text);margin:4px 0 4px;">🕒 접수 · 배차 · 운행번호</div>' +
+    '<div class="stmt-time-grid">' +
+      '<div><span class="lbl">접수</span>' + esc(s.requested_at ? fmtKst(s.requested_at, true) : '—') + '</div>' +
+      '<div><span class="lbl">배차</span>' + esc(s.accepted_at ? fmtKst(s.accepted_at, true) : '—') + '</div>' +
+      '<div><span class="lbl">운행 시작</span>' + esc(s.started_at ? fmtKst(s.started_at, true) : '—') + '</div>' +
+      '<div><span class="lbl">운행 완료</span>' + esc((s.finished_at || s.settled_at) ? fmtKst(s.finished_at || s.settled_at, true) : '—') + '</div>' +
+      '<div style="grid-column:1/-1;"><span class="lbl">운행번호</span>#' + esc(callNo || '-') + (s.distance_km ? ' · 약 ' + esc(String(s.distance_km)) + 'km' : '') + (Number(s.stops || 0) > 0 ? ' · 경유 ' + Number(s.stops) + '곳' : '') +
+      (s.manual_car ? ' · 수동' : '') + (s.foreign_car ? ' · 외제차' : '') + (s.diesel_car ? ' · 경유차' : '') + '</div>' +
+    '</div>' +
+    '<div class="tiny" style="font-weight:800;color:var(--text);margin:8px 0 4px;">📍 위치 · 길안내</div>' +
+    '<div class="stmt-loc"><div class="ad">🟡 출발 · ' + esc(fromName) + '</div>' +
+      '<div class="acts"><a class="primary" href="' + esc(navHref(fromName, flat, flon)) + '">🧭 길안내</a><a href="' + esc(mapHref(fromName, flat, flon)) + '" target="_blank" rel="noopener">🗺️ 지도</a></div></div>' +
+    '<div class="stmt-loc"><div class="ad">🏁 도착 · ' + esc(toName) + '</div>' +
+      '<div class="acts"><a class="primary" href="' + esc(navHref(toName, tlat, tlon)) + '">🧭 길안내</a><a href="' + esc(mapHref(toName, tlat, tlon)) + '" target="_blank" rel="noopener">🗺️ 지도</a></div></div>' +
+    '<button type="button" class="btn btn-ghost" style="margin-top:8px;" onclick="closeSettleStatement()">닫기</button>';
+  const body = $('stmtBody'); if (body) body.innerHTML = html;
+  const ov = $('stmtOverlay'); if (ov) ov.classList.add('show');
+}
+function closeSettleStatement() { const ov = $('stmtOverlay'); if (ov) ov.classList.remove('show'); }
+
+/* ---------- 🛡️ 대리운전 자동차보험 사전 가입·인증 ---------- */
+function v61RenderInsuranceUI() {
+  const st = v61InsStatus();
+  const info = v61InsStatusInfo(st);
+  const d = (INFO && INFO.driver) || {};
+  // 메뉴 카드
+  const b = $('v61InsBadge'); if (b) { b.textContent = info.txt; b.className = 'v61-ins-status-badge ' + info.cls; }
+  const sub = $('v61InsSub');
+  if (sub) sub.textContent = st === 'approved'
+    ? ((d.insurer || '대리보험') + ' · ' + (d.policy_no || '') + (d.policy_expires_on ? ' · 만기 ' + String(d.policy_expires_on).slice(0, 10) : ''))
+    : (st === 'pending' ? '관리자 확인 후 승인되면 콜을 받을 수 있어요' : (st === 'rejected' ? ('반려 사유: ' + (d.insurance_reject_reason || '증권 정보를 다시 확인해 주세요')) : '보험 인증을 마쳐야 콜을 수락할 수 있어요'));
+  // 조회 탭 배너
+  const bn = $('v61InsBanner');
+  if (bn) {
+    const show = !v61InsOk();
+    bn.style.display = show ? 'flex' : 'none';
+    if (show) {
+      bn.innerHTML = '<span>' + (st === 'pending' ? '⏳ 대리보험 인증을 관리자가 확인 중이에요. 승인되면 콜을 받을 수 있어요.' : (st === 'rejected' ? '❌ 대리보험 인증이 반려됐어요. 증권 정보를 다시 확인해 주세요.' : '🛡️ 대리운전 자동차보험 인증을 마쳐야 콜을 받을 수 있어요 (KB·메리츠 등)')) + '</span><button type="button" onclick="openInsuranceOverlay()">' + (st === 'pending' ? '상태 보기' : '인증하기') + '</button>';
+    }
+  }
+  // 인증 모달 내부 상태
+  const ms = $('insStatusLine');
+  if (ms) ms.innerHTML = '<span class="v61-ins-status-badge ' + info.cls + '">' + info.txt + '</span>' + (d.insurance_reject_reason && st === 'rejected' ? ' <span class="tiny" style="color:#ffb0b0;">' + esc(d.insurance_reject_reason) + '</span>' : '');
+  const f = $('insInsurer'); if (f && d.insurer && !f.getAttribute('data-touched')) { try { f.value = d.insurer; } catch (e) {} }
+  const pn = $('insPolicyNo'); if (pn && d.policy_no && !pn.value) pn.value = d.policy_no;
+  const ex = $('insExpiresOn'); if (ex && d.policy_expires_on && !ex.value) ex.value = String(d.policy_expires_on).slice(0, 10);
+  const tb = $('v61TopupBalBadge'); if (tb) tb.textContent = won(d.bal || 0);
+  const dep2 = $('v61DepositBal'); if (dep2) dep2.textContent = won(d.bal || 0);
+}
+function openInsuranceOverlay(fromGate) {
+  try { renderInsuranceModal(); } catch (e) {}
+  const ov = $('insOverlay'); if (ov) ov.classList.add('show');
+  if (fromGate) toast('🛡️ 대리보험 인증을 먼저 마쳐 주세요');
+}
+function closeInsuranceOverlay() { const ov = $('insOverlay'); if (ov) ov.classList.remove('show'); }
+function v61ShowInsTab(which) {
+  const a = $('insFormBox'), b = $('insGuideBox');
+  if (a) a.style.display = which === 'form' ? 'block' : 'none';
+  if (b) b.style.display = which === 'guide' ? 'block' : 'none';
+  try { document.querySelectorAll('#insSeg button').forEach(function (x) { x.classList.toggle('on', x.getAttribute('data-ins') === which); }); } catch (e) {}
+}
+function renderInsuranceModal() { v61RenderInsuranceUI(); }
+function v61InsPhotoChanged(input) {
+  const f = input && input.files && input.files[0];
+  if (!f) return;
+  try {
+    const img = new Image();
+    const fr = new FileReader();
+    fr.onload = function () {
+      img.onload = function () {
+        try {
+          const maxW = 900; const sc = Math.min(1, maxW / (img.width || maxW));
+          const cv = document.createElement('canvas'); cv.width = Math.round((img.width || maxW) * sc); cv.height = Math.round((img.height || maxW) * sc);
+          cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+          _insPhotoData = cv.toDataURL('image/jpeg', 0.72);
+          const drop = $('insPhotoDrop'); if (drop) drop.classList.add('has');
+          const pv = $('insPhotoPreview'); if (pv) pv.src = _insPhotoData;
+          const lb = $('insPhotoLabel'); if (lb) lb.textContent = '✅ 증권 사진 첨부됨 (다시 누르면 변경)';
+        } catch (e) { _insPhotoData = String(fr.result || ''); }
+      };
+      img.onerror = function () { _insPhotoData = String(fr.result || ''); };
+      img.src = String(fr.result || '');
+    };
+    fr.readAsDataURL(f);
+  } catch (e) {}
+}
+async function submitInsurance() {
+  if (!D || !INFO) return;
+  const insurer = ($('insInsurer') && $('insInsurer').value) || '';
+  const policyNo = String(($('insPolicyNo') && $('insPolicyNo').value) || '').trim();
+  const expires = String(($('insExpiresOn') && $('insExpiresOn').value) || '').trim();
+  const msg = $('insMsg');
+  const err = function (t) { if (msg) { msg.hidden = false; msg.className = 'msg err'; msg.textContent = t; } toast(t, true); };
+  if (!insurer) return err('보험사를 선택해 주세요');
+  if (policyNo.length < 4) return err('증권번호를 정확히 적어 주세요');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(expires)) return err('보험 만기일을 선택해 주세요');
+  const btn = $('insSubmitBtn'); if (btn) { btn.disabled = true; btn.textContent = '신청 중…'; }
+  try {
+    const r = await rpc('wd_driver_submit_insurance', { p_driver_id: D.id, p_insurer: insurer, p_policy_no: policyNo, p_expires_on: expires, p_photo: _insPhotoData || null });
+    if (btn) { btn.disabled = false; btn.textContent = '🛡️ 인증 신청 보내기'; }
+    if (!r || !r.ok) { err((r && (r.message || r.error)) || '인증 신청을 보내지 못했어요'); return; }
+    if (INFO && INFO.driver) { INFO.driver.insurance_status = 'pending'; INFO.driver.insurer = insurer; INFO.driver.policy_no = policyNo; INFO.driver.policy_expires_on = expires; INFO.driver.insurance_reject_reason = null; }
+    if (msg) { msg.hidden = false; msg.className = 'msg ok'; msg.textContent = r.message || '보험 인증 신청을 접수했어요. 관리자 승인 후 콜을 받을 수 있어요.'; }
+    toast('🛡️ 보험 인증 신청 완료! 관리자 확인 후 승인돼요');
+    try { v61RenderInsuranceUI(); } catch (e) {}
+    await refreshAll(true);
+  } catch (e) {
+    if (btn) { btn.disabled = false; btn.textContent = '🛡️ 인증 신청 보내기'; }
+    err('인증 신청을 보내지 못했어요');
+  }
+}
+function v61MaybeInsuranceGate() {
+  if (!D || !INFO) return;
+  try { if (sessionStorage.getItem('v61_ins_gate_shown') === '1') return; } catch (e) {}
+  const st = v61InsStatus();
+  if (st === 'unverified' || st === 'rejected') {
+    try { sessionStorage.setItem('v61_ins_gate_shown', '1'); } catch (e) {}
+    const codeOv = $('codeOverlay');
+    if (codeOv && codeOv.classList.contains('show')) return; // 업무수칙 동의서 먼저
+    openInsuranceOverlay(false);
+  }
+}
+
+/* ---------- 💳 예치금(잔액) 충전 요청 ---------- */
+function openTopupOverlay() {
+  _topupAmt = 30000;
+  v61RenderTopupModal();
+  const ov = $('topupOverlay'); if (ov) ov.classList.add('show');
+}
+function closeTopupOverlay() { const ov = $('topupOverlay'); if (ov) ov.classList.remove('show'); }
+function v61PickTopup(v) {
+  _topupAmt = Math.round(Number(v) || 0);
+  const inp = $('topupCustomAmt'); if (inp) inp.value = '';
+  v61RenderTopupModal();
+}
+function v61PickTopupCustom() {
+  const inp = $('topupCustomAmt');
+  const v = Math.round(Number(String((inp && inp.value) || '').replace(/[^0-9]/g, '')) || 0);
+  if (v > 0) _topupAmt = v;
+  try { document.querySelectorAll('#topupChips button').forEach(function (b) { b.classList.toggle('on', !(inp && inp.value) && Number(b.getAttribute('data-amt')) === _topupAmt); }); } catch (e) {}
+}
+function v61RenderTopupModal() {
+  const d = (INFO && INFO.driver) || D || {};
+  const bal = $('topupBalNow'); if (bal) bal.textContent = won(d.bal || 0);
+  try { document.querySelectorAll('#topupChips button').forEach(function (b) { b.classList.toggle('on', Number(b.getAttribute('data-amt')) === _topupAmt); }); } catch (e) {}
+  const list = (INFO && Array.isArray(INFO.topup_requests)) ? INFO.topup_requests : [];
+  const box = $('topupList'); if (!box) return;
+  if (!list.length) { box.innerHTML = '<div class="tiny">아직 충전 요청 내역이 없어요.</div>'; return; }
+  const stMap = { requested: ['⏳ 입금 확인 대기', 'pending'], approved: ['✅ 승인 완료', 'ok'], rejected: ['❌ 반려', 'bad'] };
+  box.innerHTML = list.map(function (t) {
+    const m = stMap[t.status] || ['-', 'none'];
+    return '<div class="v61-req-row"><div><div style="font-weight:800;">' + won(t.amount) + ' <span class="v61-ins-status-badge ' + m[1] + '">' + m[0] + '</span></div>' +
+      '<div class="meta">' + esc(fmtKst(t.requested_at, true)) + (t.memo ? ' · ' + esc(t.memo) : '') + (t.admin_memo ? ' · ' + esc(t.admin_memo) : '') + '</div></div></div>';
+  }).join('');
+}
+async function submitTopupRequest() {
+  if (!D) return;
+  const custom = String(($('topupCustomAmt') && $('topupCustomAmt').value) || '').replace(/[^0-9]/g, '');
+  const amt = custom ? Math.round(Number(custom)) : _topupAmt;
+  const memo = String(($('topupMemo') && $('topupMemo').value) || '').trim();
+  const msg = $('topupMsg');
+  const err = function (t) { if (msg) { msg.hidden = false; msg.className = 'msg err'; msg.textContent = t; } toast(t, true); };
+  if (!amt || amt < 1000 || amt > 1000000 || amt % 1000 !== 0) return err('충전 금액은 1,000원 단위(1,000~1,000,000원)로 넣어 주세요');
+  const btn = $('topupSubmitBtn'); if (btn) { btn.disabled = true; btn.textContent = '요청 보내는 중…'; }
+  try {
+    const r = await rpc('wd_driver_request_topup', { p_driver_id: D.id, p_amount: amt, p_memo: memo || null });
+    if (btn) { btn.disabled = false; btn.textContent = '💳 충전 요청 보내기'; }
+    if (!r || !r.ok) { err((r && (r.message || r.error)) || '충전 요청을 보내지 못했어요'); return; }
+    if (msg) { msg.hidden = false; msg.className = 'msg ok'; msg.textContent = r.message || '충전 요청을 보냈어요. 입금 확인 후 승인되면 잔액에 반영돼요.'; }
+    toast('💳 예치금 충전 요청 ' + won(amt) + ' 전송! 승인되면 바로 반영돼요');
+    if ($('topupMemo')) $('topupMemo').value = '';
+    await refreshAll(true);
+    v61RenderTopupModal();
+  } catch (e) {
+    if (btn) { btn.disabled = false; btn.textContent = '💳 충전 요청 보내기'; }
+    err('충전 요청을 보내지 못했어요');
+  }
+}
+function v61CopyDepositAccount() {
+  const txt = '토스뱅크 1000-4039-6861 (예금주 윤정대)';
+  try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(txt); toast('입금 계좌를 복사했어요'); return; } } catch (e) {}
+  toast(txt);
+}
+
+/* ---------- ➕ 현장 추가요금(경유·대기비) 요청 ---------- */
+function v61ExtraRowHtml(c) {
+  const memo = c.find_memo ? '<div class="call-memo-line">🔎 손님 찾기 메모 · ' + esc(c.find_memo) + '</div>' : '';
+  const pend = ((INFO && Array.isArray(INFO.extra_requests)) ? INFO.extra_requests : []).filter(function (e) { return String(e.call_id) === String(c.id); });
+  const pendingTxt = pend.length
+    ? '<span class="v61-extra-pend">⏳ 추가요금 ' + won(pend[0].amount) + ' (' + ({ stop: '경유', waiting: '대기비', other: '기타' }[pend[0].kind] || '기타') + ') 승인 대기</span>'
+    : '';
+  return memo + '<div class="call-extra-row"><button type="button" class="v61-extra-btn" data-extra="' + esc(c.id) + '" onclick="openExtraOverlay(\'' + esc(c.id) + '\')">➕ 현장 추가요금 (경유·대기비)</button>' + pendingTxt + '</div>';
+}
+function openExtraOverlay(callId) {
+  _extraCallId = String(callId || '');
+  _extraKind = 'stop'; _extraAmt = 3000;
+  const sel = $('extraCallSel');
+  const list = (INFO && Array.isArray(INFO.my_calls)) ? INFO.my_calls : [];
+  if (sel) {
+    sel.innerHTML = list.map(function (c) { return '<option value="' + esc(c.id) + '">' + esc((c.from_addr || '가게') + ' → ' + (c.to_addr || '도착지') + ' · ' + won(c.fare)) + '</option>'; }).join('');
+    if (_extraCallId) sel.value = _extraCallId;
+  }
+  const note = $('extraNote'); if (note) note.value = '';
+  const msg = $('extraMsg'); if (msg) { msg.hidden = true; msg.textContent = ''; }
+  v61RenderExtraModal();
+  const ov = $('extraOverlay'); if (ov) ov.classList.add('show');
+}
+function closeExtraOverlay() { const ov = $('extraOverlay'); if (ov) ov.classList.remove('show'); }
+function v61PickExtraKind(k) { _extraKind = k; v61RenderExtraModal(); }
+function v61PickExtraAmt(v) { _extraAmt = Math.round(Number(v) || 0); const inp = $('extraCustomAmt'); if (inp) inp.value = ''; v61RenderExtraModal(); }
+function v61RenderExtraModal() {
+  try {
+    document.querySelectorAll('#extraKindChips button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-kind') === _extraKind); });
+    document.querySelectorAll('#extraAmtChips button').forEach(function (b) { b.classList.toggle('on', Number(b.getAttribute('data-amt')) === _extraAmt); });
+  } catch (e) {}
+  const sel = $('extraCallSel'); if (sel && sel.value) _extraCallId = sel.value;
+}
+async function submitExtraRequest() {
+  if (!D) return;
+  const sel = $('extraCallSel'); const callId = (sel && sel.value) || _extraCallId;
+  const custom = String(($('extraCustomAmt') && $('extraCustomAmt').value) || '').replace(/[^0-9]/g, '');
+  const amt = custom ? Math.round(Number(custom)) : _extraAmt;
+  const note = String(($('extraNote') && $('extraNote').value) || '').trim();
+  const msg = $('extraMsg');
+  const err = function (t) { if (msg) { msg.hidden = false; msg.className = 'msg err'; msg.textContent = t; } toast(t, true); };
+  if (!callId) return err('운행 중인 콜이 없어요');
+  if (!amt || amt < 1000 || amt > 100000) return err('추가요금은 1,000~100,000원 사이로 넣어 주세요');
+  const btn = $('extraSubmitBtn'); if (btn) { btn.disabled = true; btn.textContent = '요청 보내는 중…'; }
+  try {
+    const r = await rpc('wd_driver_request_extra', { p_driver_id: D.id, p_call_id: callId, p_kind: _extraKind, p_amount: amt, p_note: note || null });
+    if (btn) { btn.disabled = false; btn.textContent = '➕ 현장 추가요금 요청 보내기'; }
+    if (!r || !r.ok) { err((r && (r.message || r.error)) || '추가요금 요청을 보내지 못했어요'); return; }
+    if (msg) { msg.hidden = false; msg.className = 'msg ok'; msg.textContent = r.message || '현장 추가요금 요청을 보냈어요.'; }
+    toast('➕ 현장 추가요금 ' + won(amt) + ' 요청을 보냈어요 · 관리자 확인 후 운행 요금에 반영돼요');
+    await refreshAll(true);
+    try { renderMine(); } catch (e) {}
+  } catch (e) {
+    if (btn) { btn.disabled = false; btn.textContent = '➕ 현장 추가요금 요청 보내기'; }
+    err('추가요금 요청을 보내지 못했어요');
+  }
+}
+
+/* ---------- v61 초기 렌더 연결 ---------- */
+(function v61DriverInit() {
+  try { v61RenderInsuranceUI(); } catch (e) {}
+})();
+
 </script>
 </body>
 </html>
