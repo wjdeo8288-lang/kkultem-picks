@@ -1,7 +1,7 @@
-// 왔다대리 서비스 워커 v61 — 항상 네트워크에서 새 파일 받기, 실패 시 캐시로 화면 열기
+// 왔다대리 서비스 워커 v62 — 항상 네트워크에서 새 파일 받기, 실패 시 캐시로 화면 열기
 //   · 페이지별 오프라인 폴백 (index.html / driver.html / admin.html)
 //   · 역할별 PWA 매니페스트 3종 (manifest · driver-manifest · admin-manifest) 캐시
-const VERSION = 'v61';
+const VERSION = 'v62';
 const CACHE = 'watdaeri-' + VERSION;
 const ASSETS = [
   './', './index.html', './driver.html', './admin.html',

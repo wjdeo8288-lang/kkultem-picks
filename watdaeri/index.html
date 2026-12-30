@@ -4,8 +4,8 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <title>왔다대리</title>
-  <meta name="watdaeri-version" content="v61" />
-  <!-- watdaeri v61 (2026-12-29): 손님 UI OLED 프리미엄 리뉴얼(딥 네이비·샴페인 골드·에메랄드) · 대기 중 요금 올리기 +3천/+5천/+1만 원탭 · QR 진입 안내 "가게 앞 위치 자동 입력 · 간편 호출" · 직원 전용 4자리 코드(대신호출+방금 부른 콜 취소만) · 손님 찾기 메모(테이블·인상착의) 기사님 연동 · 사장님 3.3% 원천징수/정산 요약 · 불친절 기사 매장 차단 -->
+  <meta name="watdaeri-version" content="v62" />
+  <!-- watdaeri v62 (2026-12-30): QR 찍기 카메라 첫 화면 + 하단 서브 3버튼(QR 없는 곳/직원용/사장님 모드) · ?shop= QR 파라미터 직행 · 회원 로그인/비회원 바로 호출 분리 · 마지막 호출 직전 이동수단 선호(상관없어요/킥보드 싫어요/외발휠 싫어요)+스틱(수동) 차량+수락 지연 안내 · 경유지 주소 입력 +5,000원(최대 2곳) · 출발/도착 [읍·면·동]+가게/아파트명 저장 | (v61) 손님 UI OLED 프리미엄 리뉴얼(딥 네이비·샴페인 골드·에메랄드) · 대기 중 요금 올리기 +3천/+5천/+1만 원탭 · QR 진입 안내 "가게 앞 위치 자동 입력 · 간편 호출" · 직원 전용 4자리 코드(대신호출+방금 부른 콜 취소만) · 손님 찾기 메모(테이블·인상착의) 기사님 연동 · 사장님 3.3% 원천징수/정산 요약 · 불친절 기사 매장 차단 -->
   <link rel="manifest" href="manifest.webmanifest" />
   <meta name="theme-color" content="#FFD43B" />
   <link rel="icon" type="image/png" href="icon-192.png" />
@@ -563,58 +563,83 @@
          TAB 1: 대리 부르기 (고객) — 컴팩트 랜딩 + 호출 흐름
          ============================================================ -->
     <main class="view active" id="view-call">
-      <!-- ① 랜딩: 390x844 한 화면에 [바로 부르기 · 매장 밖 · 가입/로그인 · 사장님 모드] -->
+      <!-- v62 ① 첫 화면: QR 찍기 카메라 메인 + 하단 서브 3버튼 (📍 QR 없는 곳 · 🧑‍🍳 직원용 · 🏪 사장님 모드) -->
       <section id="callLanding">
-        <div class="land-head">
+        <div class="v62-qr-head">
           <div class="land-title">
             <img src="icon_thumb.png" alt="따봉 왔다" />
             <span>왔다대리</span>
             <img class="ico-fast" src="icon_fast.png" alt="빨리 왔다" />
           </div>
-          <button type="button" id="installBtn" onclick="wdPwaInstall()" style="background:none; border:1.5px solid rgba(255,212,59,0.6); border-radius:999px; color:var(--accent); font-size:11.5px; font-weight:800; padding:8px 10px; cursor:pointer; white-space:nowrap; flex-shrink:0;">📲 홈 화면에 추가</button>
+          <button type="button" id="installBtn" onclick="wdPwaInstall()" style="background:none; border:1.5px solid rgba(232,205,140,0.55); border-radius:999px; color:var(--accent); font-size:11.5px; font-weight:800; padding:8px 10px; cursor:pointer; white-space:nowrap; flex-shrink:0;">📲 홈 화면에 추가</button>
         </div>
-        <div class="land-shop">🏪 <b id="landShopName">우리 매장</b><span id="landShopAddr" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"></span></div>
-        <div class="land-qr-tip" id="landQrTip">📍 가게 앞 위치 자동 입력 · 간편 호출</div>
+        <div class="v62-qr-copy">📷 매장 <b>QR</b>을 비추면 <b>3초 만에 호출</b></div>
 
-        <!-- 🌅 아침 카드: 어제 이용·적립 요약 (어제 회원 이용이 있을 때만) -->
-        <section class="morning-card" id="morningCard" aria-live="polite">
-          <button type="button" class="mc-close" onclick="dismissMorningCard()" aria-label="닫기">✕</button>
-          <div class="mc-title" id="morningTitle">🌅 어제 적립</div>
-          <div class="mc-line" id="morningLine"></div>
-          <div class="mc-sub" id="morningSub"></div>
-        </section>
-
-        <button type="button" class="cta-main" onclick="startShopCall()" aria-label="매장 안에서 바로 대리 부르기">
-          <span class="ico" aria-hidden="true">🚕</span>
-          <span>
-            <span class="t">바로 대리 부르기</span>
-            <span class="s" style="display:block;">매장 안 · 출발지 자동 입력 · 3초 호출</span>
-          </span>
-        </button>
-
-        <button type="button" class="cta-sub" onclick="enterWithGPS()">
-          <span aria-hidden="true">🏠</span><span>매장 밖(집·야외)에서 부르기</span>
-        </button>
-
-        <div class="land-row2">
-          <button type="button" class="land-signup" onclick="landAuthBtn()">👤 <span id="landAuthLabel">간편 회원가입 / 로그인</span></button>
-          <button type="button" class="land-owner" onclick="switchTab('owner')">🏪 사장님 모드</button>
+        <div class="v62-qr-view">
+          <div class="v62-qr-frame" id="v62QrFrame">
+            <video id="v62QrVideo" playsinline muted></video>
+            <div class="v62-qr-ph" id="v62QrPlaceholder"><span class="big">▣</span><span>매장 QR을 카메라에 비춰 주세요</span><span style="font-size:11px; opacity:.8;">아래 [📷 카메라로 QR 찍기]를 눌러야 카메라가 켜져요</span></div>
+            <i class="v62-qr-corner tl"></i><i class="v62-qr-corner tr"></i><i class="v62-qr-corner bl"></i><i class="v62-qr-corner br"></i>
+            <div class="v62-qr-hint" id="v62QrHint">카메라를 매장 QR에 맞춰 주세요</div>
+          </div>
         </div>
 
-        <!-- v59: 직원용 [📞 대신호출 바로 열기] — PIN 인증 후 대신호출 화면으로 직행 -->
-        <button type="button" class="land-quick-proxy" id="landQuickProxy" onclick="quickOpenProxyCall()">📞 직원용 · 대신호출 바로 열기</button>
+        <div class="v62-qr-actions">
+          <button type="button" class="cta-main" id="v62QrStartBtn" onclick="v62StartQrScanner()" aria-label="카메라로 QR 찍기">
+            <span class="ico" aria-hidden="true">📷</span>
+            <span>
+              <span class="t">카메라로 QR 찍기</span>
+              <span class="s" style="display:block;">권한을 허용하면 바로 인식돼요</span>
+            </span>
+          </button>
+          <button type="button" class="cta-sub" onclick="v62PickQrImage()">
+            <span aria-hidden="true">🖼️</span><span>갤러리 사진으로 QR 인식 (인앱 브라우저 대비)</span>
+          </button>
+          <input type="file" id="v62QrFile" accept="image/*" style="display:none" onchange="v62OnQrFile(this)" />
+        </div>
+        <div class="v62-qr-msg" id="v62QrMsg">카메라가 안 되거나 인앱 브라우저면 갤러리 사진 또는 아래 [📍 QR 없는 곳]을 눌러 주세요.</div>
 
-        <div class="perk-chips">
+        <div class="v62-sub-btns">
+          <button type="button" class="v62-sub-btn general" id="v62GeneralCallBtn" onclick="v62GeneralCall()">
+            <span class="ico">📍</span><b>QR 없는 곳</b><small>일반 호출</small>
+          </button>
+          <button type="button" class="v62-sub-btn staff" id="v62StaffBtn" onclick="quickOpenProxyCall()">
+            <span class="ico">🧑‍🍳</span><b>직원용</b><small>대신호출</small>
+          </button>
+          <button type="button" class="v62-sub-btn owner" id="v62OwnerBtn" onclick="switchTab('owner')">
+            <span class="ico">🏪</span><b>사장님 모드</b><small>정산·QR</small>
+          </button>
+        </div>
+
+        <div class="perk-chips" style="margin-top:10px;">
           <span class="perk-chip">회원 현금 7% 적립</span>
           <span class="perk-chip">카드 5% 적립</span>
           <span class="perk-chip green">전국 230개 시·군·구 표준요금</span>
         </div>
-
         <div class="beta-landing-note">🧪 <b>베타테스터 1기 시범 운영 중</b> — 초기라 기사님이 없거나 오류가 있을 수 있어요. 양해 부탁드려요!</div>
       </section>
 
       <!-- ② 호출 흐름 (게이트 선택 후 진입) -->
       <section id="callFlow" style="display:none;">
+        <!-- v62: 호출 진입 — 회원 로그인(적립금 사용·적립) / 비회원 바로 호출 분리 -->
+        <section id="v62EntryChooser" class="v62-entry" style="display:none;">
+          <div class="v62-entry-card">
+            <div class="v62-entry-shop" id="v62EntryShop">🏪 매장</div>
+            <div class="v62-entry-title">어떻게 호출할까요?</div>
+            <div class="v62-entry-sub">회원은 집·자주 가는 곳 원터치 + 5~7% 적립·사용 · 비회원은 전화번호만으로 바로 호출</div>
+            <button type="button" class="v62-entry-btn member" id="v62ChooseMemberBtn" onclick="v62ChooseMember()">
+              <span class="ic">👤</span>
+              <span><span class="t">회원 로그인</span><span class="s">적립금 사용·적립 (현금 7% · 카드 5%) · 내 집 원터치 · 자주 가는 곳</span></span>
+            </button>
+            <button type="button" class="v62-entry-btn guest" id="v62ChooseGuestBtn" onclick="enterAsGuest()">
+              <span class="ic">🙋</span>
+              <span><span class="t">비회원 바로 호출</span><span class="s">가입 없이 휴대폰 번호만 입력하고 바로 호출 · 나중에 회원 전환 가능</span></span>
+            </button>
+            <div class="v62-entry-note">회원은 적립금 5,000원 이상부터 사용·적립돼요 · 비회원도 원하실 때 언제든 회원으로 전환할 수 있어요.</div>
+            <button type="button" class="btn btn-ghost btn-sm" id="v62EntryBack" onclick="v62EntryBack()">← QR 다시 찍기 / 처음 화면</button>
+          </div>
+        </section>
+
         <!-- 비회원(갔다 멤버) 전용: 도착지 말하기/적기 -->
         <section class="card guest-voice-stage" id="guestVoiceStage" style="display:none;">
           <div class="card-title">
@@ -685,6 +710,7 @@
             <div class="gp-label">📞 손님 전화번호 <b>필수</b><span>기사님이 출발 전 연락해요 · 한 번만 입력하면 저장돼요</span></div>
             <input class="input" id="guestPhoneInput" type="tel" inputmode="tel" maxlength="13" placeholder="010-1234-5678" oninput="fmtGuestPhoneInput(this)" />
           </div>
+          <button type="button" class="v62-to-member" id="v62GuestToMemberBtn" onclick="v62GuestToMember()">🎁 회원 가입하면 현금 7% · 카드 5% 적립 · 회원 전환 →</button>
 
           <!-- v60: 다른 사람 불러주기 — 호출·결제는 내 번호, 기사님 연락은 탑승자 번호로 -->
           <div class="book-other" id="bookOtherBox">
@@ -713,7 +739,7 @@
 
           <!-- v59: 빠른배정·경유·차량정보·킥보드 옵션은 접이식 1줄로 정리 (첫 화면에 요금·결제·호출 버튼이 바로 보이게) -->
           <details class="call-extra" id="callExtraOptions">
-            <summary>➕ 추가 옵션 (빠른배정 · 경유 · 차량정보 · 킥보드)</summary>
+            <summary>➕ 추가 옵션 (빠른배정 · 경유지 주소 · 차량정보)</summary>
             <div class="call-extra-body">
           <!-- ⚡ 빠른 배정 (공통 컴포넌트: 누르면 누적 선택 → [적용] → 확인 → 1회 반영) -->
           <div class="boost-box" id="boostBoxCall">
@@ -729,13 +755,13 @@
             </div>
           </div>
 
-          <!-- ➕ 경유지 추가 (+5,000원/곳) -->
-          <div class="stop-box">
+          <!-- v62 ➕ 경유지 추가: 주소 입력칸 + +5,000원 (최대 2곳) -->
+          <div class="stop-box v62-stop-box">
             <button type="button" class="stop-btn" id="stopToggleBtn" onclick="toggleStop()">➕ 경유지 추가 +5,000원</button>
             <span class="stop-count" id="stopSelectedRow" style="display:none;">
               <span id="stopSelectedText">경유 1곳</span>
-              <button type="button" id="stopRemoveBtn" onclick="removeStop()">빼기</button>
             </span>
+            <div class="v62-stop-list" id="v62StopList"></div>
           </div>
 
           <!-- 🚘 차량 정보 (선택 · v58: 기사님 콜 카드에 [수동] [외제차] [경유] 배지로 표시) -->
@@ -746,11 +772,7 @@
             <button type="button" class="car-chip" id="carChipDiesel" onclick="toggleCarFlag('diesel')">경유</button>
           </div>
 
-          <!-- 🛴 킥보드·외발휠 없는 기사님 요청 (v56: 랜딩 문구 → 호출 옵션으로 이동) -->
-          <label class="opt-check" for="noKickboardChk" style="margin-bottom:10px;">
-            <input type="checkbox" id="noKickboardChk" onchange="setNoKickboard(this.checked)" />
-            <span><b>🛴 킥보드·외발휠 없는 기사님 요청</b><span class="opt-sub">이동수단 없이 오는 기사님(도보·대중교통) 우선 배정</span></span>
-          </label>
+          <div class="tiny" id="v62MobPrefHint" style="margin:2px 0 10px; line-height:1.5;">🛴 <b>킥보드·외발휠 선호</b>와 <b>스틱(수동) 차량</b>은 [🚕 왔다 대리 호출하기]를 누르면 마지막 확인 창에서 고를 수 있어요.</div>
 
             </div>
           </details>
@@ -922,7 +944,7 @@
           <button type="button" class="mini-mic" title="음성 입력" onclick="voiceFill('inquiryInput')"><svg class="v-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor" stroke="none"/><path d="M5 11a7 7 0 0 0 14 0"/><line x1="12" y1="18" x2="12" y2="21"/><line x1="9" y1="21" x2="15" y2="21"/></svg></button>
         </div>
         <button class="btn btn-ghost btn-sm" style="margin-top:8px" onclick="submitInquiry()">✉️ 문의 접수</button>
-          <a class="btn btn-ghost btn-sm" style="margin-top:8px; text-decoration:none;" href="https://wjdeo8288-lang.github.io/kkultem-picks/watdaeri/driver.html?v=61" target="_blank" rel="noopener">🚕 기사님이신가요? 기사님 앱(driver.html) 열기</a>
+          <a class="btn btn-ghost btn-sm" style="margin-top:8px; text-decoration:none;" href="https://wjdeo8288-lang.github.io/kkultem-picks/watdaeri/driver.html?v=62" target="_blank" rel="noopener">🚕 기사님이신가요? 기사님 앱(driver.html) 열기</a>
       </section>
 
         <div class="safety-note"><span aria-hidden="true">🚫</span><span><b>전동킥보드·외발휠 등 이동수단 적재 및 동승 불가</b> — 대리기사님 차량에는 사람만 탑승할 수 있어요.</span></div>
@@ -1319,15 +1341,15 @@
   <div class="overlay" id="gateOverlay" onclick="if(event.target===this) closeOverlays()">
     <div class="sheet">
       <h3>어떻게 호출할까요?</h3>
-      <p class="s-sub" id="gateShopSub">원하시는 쪽을 눌러 주세요.</p>
+      <p class="s-sub" id="gateShopSub">회원 로그인(적립금 사용·적립) 또는 비회원 바로 호출을 선택해 주세요.</p>
       <div class="gate-qr-note" id="gateQrNote">📍 <b>가게 앞 위치 자동 입력</b> · 간편 호출</div>
 
       <button class="gate-btn member-btn" onclick="enterAsMember()">
         <div>
           <span class="gate-role">회원</span>
-          <div class="gt"><img class="gt-ico" src="icon_thumb.png" alt="" />왔다 멤버 바로 호출</div>
+          <div class="gt"><img class="gt-ico" src="icon_thumb.png" alt="" />회원 로그인 · 바로 호출</div>
           <div class="gs" id="gateMemberAuto">집 주소 자동 입력</div>
-          <div class="gs" id="gateMemberSub">현금결제 7%, 카드 5% 적립</div>
+          <div class="gs" id="gateMemberSub">적립금 사용·적립 (현금 7% · 카드 5%) · 내 집 원터치</div>
         </div>
       </button>
 
@@ -1347,8 +1369,8 @@
               <path d="M27 41 Q32 45 37 41" stroke="#16181e" stroke-width="2" fill="none" stroke-linecap="round"/>
               <path d="M16 60 C17 50 24 46 32 46 C40 46 47 50 48 60 Z" fill="#f3f6fb"/>
             </g>
-          </svg></span>갔다 멤버 바로 호출</div>
-          <div class="gs">가입 없이 3초 호출 · 적립 없음</div>
+          </svg></span>비회원 바로 호출</div>
+          <div class="gs">가입 없이 전화번호만 입력 · 바로 호출</div>
         </div>
       </button>
 
@@ -4105,7 +4127,7 @@
                   data.slice(0, 6).forEach(function (p) {
                     const addr = p.road_address_name || p.address_name || '';
                     const main = addr + (p.place_name ? ' (' + p.place_name + ')' : '');
-                    if (main && !out.some(x => x.main === main)) out.push({ main: main, sub: '카카오 주소', km: kmFromOrigin(Number(p.y), Number(p.x)), lat: Number(p.y), lon: Number(p.x) });
+                    if (main && !out.some(x => x.main === main)) out.push({ main: main, sub: '카카오 주소', km: kmFromOrigin(Number(p.y), Number(p.x)), lat: Number(p.y), lon: Number(p.x), place: p.place_name || '', jibun: p.address_name || '', road: p.road_address_name || '' });
                   });
                 }
               } catch (e) {}
@@ -5425,7 +5447,8 @@
       pendingCall.createPayload = createPayload;
       pendingCall.histItem = histItem;
       if (histItem.stops) pendingCall.stops = histItem.stops;
-      state.stops = 0; state.boost = 0; state.fareMode = 'cheap';
+      try { if (window._v62DetailsForNext) { histItem.v62details = window._v62DetailsForNext; window._v62DetailsForNext = null; } } catch (e) {}
+      state.stops = 0; state.stopAddrs = []; state.boost = 0; state.fareMode = 'cheap';
       try { recalcFare(); } catch (e) {}
       try { renderStopUI(); } catch (e) {}
       submitServerCall(createPayload, histItem);
@@ -5452,6 +5475,7 @@
         if (r && r.ok && r.call_id) {
           histItem.serverCallId = r.call_id;
           try { if (histItem && histItem.findMemo) wdRpc('wd_set_call_memo', { p_call_id: r.call_id, p_memo: histItem.findMemo }); } catch (e) {}
+          try { if (histItem && histItem.v62details) wdRpc('wd_set_call_details', Object.assign({ p_call_id: r.call_id }, histItem.v62details)); } catch (e) {}
           try { localStorage.setItem(K.history, JSON.stringify(state.history.slice(0, 30))); } catch (e) {}
           if (proxyEntry) {
             // v59: 대신호출 다건 — 해당 배지에 callId 붙이고 대신호출 큐 감시 시작
@@ -5978,6 +6002,7 @@
       renderProxyQueue();
       renderWallet();
       toast(`대신 호출 접수! 운행 완료 후 +${won(ownerPt)} 적립 예정 · 다음 손님도 이어서 불러주세요`);
+      try { if (window._v62DetailsForNext) { histItem.v62details = window._v62DetailsForNext; window._v62DetailsForNext = null; } } catch (e) {}
       // v59: 전체 화면 대기창(openWaitingOverlay) 대신 진행 중 배차 배지 리스트에 쌓고 바로 다음 입력으로
       submitServerCall(createPayload, histItem, entry);
     }
@@ -6062,7 +6087,7 @@
       const nm = (name === undefined)
         ? (isOwnerSession() ? state.shop : ((state.scanShop && state.scanShop.id === id && state.scanShop.name) || state.shop || ''))
         : name;
-      let url = webBaseUrl() + '?s=' + encodeURIComponent(id || ownerShopId());
+      let url = webBaseUrl() + '?shop=' + encodeURIComponent(id || ownerShopId());
       const clean = String(nm || '').trim().slice(0, 24);
       if (clean && clean !== '우리 매장') url += '&n=' + encodeURIComponent(clean);
       return url;
@@ -6691,11 +6716,11 @@
     let _scannedShopId = '';
     (function adoptShopFromUrl() {
       try {
-        const sp = new URLSearchParams(location.search).get('s');
-        if (sp && /^WD-/.test(sp)) {
+        const sp = new URLSearchParams(location.search).get('shop') || new URLSearchParams(location.search).get('s');
+        if (sp && /^WD-/i.test(sp)) {
           // v54: 스캔한 가게는 손님 측(state.shopId)에만 반영 — 사장님 내 가게(state.ownerShopId)는 절대 덮지 않는다
-          state.shopId = sp;
-          _scannedShopId = sp;
+          state.shopId = sp.toUpperCase();
+          _scannedShopId = sp.toUpperCase();
           try { localStorage.setItem(K.shopId, sp); } catch (e) {}
           let hintName = '';
           try { hintName = String(new URLSearchParams(location.search).get('n') || '').trim().slice(0, 24); } catch (e2) {}
@@ -6766,10 +6791,8 @@
     if (typeof fetch === 'function') { try { syncSettlementSettings(); } catch (e) {} }
     if (typeof fetch === 'function') { try { syncFareConfig(); } catch (e) {} }
     if (typeof fetch === 'function' && state.scanShop && state.scanShop.id && state.scanShop.id === state.shopId) syncShopInfoFromServer(state.scanShop.id);
-    // ?s= 로 들어온 손님(QR 스캔)은 게이트를 자동으로 열어 준다
-    if (_scannedShopId) {
-      try { setTimeout(function () { if (!document.getElementById('waitingOverlay').classList.contains('show') && !document.getElementById('dispatchOverlay').classList.contains('show') && !document.getElementById('tripOverlay').classList.contains('show')) openGate(); }, 30); } catch (e) { try { openGate(); } catch (e2) {} }
-    }
+    // v62: ?shop= / ?s= 로 들어온 손님(매장 QR)은 첫 화면 QR 스캔을 건너뛰고 바로 해당 매장 호출 진입으로 직행
+    window._v62AutoShopId = _scannedShopId || '';
   </script>
 
     <div id="netBanner" style="display:none; position:fixed; left:0; right:0; bottom:64px; z-index:99999; background:#b91c1c; color:#fff; text-align:center; padding:10px 14px; font-size:14px; font-weight:800; border-radius:12px; margin:0 10px;">지금 연결이 안 돼요 · 잠시 후 다시 시도하거나 사장님께 문의해 주세요</div>
@@ -6933,7 +6956,28 @@
     </div>
   </div>
 <!-- v61: 손님·매장 UI 리뉴얼 -->
-  <style id="v61-style">
+  
+<!-- MODAL v62: 호출 전 마지막 확인 — 이동수단 선호(상관없어요/킥보드 싫어요/외발휠 싫어요) + 스틱(수동) 차량 -->
+<div class="overlay" id="v62CallConfirmOverlay" style="z-index:68" onclick="if(event.target===this) v62CloseCallConfirm()">
+  <div class="sheet">
+    <h3 id="v62CfTitle">🚕 호출 전 마지막 확인</h3>
+    <p class="s-sub" id="v62CfSub">옵션을 확인하고 호출해 주세요.</p>
+    <div class="v62-cf-summary" id="v62CfSummary"></div>
+    <div class="v62-cf-label">🛴 이동수단 선택 (기사님 이동수단)</div>
+    <div class="v62-cf-mob" id="v62CfMob">
+      <button type="button" data-pref="any" class="on" onclick="v62PickMobPref('any')">상관없어요</button>
+      <button type="button" data-pref="no_kick" onclick="v62PickMobPref('no_kick')">킥보드<br>싫어요</button>
+      <button type="button" data-pref="no_mono" onclick="v62PickMobPref('no_mono')">외발휠<br>싫어요</button>
+    </div>
+    <div class="v62-cf-warn" id="v62CfWarn" style="display:none;">수락이 늦어질 수 있어요.</div>
+    <label class="v62-cf-stick" for="v62CfStick"><input type="checkbox" id="v62CfStick" onchange="v62ToggleStick(this.checked)" /><span>☑️ 스틱(수동) 차량</span></label>
+    <div class="v62-cf-note">· ‘킥보드 싫어요’는 전동킥보드 기사님께, ‘외발휠 싫어요’는 외발휠 기사님께 이 콜이 보이지 않아요 (수락이 늦어질 수 있어요).<br>· 스틱(수동) 차량을 체크하면 기사님 조회창 카드에 세로 <b>스틱</b> 배지로 표시돼요.</div>
+    <button type="button" class="btn btn-huge" id="v62CfSubmitBtn" style="margin-top:10px;" onclick="v62ConfirmSubmit()">🚕 이대로 호출하기</button>
+    <button type="button" class="btn btn-ghost" style="margin-top:8px;" onclick="v62CloseCallConfirm()">취소</button>
+  </div>
+</div>
+
+<style id="v61-style">
 /* ================= 왔다대리 v61 · 손님·매장 OLED 프리미엄 테마 (딥 네이비 · 샴페인 골드 · 에메랄드) ================= */
 :root {
   --bg: #070b13;
@@ -7393,5 +7437,719 @@ function v61UnblockDriver(driverId) {
 /* --- v61 초기 상태 반영 (DOM 은 정적 마크업) --- */
 (function v61InitIndexState(){ try { v61RenderStaffBox(); v61ApplyStaffUI(); } catch (e) {} })();
   </script>
+
+<style id="v62-style">
+/* ================= 왔다대리 v62 · 손님 (QR 스캔 메인 첫 화면 · 하단 서브 3버튼 · 회원/비회원 분리 · 마지막 확인 옵션 · 경유지 주소 · 읍면동) ================= */
+/* --- QR 스캔 메인 첫 화면 --- */
+.v62-qr-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.v62-qr-copy { text-align: center; font-size: 14px; font-weight: 800; color: var(--text); margin: 2px 0 8px; }
+.v62-qr-copy b { color: var(--accent); }
+.v62-qr-view { position: relative; margin: 0 auto 10px; width: 100%; max-width: 340px; }
+.v62-qr-frame { position: relative; width: 100%; aspect-ratio: 1 / 1; max-height: 300px; border-radius: 22px; overflow: hidden; background: radial-gradient(circle at 50% 45%, #152035 0%, #0a111d 70%); border: 1px solid rgba(232, 205, 140, 0.28); display: flex; align-items: center; justify-content: center; }
+.v62-qr-frame video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #05080f; }
+.v62-qr-frame video:not(.on) { display: none; }
+.v62-qr-ph { display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--muted); font-size: 12.5px; font-weight: 700; text-align: center; padding: 0 18px; line-height: 1.5; }
+.v62-qr-ph .big { font-size: 54px; line-height: 1; opacity: 0.9; }
+.v62-qr-corner { position: absolute; width: 26px; height: 26px; border: 3px solid var(--accent); z-index: 2; pointer-events: none; }
+.v62-qr-corner.tl { top: 12px; left: 12px; border-right: 0; border-bottom: 0; border-radius: 8px 0 0 0; }
+.v62-qr-corner.tr { top: 12px; right: 12px; border-left: 0; border-bottom: 0; border-radius: 0 8px 0 0; }
+.v62-qr-corner.bl { bottom: 12px; left: 12px; border-right: 0; border-top: 0; border-radius: 0 0 0 8px; }
+.v62-qr-corner.br { bottom: 12px; right: 12px; border-left: 0; border-top: 0; border-radius: 0 0 8px 0; }
+.v62-qr-hint { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 2; padding: 5px 10px; border-radius: 999px; background: rgba(0, 0, 0, 0.55); color: #fff; font-size: 11px; font-weight: 800; white-space: nowrap; max-width: 92%; overflow: hidden; text-overflow: ellipsis; }
+.v62-qr-actions { display: flex; flex-direction: column; gap: 8px; margin-bottom: 6px; }
+.v62-qr-actions .cta-main { width: 100%; }
+.v62-qr-msg { text-align: center; font-size: 11.5px; color: var(--muted); line-height: 1.5; margin: 2px 4px 10px; min-height: 16px; }
+.v62-qr-msg.warn { color: #ffd280; }
+.v62-sub-btns { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 7px; margin-top: 4px; }
+.v62-sub-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 76px; padding: 9px 4px; border-radius: 15px; border: 1px solid rgba(232, 205, 140, 0.25); background: rgba(255, 255, 255, 0.04); color: var(--text); cursor: pointer; text-align: center; }
+.v62-sub-btn .ico { font-size: 21px; line-height: 1; }
+.v62-sub-btn b { font-size: 12px; font-weight: 900; white-space: nowrap; }
+.v62-sub-btn small { font-size: 10px; color: var(--muted); font-weight: 700; white-space: nowrap; }
+.v62-sub-btn.general { border-color: rgba(56, 211, 159, 0.45); background: rgba(56, 211, 159, 0.09); }
+.v62-sub-btn.general b { color: #8ff0cf; }
+.v62-sub-btn.staff { border-color: rgba(111, 182, 255, 0.4); background: rgba(111, 182, 255, 0.08); }
+.v62-sub-btn.staff b { color: #cfe4ff; }
+.v62-sub-btn.owner { border-color: rgba(232, 205, 140, 0.45); background: rgba(232, 205, 140, 0.08); }
+.v62-sub-btn.owner b { color: var(--accent); }
+
+/* --- 호출 진입: 회원 / 비회원 분리 --- */
+#callFlow.v62-entry-mode > section:not(#v62EntryChooser),
+#callFlow.v62-entry-mode > details { display: none !important; }
+.v62-entry { padding: 4px 0 8px; }
+.v62-entry-card { border-radius: 20px; padding: 16px 14px; background: linear-gradient(160deg, rgba(24, 34, 54, 0.96), rgba(10, 16, 28, 0.98)); border: 1px solid rgba(232, 205, 140, 0.35); box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35); }
+.v62-entry-shop { text-align: center; font-size: 13px; font-weight: 800; color: var(--muted); margin-bottom: 4px; line-height: 1.45; word-break: keep-all; }
+.v62-entry-title { text-align: center; font-size: 20px; font-weight: 900; letter-spacing: -0.02em; margin: 2px 0 4px; }
+.v62-entry-sub { text-align: center; font-size: 12px; color: var(--muted); margin-bottom: 12px; line-height: 1.5; }
+.v62-entry-btn { display: flex; align-items: center; gap: 11px; width: 100%; text-align: left; padding: 13px 13px; border-radius: 16px; border: 1px solid rgba(232, 205, 140, 0.28); background: rgba(255, 255, 255, 0.035); color: var(--text); cursor: pointer; margin-bottom: 9px; }
+.v62-entry-btn .ic { width: 44px; height: 44px; border-radius: 13px; display: grid; place-items: center; font-size: 22px; flex: 0 0 auto; }
+.v62-entry-btn.member { border-color: rgba(232, 205, 140, 0.6); background: linear-gradient(120deg, rgba(232, 205, 140, 0.16), rgba(255, 255, 255, 0.03)); }
+.v62-entry-btn.member .ic { background: rgba(232, 205, 140, 0.2); }
+.v62-entry-btn.guest .ic { background: rgba(111, 182, 255, 0.16); }
+.v62-entry-btn .t { font-size: 15.5px; font-weight: 900; display: block; }
+.v62-entry-btn .s { font-size: 11.5px; color: var(--muted); font-weight: 700; display: block; margin-top: 2px; line-height: 1.4; }
+.v62-entry-note { text-align: center; font-size: 11px; color: var(--muted); margin-top: 4px; line-height: 1.5; }
+.v62-entry #v62EntryBack { margin-top: 8px; }
+
+.v62-to-member { display: block; width: 100%; margin: 6px 0 2px; padding: 9px 10px; border-radius: 12px; border: 1px dashed rgba(232, 205, 140, 0.5); background: rgba(232, 205, 140, 0.07); color: var(--accent); font-size: 12px; font-weight: 800; cursor: pointer; text-align: center; }
+
+/* --- 경유지 주소 입력칸 (+5,000원/곳 · 최대 2곳) --- */
+.v62-stop-list { display: flex; flex-direction: column; gap: 7px; margin-top: 8px; }
+.v62-stop-row { padding: 9px 10px; border-radius: 13px; background: rgba(94, 234, 212, 0.06); border: 1px solid rgba(94, 234, 212, 0.35); }
+.v62-stop-head { display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 900; color: #9ef3dc; margin-bottom: 5px; }
+.v62-stop-head button { border: 1px solid rgba(255, 107, 107, 0.4); background: rgba(255, 107, 107, 0.1); color: #ffc2c2; border-radius: 8px; padding: 3px 8px; font-size: 11px; font-weight: 800; cursor: pointer; }
+.v62-stop-row .input { min-height: 44px; font-size: 14px; }
+.v62-stop-box { flex-wrap: wrap; }
+.v62-stop-box > #v62StopList { flex: 1 0 100%; width: 100%; min-width: 0; }
+.v62-stop-row { width: 100%; box-sizing: border-box; min-width: 0; }
+.v62-stop-row .input { width: 100%; box-sizing: border-box; }
+.v62-stop-row .addr-list, .v62-stop-row .addr-list .addr-item { width: 100%; box-sizing: border-box; max-width: 100%; overflow-wrap: anywhere; }
+.v62-stop-note { font-size: 11px; color: var(--muted); line-height: 1.5; margin-top: 5px; }
+
+/* --- 마지막 호출 확인 모달: 이동수단 선호 3종 + 스틱 체크 + 안내 --- */
+.v62-cf-summary { background: var(--surface-2); border: 1px solid var(--line); border-radius: 14px; padding: 11px 12px; margin: 8px 0 10px; }
+.v62-cf-route { font-size: 13px; line-height: 1.55; word-break: keep-all; }
+.v62-cf-route .k { display: inline-block; min-width: 30px; font-size: 11px; font-weight: 800; color: var(--muted); }
+.v62-cf-route b { font-weight: 900; }
+.v62-cf-stop { color: #9ef3dc; font-size: 12px; font-weight: 800; margin-top: 2px; }
+.v62-cf-fare { margin-top: 6px; font-size: 22px; font-weight: 900; color: var(--accent); text-align: right; letter-spacing: -0.03em; }
+.v62-cf-label { font-size: 12.5px; font-weight: 900; margin: 10px 0 5px; color: var(--text); }
+.v62-cf-mob { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+.v62-cf-mob button { min-height: 46px; padding: 6px 4px; border-radius: 12px; border: 1px solid var(--line-2); background: var(--surface-2); color: var(--muted); font-size: 12px; font-weight: 800; cursor: pointer; line-height: 1.25; }
+.v62-cf-mob button.on { border-color: var(--accent); background: rgba(232, 205, 140, 0.16); color: var(--accent); }
+.v62-cf-warn { margin-top: 7px; padding: 8px 10px; border-radius: 11px; background: rgba(255, 170, 80, 0.10); border: 1px solid rgba(255, 170, 80, 0.45); color: #ffd9a6; font-size: 11.5px; font-weight: 800; line-height: 1.45; }
+.v62-cf-stick { display: flex; align-items: center; gap: 8px; margin-top: 9px; padding: 10px 11px; border-radius: 12px; border: 1px solid rgba(232, 205, 140, 0.35); background: rgba(255, 255, 255, 0.03); font-size: 13px; font-weight: 800; cursor: pointer; }
+.v62-cf-stick input { width: 19px; height: 19px; accent-color: var(--accent); }
+.v62-cf-note { font-size: 11px; color: var(--muted); line-height: 1.5; margin-top: 7px; }
+
+
+/* v62 first-screen fit: 390x844 한 화면에 QR 프레임 + 카메라 버튼 + 서브 3버튼 */
+#callLanding .perk-chips { display: none; }
+#callLanding .v62-qr-frame { height: 228px; aspect-ratio: auto; max-height: 228px; }
+#callLanding .v62-qr-view { max-width: 300px; margin-bottom: 8px; }
+#callLanding .v62-qr-copy { margin: 0 0 6px; font-size: 13px; }
+#callLanding .v62-qr-actions .cta-main { min-height: 60px; padding: 9px 12px; }
+#callLanding .v62-qr-actions .cta-sub { min-height: 46px; padding: 8px 10px; }
+#callLanding .v62-sub-btn { min-height: 64px; padding: 7px 4px; }
+#callLanding .v62-qr-msg { margin-bottom: 6px; }
+#callLanding .beta-landing-note { margin-top: 6px; }
+
+/* --- 모바일 좁은 화면 보정 --- */
+@media (max-width: 360px) {
+  .v62-sub-btn b { font-size: 11px; }
+  .v62-cf-mob button { font-size: 11px; }
+}
+
+</style>
+<script id="v62-script">
+/* ================= 왔다대리 v62 · 손님 보강 =================
+   · 첫 화면: QR 찍기 카메라 메인 + 하단 서브 3버튼(📍 QR 없는 곳 / 🧑‍🍳 직원용 / 🏪 사장님 모드)
+   · ?shop= 매장 QR 파라미터 직접 접속 → 바로 해당 매장 호출 진입
+   · 호출 진입 안에서 회원 로그인(적립금 사용·적립) / 비회원 바로 호출 분리
+   · 마지막 호출 직전 이동수단 선호(상관없어요/킥보드 싫어요/외발휠 싫어요) + 스틱(수동) 차량 + 수락 지연 안내
+   · 경유지 주소 입력칸 +5,000원(최대 2곳) · 출발/도착 [읍·면·동]+가게/아파트명 추출 저장
+   ================================================================ */
+var _v62Orig = {
+  submitCall: submitCall,
+  submitProxyCall: submitProxyCall,
+  pickAddrFrom: pickAddrFrom,
+  sendPreset: sendPreset,
+  enterAsMember: enterAsMember,
+  enterAsGuest: enterAsGuest,
+  resetToLanding: resetToLanding,
+  renderLandingState: renderLandingState,
+  switchTab: switchTab,
+  renderShop: renderShop
+};
+
+var _v62EntryPending = false;
+var _v62ConfirmMode = '';
+var _v62ConfirmMob = 'any';
+var _v62ConfirmStick = false;
+var _v62StopLists = {};
+var _v62QrStream = null;
+var _v62QrTimer = null;
+var _v62QrDetector = null;
+var _v62QrBusy = false;
+
+try {
+  state.stopAddrs = [];
+  state.destSpot = '';
+  state._v62SpotFor = '';
+  state.pickupEmd = '';
+  state.pickupSpot = '';
+  state.mobilityPref = localStorage.getItem('daeri_mobility_pref') || 'any';
+  state.stick = localStorage.getItem('daeri_stick') === '1';
+} catch (e) {}
+
+/* ---------- 공통 헬퍼 ---------- */
+function v62EscH(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+function v62ExtractEmd(addr) {
+  var t = String(addr || '').replace('🎤 ', '').trim();
+  if (!t) return '';
+  var m = t.match(/(?:^|\s)([가-힣]{1,6}(?:읍|면|동))(?=\s|$|[0-9])/);
+  if (m) return m[1];
+  m = t.match(/([가-힣]{1,6}(?:읍|면|동))/);
+  return m ? m[1] : '';
+}
+function v62ExtractSpot(text) {
+  var t = String(text || '').replace('🎤 ', '').trim();
+  if (!t) return '';
+  var pm = t.match(/\(([^()]+)\)\s*$/);
+  if (pm) return pm[1].trim().slice(0, 20);
+  var emd = v62ExtractEmd(t);
+  var rest = t;
+  if (emd) { var idx = t.indexOf(emd); if (idx >= 0) rest = t.slice(idx + emd.length).trim(); }
+  if (!rest) rest = t;
+  var toks = rest.split(/\s+/).filter(Boolean);
+  if (!toks.length) return '';
+  var re = /(아파트|빌라|오피스텔|타워|맨션|파크|자이|래미안|힐스|호텔|모텔|빌딩|상가|역|병원|학교|마을|단지|프라자|센터)$/;
+  for (var i = toks.length - 1; i >= 0; i--) {
+    if (re.test(toks[i])) return toks[i].slice(0, 18);
+  }
+  return toks.slice(-2).join(' ').slice(0, 18);
+}
+function v62PlaceLabel(emd, spot, addr, fallback) {
+  var e = String(emd || '').trim() || v62ExtractEmd(addr);
+  var s = String(spot || '').trim() || v62ExtractSpot(addr) || String(fallback || '');
+  if (!e && !s) return String(fallback || '');
+  return (e ? '[' + e + '] ' : '') + s;
+}
+function v62SpotFromItem(it, text) {
+  if (it && it.place) return String(it.place).trim().slice(0, 20);
+  return v62ExtractSpot(text);
+}
+function v62StateOriginEmd() {
+  if (state.gpsMode) return state.pickupEmd || v62ExtractEmd(state.pickupAddr);
+  return v62ExtractEmd(state.shopAddr || activeShopAddr() || '');
+}
+function v62StateOriginSpot() {
+  if (state.gpsMode) return state.pickupSpot || v62ExtractSpot(state.pickupAddr) || '내 위치';
+  return activeShopName() || state.shop || '가게';
+}
+function v62DestSpot() {
+  var d = String(state.dest || '').replace('🎤 ', '').trim();
+  if (state._v62SpotFor && state._v62SpotFor === d && state.destSpot) return state.destSpot;
+  return v62ExtractSpot(d);
+}
+function v62ReverseGeocode(lat, lon, cb) {
+  try {
+    if (window.kakao && kakao.maps && kakao.maps.services && kakao.maps.services.Geocoder && lat != null && lon != null) {
+      var g = new kakao.maps.services.Geocoder();
+      g.coord2RegionCode(Number(lon), Number(lat), function (res, status) {
+        try {
+          if (status === kakao.maps.services.Status.OK && res && res.length) {
+            var r = res.find(function (x) { return x.region_type === 'H'; }) || res[0];
+            cb(r.region_3_depth_name || '', r.landmark_name || '');
+            return;
+          }
+        } catch (e) {}
+        cb('', '');
+      });
+      return;
+    }
+  } catch (e) {}
+  cb('', '');
+}
+
+/* ---------- 첫 화면: QR 스캔 + 하단 서브 3버튼 ---------- */
+function v62QrMsg(msg, warn) {
+  var el = document.getElementById('v62QrMsg');
+  if (el) { el.textContent = msg || ''; el.className = 'v62-qr-msg' + (warn ? ' warn' : ''); }
+  var hint = document.getElementById('v62QrHint');
+  if (hint && msg) hint.textContent = msg.length > 30 ? '카메라를 매장 QR에 맞춰 주세요' : msg;
+}
+function v62QrVideoOn(on) {
+  var v = document.getElementById('v62QrVideo');
+  if (!v) return;
+  v.classList.toggle('on', !!on);
+  var ph = document.getElementById('v62QrPlaceholder');
+  if (ph) ph.style.display = on ? 'none' : 'flex';
+}
+function v62StopQrScanner() {
+  try { clearInterval(_v62QrTimer); } catch (e) {}
+  _v62QrTimer = null; _v62QrDetector = null; _v62QrBusy = false;
+  try { if (_v62QrStream) _v62QrStream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+  _v62QrStream = null;
+  var v = document.getElementById('v62QrVideo'); if (v) { try { v.srcObject = null; } catch (e) {} }
+  v62QrVideoOn(false);
+  var btn = document.getElementById('v62QrStartBtn');
+  if (btn) {
+    var tt = btn.querySelector('.t'), ss = btn.querySelector('.s');
+    if (tt) tt.textContent = '카메라로 QR 찍기';
+    if (ss) ss.textContent = '권한을 허용하면 바로 인식돼요';
+  }
+}
+function v62StartQrScanner() {
+  if (_v62QrStream) { v62StopQrScanner(); v62QrMsg('카메라를 껐어요'); return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    v62QrMsg('이 브라우저에서는 카메라를 쓸 수 없어요 · 갤러리 사진 또는 [📍 QR 없는 곳]을 눌러 주세요', true);
+    return;
+  }
+  v62QrMsg('카메라 권한을 허용해 주세요…');
+  var btn = document.getElementById('v62QrStartBtn');
+  if (btn) { var tt = btn.querySelector('.t'), ss = btn.querySelector('.s'); if (tt) tt.textContent = '카메라 끄기'; if (ss) ss.textContent = '카메라를 끄려면 다시 눌러 주세요'; }
+  navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false }).then(function (stream) {
+    _v62QrStream = stream;
+    var v = document.getElementById('v62QrVideo');
+    if (v) { v.srcObject = stream; v.classList.add('on'); try { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {} }
+    v62QrVideoOn(true);
+    if (window.BarcodeDetector && typeof window.BarcodeDetector === 'function') {
+      try {
+        _v62QrDetector = new window.BarcodeDetector({ formats: ['qr_code'] });
+        _v62QrTimer = setInterval(v62QrTick, 350);
+        v62QrMsg('카메라를 매장 QR에 맞춰 주세요');
+        return;
+      } catch (e) { _v62QrDetector = null; }
+    }
+    v62QrMsg('카메라 미리보기 중 · 이 브라우저는 QR 자동 인식이 안 돼요. 갤러리 사진 또는 [📍 QR 없는 곳]을 눌러 주세요', true);
+  }).catch(function (err) {
+    var name = err && err.name ? String(err.name) : '';
+    if (name === 'NotAllowedError' || name === 'SecurityError') v62QrMsg('카메라 권한이 거부됐어요 · 브라우저 설정에서 카메라를 허용하거나 갤러리 사진/[📍 QR 없는 곳]을 이용해 주세요', true);
+    else v62QrMsg('카메라를 열지 못했어요 · 갤러리 사진 또는 [📍 QR 없는 곳]을 눌러 주세요', true);
+    v62StopQrScanner();
+  });
+}
+function v62QrTick() {
+  if (_v62QrBusy || !_v62QrDetector) return;
+  var v = document.getElementById('v62QrVideo');
+  if (!v || v.readyState < 2) return;
+  _v62QrBusy = true;
+  try {
+    _v62QrDetector.detect(v).then(function (codes) {
+      _v62QrBusy = false;
+      if (codes && codes.length && codes[0] && codes[0].rawValue) v62HandleQrText(codes[0].rawValue);
+    }).catch(function () { _v62QrBusy = false; });
+  } catch (e) { _v62QrBusy = false; }
+}
+function v62PickQrImage() {
+  var inp = document.getElementById('v62QrFile');
+  if (inp) { inp.value = ''; inp.click(); }
+}
+function v62OnQrFile(input) {
+  var f = input && input.files && input.files[0];
+  if (!f) return;
+  if (!window.BarcodeDetector || typeof window.BarcodeDetector !== 'function') {
+    v62QrMsg('이 브라우저는 사진에서 QR 인식을 지원하지 않아요 · [📍 QR 없는 곳]으로 일반 호출을 이용해 주세요', true);
+    return;
+  }
+  try {
+    var det = new window.BarcodeDetector({ formats: ['qr_code'] });
+    if (typeof window.createImageBitmap === 'function') {
+      window.createImageBitmap(f).then(function (bmp) { return det.detect(bmp); }).then(function (codes) {
+        if (codes && codes.length && codes[0] && codes[0].rawValue) v62HandleQrText(codes[0].rawValue);
+        else v62QrMsg('사진에서 QR을 찾지 못했어요 · 다시 찍거나 [📍 QR 없는 곳]을 눌러 주세요', true);
+      }).catch(function () { v62QrMsg('사진에서 QR을 읽지 못했어요 · [📍 QR 없는 곳]을 눌러 주세요', true); });
+      return;
+    }
+  } catch (e) {}
+  v62QrMsg('사진에서 QR을 읽지 못했어요 · [📍 QR 없는 곳]을 눌러 주세요', true);
+}
+function v62HandleQrText(text) {
+  var raw = String(text || '').trim();
+  if (!raw) return;
+  var id = '', nm = '';
+  try {
+    var u = new URL(raw, location.href);
+    id = u.searchParams.get('shop') || u.searchParams.get('s') || '';
+    nm = u.searchParams.get('n') || '';
+  } catch (e) {}
+  if (!id) { var m = raw.match(/WD-[0-9]{6}/i); if (m) id = m[0].toUpperCase(); }
+  if (!id) { var m2 = raw.match(/shop=([^&\s]+)/i); if (m2) id = decodeURIComponent(m2[1]); }
+  if (id && !/^WD-/i.test(id)) { var dg = String(id).replace(/[^0-9]/g, ''); if (dg) id = 'WD-' + dg; }
+  if (!id || !/^WD-[0-9]{4,}$/i.test(id)) { v62QrMsg('왔다대리 매장 QR이 아니에요 · 다시 비춰 주세요', true); return; }
+  id = id.toUpperCase();
+  v62StopQrScanner();
+  v62AdoptScannedShop(id, nm);
+}
+function v62AdoptScannedShop(shopId, name) {
+  if (!shopId) return;
+  state.shopId = shopId;
+  try { localStorage.setItem(K.shopId, shopId); } catch (e) {}
+  state.scanShop = {
+    id: shopId,
+    name: name || (state.scanShop && state.scanShop.id === shopId && state.scanShop.name) || '',
+    addr: (state.scanShop && state.scanShop.id === shopId && state.scanShop.addr) || ''
+  };
+  try { localStorage.setItem(K.scanShop, JSON.stringify(state.scanShop)); } catch (e) {}
+  try { syncShopInfoFromServer(shopId); } catch (e) {}
+  v62EnterShopCall();
+}
+function v62EnterShopCall() {
+  try { v62StopQrScanner(); } catch (e) {}
+  try { closeSplash(); } catch (e) {}
+  state.gpsMode = false;
+  state.inCall = true;
+  _v62EntryPending = true;
+  try { switchTab('call'); } catch (e) {}
+  renderLandingState();
+  try { renderShop(); renderCallerUI(); } catch (e) {}
+  try { renderMorningCard(); } catch (e) {}
+  toast('📍 ' + (activeShopName() || '매장') + ' QR 확인! 회원 로그인 또는 비회원 바로 호출을 선택해 주세요');
+}
+function v62GeneralCall() {
+  try { v62StopQrScanner(); } catch (e) {}
+  try { closeSplash(); } catch (e) {}
+  state.gpsMode = true;
+  state.gps = null;
+  state.pickupAddr = '';
+  state.pickupLat = null;
+  state.pickupLon = null;
+  state.pickupEmd = '';
+  state.pickupSpot = '';
+  state.inCall = true;
+  _v62EntryPending = true;
+  var lbl = document.getElementById('originLabel');
+  if (lbl) { lbl.style.display = 'none'; lbl.textContent = '📍 출발지 미입력'; }
+  var pi = document.getElementById('pickupInput'); if (pi) pi.value = '';
+  var pb = document.getElementById('pickupBadge'); if (pb) { pb.textContent = '출발지 미입력'; pb.className = 'badge blue'; }
+  var ps = document.getElementById('pickupSuggest'); if (ps) { ps.innerHTML = ''; ps.classList.remove('show'); }
+  try { switchTab('call'); } catch (e) {}
+  renderLandingState();
+  try { renderPickupUI(); renderCallerUI(); } catch (e) {}
+  toast('📍 QR 없는 곳 · 일반 호출 — 출발지를 입력하고 회원/비회원을 선택해 주세요');
+}
+function v62EntryBack() {
+  _v62EntryPending = false;
+  state.inCall = false;
+  state.gpsMode = false;
+  try { resetToLanding(); } catch (e) {}
+  try { switchTab('call'); } catch (e) {}
+  renderLandingState();
+}
+function v62ChooseMember() {
+  if (state.member && state.loginOK) { enterAsMember(); return; }
+  openLogin();
+}
+function v62GuestToMember() { openSignupModal(); }
+
+/* ---------- renderLandingState / switchTab / enterAs 래핑 ---------- */
+renderLandingState = function () {
+  var landing = (_curTab === 'call' && !state.inCall);
+  document.body.classList.toggle('landing', landing);
+  var flow = document.getElementById('callFlow'); if (flow) flow.style.display = landing ? 'none' : 'block';
+  var land = document.getElementById('callLanding'); if (land) land.style.display = landing ? 'block' : 'none';
+  var entryMode = !!(state.inCall && _v62EntryPending);
+  if (flow) flow.classList.toggle('v62-entry-mode', entryMode);
+  var ch = document.getElementById('v62EntryChooser'); if (ch) ch.style.display = entryMode ? 'block' : 'none';
+  var chShop = document.getElementById('v62EntryShop');
+  if (chShop) {
+    chShop.textContent = state.gpsMode
+      ? '📍 QR 없는 곳 · 일반 호출 (현재 위치·입력 출발지)'
+      : ('🏪 ' + (activeShopName() || '매장') + (activeShopAddr() ? ' · ' + activeShopAddr() : ''));
+  }
+};
+enterAsMember = function () {
+  _v62EntryPending = false;
+  var r = _v62Orig.enterAsMember();
+  try { renderLandingState(); } catch (e) {}
+  return r;
+};
+enterAsGuest = function () {
+  _v62EntryPending = false;
+  var r = _v62Orig.enterAsGuest();
+  try { renderLandingState(); } catch (e) {}
+  return r;
+};
+resetToLanding = function () {
+  _v62EntryPending = false;
+  state.stopAddrs = [];
+  state.destSpot = ''; state._v62SpotFor = '';
+  try { _v62Orig.resetToLanding(); } catch (e) {}
+  try { renderStopUI(); renderLandingState(); } catch (e) {}
+};
+switchTab = function (id) {
+  try { if (id !== 'call' || state.inCall) v62StopQrScanner(); } catch (e) {}
+  return _v62Orig.switchTab(id);
+};
+
+/* ---------- 경유지 주소 입력칸 (+5,000원 · 최대 2곳) ---------- */
+function v62StopListEnsure() {
+  if (!Array.isArray(state.stopAddrs)) state.stopAddrs = [];
+  var n = Math.max(0, Math.min(2, Number(state.stops || 0)));
+  while (state.stopAddrs.length < n) state.stopAddrs.push({ addr: '', emd: '', spot: '' });
+  if (state.stopAddrs.length > n) state.stopAddrs = state.stopAddrs.slice(0, n);
+}
+function v62StopAddrText(s) {
+  if (!s) return '';
+  if (typeof s === 'string') return s;
+  return v62PlaceLabel(s.emd, s.spot, s.addr, '경유지');
+}
+function renderStopUI() {
+  v62StopListEnsure();
+  var n = Math.max(0, Math.min(2, Number(state.stops || 0)));
+  var btn = document.getElementById('stopToggleBtn');
+  var txt = document.getElementById('stopSelectedText');
+  var row = document.getElementById('stopSelectedRow');
+  if (btn) {
+    btn.textContent = n === 0 ? '➕ 경유지 추가 +5,000원' : (n === 1 ? '➕ 경유지 한 곳 더 +5,000원' : '경유지 2곳 선택됨 (최대)');
+    btn.classList.toggle('on', n > 0);
+    btn.disabled = n >= 2;
+  }
+  if (row) row.style.display = n > 0 ? 'inline-flex' : 'none';
+  if (txt) txt.textContent = '경유 ' + n + '곳 +' + won(n * STOP_FEE);
+  var box = document.getElementById('v62StopList');
+  if (!box) return;
+  if (!n) { box.innerHTML = ''; return; }
+  box.innerHTML = state.stopAddrs.map(function (s, i) {
+    return '<div class="v62-stop-row" data-stop="' + i + '">' +
+      '<div class="v62-stop-head"><span>🛣️ 경유지 ' + (i + 1) + '</span><button type="button" onclick="removeStop(' + i + ')">빼기</button></div>' +
+      '<input class="input v62-stop-input" id="stopAddrInput' + i + '" placeholder="경유지 주소 (예: 탕정면 편의점)" value="' + v62EscH((s && s.addr) || '') + '" oninput="v62OnStopAddrInput(' + i + ', this.value)" />' +
+      '<div class="addr-list" id="stopSuggest' + i + '"></div>' +
+    '</div>';
+  }).join('') + '<div class="v62-stop-note">경유지 1곳당 +5,000원 · 출발 → 경유 → 도착 순서로 안내해요 (최대 2곳)</div>';
+}
+function toggleStop() {
+  v62StopListEnsure();
+  if (Number(state.stops || 0) >= 2) { toast('경유지는 최대 2곳까지 추가할 수 있어요'); return; }
+  state.stops = Math.max(0, Math.min(2, Number(state.stops || 0) + 1));
+  state.stopAddrs.push({ addr: '', emd: '', spot: '' });
+  recalcFare(); try { renderSplit(); } catch (e) {}
+  renderStopUI();
+  toast('경유지 ' + state.stops + '곳 추가 (+' + won(state.stops * STOP_FEE) + ') · 경유지 주소를 적어 주세요');
+  try {
+    var el = document.getElementById('stopAddrInput' + (state.stops - 1));
+    if (el && el.focus) setTimeout(function () { try { el.focus(); } catch (e) {} }, 60);
+  } catch (e) {}
+}
+function removeStop(i) {
+  v62StopListEnsure();
+  if (i === undefined || i === null || i === '') { state.stopAddrs.pop(); }
+  else { state.stopAddrs.splice(Number(i), 1); }
+  state.stops = state.stopAddrs.length;
+  recalcFare(); try { renderSplit(); } catch (e) {}
+  renderStopUI();
+  toast(state.stops > 0 ? ('경유지 ' + state.stops + '곳 남았어요') : '경유지를 뺐어요');
+}
+function v62OnStopAddrInput(i, val) {
+  i = Number(i);
+  v62StopListEnsure();
+  var q = String(val || '').trim();
+  if (state.stopAddrs[i]) { state.stopAddrs[i].addr = q; state.stopAddrs[i].emd = ''; state.stopAddrs[i].spot = ''; }
+  var box = document.getElementById('stopSuggest' + i); if (!box) return;
+  if (!q) { box.innerHTML = ''; box.classList.remove('show'); return; }
+  addrAutocomplete(q, function (items, final) {
+    if (!items.length) {
+      if (final) {
+        box.innerHTML = '<div class="addr-item" style="opacity:.75"><div class="a-main">일치하는 주소가 없어요</div><div class="a-sub">적은 주소 그대로 경유지에 써요</div></div>';
+        box.classList.add('show');
+      }
+      return;
+    }
+    _v62StopLists[i] = items;
+    box.innerHTML = items.map(function (h, gi) {
+      var sub = (h.sub || '') + (h.km ? ' · 약 ' + Number(h.km).toFixed(1) + 'km' : '');
+      return '<button type="button" class="addr-item" onclick="v62PickStopAddr(' + i + ',' + gi + ')"><div class="a-main">' + v62EscH(h.main) + '</div><div class="a-sub">' + v62EscH(sub) + '</div></button>';
+    }).join('');
+    box.classList.add('show');
+  });
+}
+function v62PickStopAddr(i, gi) {
+  i = Number(i);
+  var items = _v62StopLists[i] || [];
+  var it = items[gi];
+  if (!it) return;
+  var txt = String(it.main || '');
+  var emd = v62ExtractEmd((it.jibun || '') + ' ' + (it.road || '') + ' ' + txt);
+  var spot = v62SpotFromItem(it, txt);
+  state.stopAddrs[i] = { addr: txt, emd: emd, spot: spot };
+  var box = document.getElementById('stopSuggest' + i); if (box) { box.innerHTML = ''; box.classList.remove('show'); }
+  var inp = document.getElementById('stopAddrInput' + i); if (inp) inp.value = txt;
+  toast('🛣️ 경유지 ' + (i + 1) + ' · ' + v62PlaceLabel(emd, spot, txt, '경유지'));
+}
+
+/* ---------- 마지막 호출 확인 모달: 이동수단 선호 + 스틱(수동) ---------- */
+function v62RenderCallConfirm() {
+  var isProxy = _v62ConfirmMode === 'proxy';
+  var dest = isProxy
+    ? String((document.getElementById('proxyDest') || {}).value || '').trim()
+    : String(state.dest || '').replace('🎤 ', '');
+  var fare = isProxy ? state.proxyFare : state.fare;
+  var fromLbl = isProxy
+    ? v62PlaceLabel(v62ExtractEmd(state.shopAddr || activeShopAddr() || ''), activeShopName() || state.shop, state.shopAddr, '가게')
+    : (state.gpsMode
+      ? v62PlaceLabel(state.pickupEmd || v62ExtractEmd(state.pickupAddr), state.pickupSpot || v62ExtractSpot(state.pickupAddr), state.pickupAddr, '내 위치')
+      : v62PlaceLabel(v62StateOriginEmd(), activeShopName(), state.shopAddr, '가게'));
+  var toLbl = v62PlaceLabel(v62ExtractEmd(dest), v62ExtractSpot(dest), dest, '도착지');
+  var stopLbls = [];
+  if (!isProxy) {
+    v62StopListEnsure();
+    stopLbls = (state.stopAddrs || []).map(v62StopAddrText).filter(Boolean);
+  }
+  var sum = document.getElementById('v62CfSummary');
+  if (sum) {
+    sum.innerHTML =
+      '<div class="v62-cf-route"><div><span class="k">출발</span> <b>' + v62EscH(fromLbl) + '</b></div>' +
+      (stopLbls.length ? '<div class="v62-cf-stop">🛣️ 경유 · ' + v62EscH(stopLbls.join(' → ')) + '</div>' : '') +
+      '<div style="margin-top:3px;"><span class="k">도착</span> <b>' + v62EscH(toLbl) + '</b></div></div>' +
+      '<div class="v62-cf-fare">' + won(fare) + '</div>';
+  }
+  try {
+    document.querySelectorAll('#v62CfMob button').forEach(function (b) {
+      b.classList.toggle('on', b.getAttribute('data-pref') === _v62ConfirmMob);
+    });
+  } catch (e) {}
+  var chk = document.getElementById('v62CfStick'); if (chk) chk.checked = !!_v62ConfirmStick;
+  var warn = document.getElementById('v62CfWarn');
+  if (warn) {
+    warn.style.display = (_v62ConfirmMob === 'any') ? 'none' : 'block';
+    warn.textContent = _v62ConfirmMob === 'no_kick'
+      ? '🛴 킥보드 싫어요 — 전동킥보드 이동수단 기사님에게는 이 콜이 보이지 않아 수락이 늦어질 수 있어요.'
+      : '🛴 외발휠 싫어요 — 외발휠 이동수단 기사님에게는 이 콜이 보이지 않아 수락이 늦어질 수 있어요.';
+  }
+  var title = document.getElementById('v62CfTitle');
+  if (title) title.textContent = isProxy ? '📞 대신호출 마지막 확인' : '🚕 호출 전 마지막 확인';
+  var sub = document.getElementById('v62CfSub');
+  if (sub) sub.textContent = isProxy ? '사장님 대신호출 옵션을 확인해 주세요.' : '옵션을 확인하고 호출해 주세요 · [호출하기]를 누르면 바로 기사님을 찾아요.';
+}
+function v62OpenCallConfirm(mode) {
+  _v62ConfirmMode = mode;
+  _v62ConfirmMob = (state.mobilityPref === 'no_kick' || state.mobilityPref === 'no_mono') ? state.mobilityPref : 'any';
+  _v62ConfirmStick = !!state.stick;
+  v62RenderCallConfirm();
+  var ov = document.getElementById('v62CallConfirmOverlay'); if (ov) ov.classList.add('show');
+  if (mode === 'call' && state.gpsMode && state.pickupLat != null && state.pickupLon != null && !state.pickupEmd) {
+    v62ReverseGeocode(state.pickupLat, state.pickupLon, function (emd, spot) {
+      if (emd) state.pickupEmd = emd;
+      if (spot) state.pickupSpot = spot;
+      try { v62RenderCallConfirm(); } catch (e) {}
+    });
+  }
+}
+function v62PickMobPref(p) {
+  _v62ConfirmMob = (p === 'no_kick' || p === 'no_mono') ? p : 'any';
+  v62RenderCallConfirm();
+}
+function v62ToggleStick(v) { _v62ConfirmStick = !!v; v62RenderCallConfirm(); }
+function v62CloseCallConfirm() { var ov = document.getElementById('v62CallConfirmOverlay'); if (ov) ov.classList.remove('show'); _v62ConfirmMode = ''; }
+function v62BuildDetails(mode) {
+  if (mode === 'proxy') {
+    var dest = String((document.getElementById('proxyDest') || {}).value || '').trim();
+    return {
+      p_from_emd: v62ExtractEmd(state.shopAddr || activeShopAddr() || ''),
+      p_from_spot: activeShopName() || state.shop || '가게',
+      p_to_emd: v62ExtractEmd(dest),
+      p_to_spot: v62ExtractSpot(dest),
+      p_stop_addrs: [],
+      p_mobility_pref: state.mobilityPref || 'any',
+      p_stick: !!state.stick
+    };
+  }
+  var toEmd = v62ExtractEmd(state.dest);
+  var toSpot = v62DestSpot();
+  var fromEmd = v62StateOriginEmd();
+  var fromSpot = v62StateOriginSpot();
+  v62StopListEnsure();
+  var stops = (state.stopAddrs || []).filter(function (s) { return s && (s.addr || s.emd || s.spot); }).map(function (s) {
+    return { addr: s.addr || '', emd: s.emd || v62ExtractEmd(s.addr || ''), spot: s.spot || v62ExtractSpot(s.addr || '') };
+  });
+  return {
+    p_from_emd: fromEmd, p_from_spot: fromSpot,
+    p_to_emd: toEmd, p_to_spot: toSpot,
+    p_stop_addrs: stops,
+    p_mobility_pref: state.mobilityPref || 'any',
+    p_stick: !!state.stick
+  };
+}
+function v62ConfirmSubmit() {
+  var mode = _v62ConfirmMode;
+  if (!mode) return;
+  state.mobilityPref = _v62ConfirmMob;
+  state.stick = !!_v62ConfirmStick;
+  try { localStorage.setItem('daeri_mobility_pref', state.mobilityPref); localStorage.setItem('daeri_stick', state.stick ? '1' : '0'); } catch (e) {}
+  v62CloseCallConfirm();
+  if (mode === 'proxy') {
+    window._v62DetailsForNext = v62BuildDetails('proxy');
+    _v62Orig.submitProxyCall();
+  } else {
+    window._v62DetailsForNext = v62BuildDetails('call');
+    _v62Orig.submitCall();
+  }
+}
+
+/* ---------- submitCall / submitProxyCall 래핑 (검증 후 마지막 확인 모달) ---------- */
+submitCall = function () {
+  if (state.gpsMode && !state.pickupAddr) {
+    var pc0 = document.getElementById('pickupCard');
+    if (pc0) pc0.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    toast('출발지를 먼저 말하거나 적어 주세요!');
+    return;
+  }
+  var isMemberNow = state.callerType === 'member' && !!state.member;
+  var hasDest = state.dest || (isMemberNow && state.member && state.member.home);
+  if (!hasDest) {
+    var dp0 = document.getElementById('destPickCard'); if (dp0 && !isMemberNow) dp0.style.display = 'block';
+    toast('어디로 갈지 먼저 말해 주세요!');
+    return;
+  }
+  if (!isMemberNow) {
+    var gpEl = document.getElementById('guestPhoneInput');
+    var gp = normPhone(gpEl ? gpEl.value : state.guestPhone);
+    if (!validPhone(gp)) {
+      toast('📞 손님 전화번호를 정확히 입력해 주세요 (기사님이 출발 전 연락해요)');
+      var row = document.getElementById('guestPhoneRow'); if (row) row.classList.add('err');
+      if (gpEl) { try { gpEl.focus(); } catch (e) {} try { gpEl.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {} }
+      return;
+    }
+    state.guestPhone = gp;
+    try { localStorage.setItem(K.guestPhone, gp); } catch (e) {}
+  }
+  var _boChk = document.getElementById('bookOtherChk');
+  if (_boChk && _boChk.checked) {
+    var _boInp = document.getElementById('passengerPhoneInput');
+    var pp = normPhone(_boInp ? _boInp.value : state.passengerPhone);
+    if (!validPhone(pp)) {
+      toast('👥 탑승자 휴대폰 번호를 정확히 적어 주세요 (기사님이 이 번호로 연락해요)');
+      if (_boInp) { try { _boInp.focus(); } catch (e) {} try { _boInp.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {} }
+      return;
+    }
+  }
+  v62OpenCallConfirm('call');
+};
+submitProxyCall = function () {
+  var dest = String((document.getElementById('proxyDest') || {}).value || '').trim();
+  if (!dest) return toast('도착지를 입력해 주세요!');
+  v62OpenCallConfirm('proxy');
+};
+
+/* ---------- 주소 선택 시 장소명(가게/아파트명) 기억 ---------- */
+pickAddrFrom = function (name, i) {
+  var items = _addrLists[name] || [];
+  var it = items[i];
+  if (it && name === 'dest') {
+    state.destSpot = v62SpotFromItem(it, it.main);
+    state._v62SpotFor = String(it.main || '').replace('🎤 ', '').trim();
+  }
+  return _v62Orig.pickAddrFrom(name, i);
+};
+sendPreset = function (text, fare, lat, lon) {
+  state.destSpot = v62ExtractSpot(text);
+  state._v62SpotFor = String(text || '').replace('🎤 ', '').trim();
+  return _v62Orig.sendPreset(text, fare, lat, lon);
+};
+
+/* ---------- 초기화 ---------- */
+(function v62IndexInit() {
+  try {
+    v62StopListEnsure();
+    var sp = '';
+    try {
+      var usp = new URLSearchParams(location.search);
+      sp = usp.get('shop') || usp.get('s') || '';
+    } catch (e) {}
+    if (!sp && window._v62AutoShopId) sp = window._v62AutoShopId;
+    if (sp) {
+      var nm = '';
+      try { nm = String(new URLSearchParams(location.search).get('n') || '').trim().slice(0, 24); } catch (e2) {}
+      setTimeout(function () { v62AdoptScannedShop(sp, nm); }, 60);
+    }
+    document.addEventListener('visibilitychange', function () {
+      try {
+        if (document.visibilityState !== 'visible') v62StopQrScanner();
+      } catch (e) {}
+    });
+  } catch (e) {}
+})();
+
+</script>
 </body>
 </html>

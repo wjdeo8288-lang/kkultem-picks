@@ -4,8 +4,8 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <title>왔다대리 기사님</title>
-  <meta name="watdaeri-driver-version" content="v61" />
-  <!-- watdaeri driver v61 (2026-12-29): 상단 5탭(조회·배차·완료·정산·메뉴)+GPS 필 · 초압축 오더 리스트(거리|결제·출발지|도착지|요금, 한줄/두줄, 흰색·우선 골드·숨김 회색) · 거리/최신/요금 정렬 · 숨김/복구 · 원터치/투터치(10초 상세확인) · 자동배차 대기(일반 자동/도착 자동)+희망 도착지 · 오더 음성 안내(TTS) · 글자 크기 조절 · 대리운전자 업무수칙 동의서 · 정산 3단 서브탭(일별 수입·입출금 내역·운행 내역)+출금 빠른 금액 -->
+  <meta name="watdaeri-driver-version" content="v62" />
+  <!-- watdaeri driver v62 (2026-12-30): 2줄 4칸 초압축 카드([읍·면·동] 가게/아파트명) · 10초 선점(hold)+자동수락 · 취소현황 배너(신호등) · 매일 05:00 초기화 이동수단 5종 · 스틱/경유 표시 · 050 안심번호 전용 · [고객 만났어요] 현장 수금/9시 입금 · 취소 6대 사유 통합 · 출금 10만↑ 무료/1만~10만 500원 · 뒤로가기 처리 | (v61): 상단 5탭(조회·배차·완료·정산·메뉴)+GPS 필 · 초압축 오더 리스트(거리|결제·출발지|도착지|요금, 한줄/두줄, 흰색·우선 골드·숨김 회색) · 거리/최신/요금 정렬 · 숨김/복구 · 원터치/투터치(10초 상세확인) · 자동배차 대기(일반 자동/도착 자동)+희망 도착지 · 오더 음성 안내(TTS) · 글자 크기 조절 · 대리운전자 업무수칙 동의서 · 정산 3단 서브탭(일별 수입·입출금 내역·운행 내역)+출금 빠른 금액 -->
   <meta name="theme-color" content="#000000" />
   <meta name="robots" content="noindex,nofollow" />
   <link rel="manifest" href="driver-manifest.webmanifest" />
@@ -503,7 +503,7 @@
   <section id="authView">
     <div class="card" id="betaIntroCard">
       <div class="card-head"><h3>🧪 베타테스터 1기 모집</h3><span class="badge green">월 이용료 0원</span></div>
-      <p class="tiny" style="margin:0">2027년 1월 말까지 <b>베타테스터 1기(시범 운영)</b>로 가입하면 <b>평생 월 이용료 0원</b>(이후 가입은 월 10,000원). 수수료는 20% 그대로, 출금은 3만 원 이상 · 하루 1회 무료예요.</p>
+      <p class="tiny" style="margin:0">2027년 1월 말까지 <b>베타테스터 1기(시범 운영)</b>로 가입하면 <b>평생 월 이용료 0원</b>(이후 가입은 월 10,000원). 수수료는 20% 그대로, 출금은 1만 원 이상 · 10만 원 이상 평생 무료(0원) · 1만 원~10만 원 미만 수수료 500원이에요.</p>
       <p class="tiny" style="margin:8px 0 0;">🙏 시범 운영 초기라 콜이 적거나 오류가 있을 수 있어요. 양해 부탁드려요! 기간 내 <b>실운행 10콜</b>을 달성하면 <b>평생 출금 수수료 무료</b> 혜택을 드려요(잦은 취소 페널티 기간 제외).</p>
     </div>
 
@@ -579,6 +579,7 @@
 
     <!-- ===== 탭 1: 조회 (초압축 오더 리스트) ===== -->
     <section id="tab-calls">
+      <button type="button" class="v62-cancel-banner green" id="v62CancelBanner" onclick="v62OpenCancelDetail()" aria-label="오늘·주간 취소현황 상세"><span class="v62-cb-l"><i class="v62-cb-dot"></i>취소현황 · 오늘 0/3 · 이번주 0/7</span><span class="v62-cb-r">안전 · 상세 ›</span></button>
       <div class="v61-ins-banner" id="v61InsBanner" style="display:none;"></div>
       <div class="card v58-panel duty-strip" id="dutyPanel">
         <div class="duty-row">
@@ -623,7 +624,7 @@
       </div>
       <div class="list-head"><span>받을 수 있는 오더</span><span class="list-count" id="pendingCount">0건</span></div>
       <div id="pendingList" class="qcall-list"></div>
-      <p class="tiny qhelp" style="margin:6px 2px 4px;">손님·사장님이 부른 콜이 실시간으로 올라와요. 새 콜이 오면 소리·진동으로 알려요. <b>현금 콜은 수락 전에 잔액(수수료+보험료)이 있어야 해요.</b><br>취소 페널티: 수락 후 <b>30초 내 오터치 1일 1회 면제</b>(면제건도 오늘/주간 횟수 합산) · 누적 주 3회 → 주의 + 30분 콜 수락 제한 · 하루 3회 또는 주 7회 누적 → <b>7일간 콜 수락 금지</b> + 1개월간 무료 출금 혜택 제외(건당 500원) · <b>손님 노쇼(연락두절)만 무패널티</b>.<br>· <a href="#" onclick="event.preventDefault();setTab('me')" style="color:var(--accent);font-weight:800;">배차 방식 · 자동배차 · 글자 크기 설정</a> · <a href="#" onclick="event.preventDefault();setTab('me')" style="color:var(--accent);font-weight:800;">업무수칙 동의서</a></p>
+      <p class="tiny qhelp" style="margin:6px 2px 4px;">손님·사장님이 부른 콜이 실시간으로 올라와요. 새 콜이 오면 소리·진동으로 알려요. <b>현금 콜은 수락 전에 잔액(수수료+보험료)이 있어야 해요.</b><br>취소 페널티: 수락 후 <b>30초 내 오터치 1일 1회 면제</b>(면제건도 오늘/주간 횟수 합산) · 누적 주 3회 → 주의 + 30분 콜 수락 제한 · 하루 3회 또는 주 7회 누적 → <b>7일간 콜 수락 금지</b> + 1개월간 무료 출금 혜택 제외(1만~10만 원 출금 시 건당 500원) · <b>손님 노쇼(연락두절)만 무패널티</b>.<br>· <a href="#" onclick="event.preventDefault();setTab('me')" style="color:var(--accent);font-weight:800;">자동배차 · 글자 크기 설정</a> · <a href="#" onclick="event.preventDefault();setTab('me')" style="color:var(--accent);font-weight:800;">업무수칙 동의서</a></p>
     </section>
 
     <!-- ===== 탭 2: 배차 (지금 내가 받은 오더) ===== -->
@@ -661,7 +662,7 @@
             <div class="hero-bal" id="drvBal">0원</div>
             <div class="tiny" id="drvBalSub" style="margin-top:4px;"></div>
             <div class="v61-deposit-row"><span>💳 예치금 잔액 <b id="v61DepositBal">0원</b></span><button type="button" class="btn btn-primary btn-sm" id="btnTopupOpen" onclick="openTopupOverlay()">💳 예치금 충전</button></div>
-            <div class="note-box sched" style="margin-bottom:0; margin-top:10px;">⏰ <b>새벽 5시 이전 신청 → 당일 오전 9시 일괄 입금</b><br><span class="tiny">5시 이후 신청은 다음 날 오전 9시 입금 · 3만 원 이상 · 하루 1회 출금 수수료 무료 (2회차부터 500원 차감)</span></div>
+            <div class="note-box sched" style="margin-bottom:0; margin-top:10px;">⏰ <b>새벽 5시 이전 신청 → 당일 오전 9시 일괄 입금</b><br><span class="tiny">5시 이후 신청은 다음 날 오전 9시 입금 · 1만 원 이상 출금 · <b>10만 원 이상 평생 무료(0원)</b> · 1만 원~10만 원 미만 수수료 500원</span></div>
             <button type="button" class="btn btn-green btn-lg" id="btnOpenPayout" style="margin-top:12px;" onclick="openPayout()">💸 즉시 출금 신청하기</button>
           </div>
           <div class="card">
@@ -722,7 +723,7 @@
       <div id="tab-payout" hidden>
         <button type="button" class="btn btn-ghost btn-sm" style="margin-bottom:10px; width:auto;" onclick="closePayout()">← 정산으로</button>
       <div class="card">
-        <div class="card-head"><h3>💸 출금 신청</h3><span class="badge" id="payoutRuleBadge">3만 원 이상</span></div>
+        <div class="card-head"><h3>💸 출금 신청</h3><span class="badge" id="payoutRuleBadge">1만 원 이상 · 10만↑ 무료</span></div>
         <div class="kv"><span class="k">출금 가능 잔액</span><span class="v" id="poBal">0원</span></div>
         <div class="kv"><span class="k">출금 대기 중</span><span class="v" id="poPending">0원</span></div>
         <div class="kv"><span class="k">오늘 출금 횟수</span><span class="v" id="poToday">0회</span></div>
@@ -738,21 +739,21 @@
           <button type="button" class="qamt-chip" onclick="payoutQuick(100000)">+10만</button>
           <button type="button" class="qamt-chip gold" onclick="payoutQuick('max')">최대</button>
         </div>
-        <div class="tiny" id="quickAmtNote" style="margin:6px 0 10px;">빠른 금액 버튼을 누르면 신청 금액이 채워져요 · 베타 1기 하루 1회 무료 출금</div>
+        <div class="tiny" id="quickAmtNote" style="margin:6px 0 10px;">10만 원 이상 평생 무료(0원) · 1만 원~10만 원 미만 수수료 500원 · 새벽 5시 마감 → 오전 9시 일괄 입금</div>
         <button type="button" class="btn btn-green" id="btnPayout">출금 신청하기</button>
         <p class="msg" id="payoutMsg" hidden></p>
         <p class="tiny" style="margin-top:10px;">⏰ <b>새벽 5시 이전 신청 → 당일 오전 9시 일괄 입금</b> · 5시 이후는 익일 09:00 · 사장님과 같은 은행 대량이체 파일로 함께 입금돼요.</p>
         <details class="note-box" style="margin-top:10px;"><summary style="cursor:pointer; font-weight:800;">📋 출금·취소 페널티 기준 보기</summary>
           <div class="tiny" style="margin-top:6px; color:var(--text);">
-            · 기본: 하루 1회 출금 수수료 0원, 2회차부터 건당 500원<br>
+            · 기본: <b>10만 원 이상 출금 수수료 0원(평생 무료)</b>, 1만 원~10만 원 미만 건당 500원 (최소 출금 1만 원)<br>
             · 수락 후 <b>30초 이내 오터치</b>: 1일 1회 페널티 면제 (단, 면제건도 하루/주간 취소 횟수 합산에 포함)<br>
             · 누적 <b>주 3회</b> 단순 취소: 주의 + <b>30분간</b> 콜 수락 제한<br>
-            · (면제건 포함) <b>하루 3회 또는 주 7회</b> 누적: <b>7일(1주)간 콜 수락 금지</b> + <b>1개월간 무료 출금(하루 1회 0원) 혜택 제외 — 출금 시마다 건당 500원</b><br>
+            · (면제건 포함) <b>하루 3회 또는 주 7회</b> 누적: <b>7일(1주)간 콜 수락 금지</b> + <b>1개월간 무료 출금 혜택 제외 — 1만~10만 원 출금 시 건당 500원(10만 원 이상은 평생 무료)</b><br>
             · 정당 사유(손님 연락 두절·노쇼 / 만취·차량 문제 / 무단 경유·요금 실랑이)는 페널티 없음<br>
             · 손님 취소 수수료: 배정 전·배정 후 5분 내 무료 · 5분 후 3,000원 (배정 후 5분 경과 취소·노쇼 주간 3회 시 24시간 호출 제한)<br>
-            · 안전: 전동킥보드·외발휠 등 이동수단 적재 및 동승 불가 (차량에는 사람만 탑승) · 고객이 ‘킥보드·외발휠 없는 기사님’을 요청한 콜은 카드에 표시돼요<br>
-            · 🧪 베타테스터 1기: 기간 내 실운행 10콜 달성 시 <b>평생 출금 수수료 무료</b> (단, 잦은 취소 페널티 기간 제외)<br>
-            · 🛵 내 이동수단 설정(도보·대중교통 / 전동킥보드·외발휠)은 콜 카드와 고객 요청에 표시돼요
+            · 안전: 전동킥보드·외발휠 등 이동수단 적재 및 동승 불가 (차량에는 사람만 탑승)<br>
+            · 🧪 베타테스터 1기: 기간 내 실운행 10콜 달성 시 <b>평생 출금 수수료 무료</b> — 10만 원 이상 출금은 전 기사님 평생 무료(0원)<br>
+            · 🛵 이동수단은 하루 첫 입장 시 5종(외발휠·전동킥보드·2인 1조 픽업·대중교통·도보) 중 선택하며, 고객의 ‘킥보드 싫어요·외발휠 싫어요’ 요청 콜은 해당 기사님께 보이지 않아요
           </div>
         </details>
       </div>
@@ -796,25 +797,12 @@
       <div class="beta-progress"><div class="beta-bar" id="betaGaugeBar"></div></div>
       <div class="beta-note" id="betaGaugeNote">기간 내 실운행 10콜을 완료하면 <b>평생 출금 수수료 무료</b>! (단, 잦은 취소 페널티 기간에는 제외)</div>
       <div class="beta-note" style="margin-top:6px;">🙏 시범 운영 초기라 콜이 적거나 오류가 있을 수 있어요. 불편한 점은 <b>📝 건의함</b>으로 비공개 접수해 주시면 바로 고치겠습니다.</div>
-      <div class="mobility-box">
-        <div class="beta-note">🛵 내 이동수단 <span id="mobilityNow" style="color:var(--mint); font-weight:800;">도보·대중교통</span> · 콜 카드에 표시돼요</div>
-        <div class="mobility-seg" id="mobilitySeg">
-          <button type="button" data-mob="walk" class="on" onclick="setMobility('walk')">🚶 도보·대중교통</button>
-          <button type="button" data-mob="kickboard" onclick="setMobility('kickboard')">🛴 전동킥보드·외발휠</button>
-        </div>
-      </div>
     </div>
 
       <!-- v60: 배차 · 운행 설정 (원터치/투터치 · TTS · 글자 크기 · 자동배차 대기 + 희망 도착지) -->
       <div class="card" id="driveSettingCard">
         <div class="card-head"><h3>⚙️ 배차 · 운행 설정</h3></div>
-        <div class="pen-line"><span>🚕 배차 방식</span>
-          <div class="mini-seg" id="dispatchModeSeg">
-            <button type="button" data-mode="one" class="on" onclick="chooseDispatchMode('one')">원터치</button>
-            <button type="button" data-mode="two" onclick="chooseDispatchMode('two')">투터치</button>
-          </div>
-        </div>
-        <div class="tiny" id="dispatchModeNote" style="margin:2px 0 8px;">원터치: 카드를 누르면 바로 배차돼요 · 투터치: 상세 확인 창에서 10초 안에 [이 오더 배차하기]를 눌러요.</div>
+        <div class="tiny" style="margin:2px 0 8px;line-height:1.5;">🚕 <b>배차 방식</b> · 조회창에서 콜을 누르면 <b>10초 선점</b> 뒤 상세 확인 창이 열려요. 10초 안에 [수락] 또는 [취소](무페널티), 10초가 지나면 자동으로 수락돼요.</div>
 
         <div class="pen-line"><span>🔊 오더 음성 안내 (TTS)</span><button type="button" class="btn btn-ghost btn-sm" id="btnTts" onclick="toggleTts()">ON</button></div>
         <div class="pen-line"><span>🔠 글자 크기</span><span class="tiny" id="fontSizeLabel">보통</span></div>
@@ -846,7 +834,7 @@
         </div>
         <div class="pen-line"><span>🚫 콜 수락 제한 해제 일시</span><b id="penAcceptUntil">제한 없음</b></div>
         <div class="pen-line"><span>💸 무료 출금 혜택 복구 일시</span><b id="penFreeUntil">제한 없음</b></div>
-        <div class="tiny" style="margin-top:8px; line-height:1.6;">· 30초 이내 오터치: 하루 1회 페널티 면제(면제건도 오늘/주간 횟수에 포함)<br>· 누적 주 3회 단순 취소 → 주의 + 30분 콜 수락 제한<br>· (면제건 포함) 하루 3회 또는 주 7회 누적 → 7일간 콜 수락 금지 + 1개월간 무료 출금 혜택 제외(출금 건당 500원)<br>· <b style="color:var(--green);">손님 노쇼(연락두절)만 무패널티</b> — 운행 전 콜 카드의 [🚫 손님 노쇼(연락두절)] 버튼으로 1탭 신고</div>
+        <div class="tiny" style="margin-top:8px; line-height:1.6;">· 30초 이내 오터치: 하루 1회 페널티 면제(면제건도 오늘/주간 횟수에 포함)<br>· 누적 주 3회 단순 취소 → 주의 + 30분 콜 수락 제한<br>· (면제건 포함) 하루 3회 또는 주 7회 누적 → 7일간 콜 수락 금지 + 1개월간 무료 출금 혜택 제외(1만~10만 원 출금 시 건당 500원)<br>· <b style="color:var(--green);">손님 노쇼(연락두절)만 무패널티</b> — 운행 전 콜 카드의 [↩️ 취소하기]에서 <b>손님 연락두절</b>을 골라 상황실에 접수</div>
       </div>
 
       <div class="card">
@@ -872,8 +860,8 @@
       <div class="card">
         <div class="card-head"><h3>👤 기사님 정보</h3></div>
         <div class="kv"><span class="k">이름 / 전화</span><span class="v" id="meNamePhone">-</span></div>
-        <div class="kv"><span class="k">내 이동수단</span><span class="v" id="meMobility">-</span></div>
-        <div class="kv"><span class="k">앱 버전</span><span class="v">v61</span></div>
+        <div class="kv"><span class="k">이동수단 설정</span><span class="v"><button type="button" class="btn btn-ghost btn-sm" id="v62MobChangeBtn" onclick="v62OpenMobilityPicker()" style="width:auto;padding:6px 10px;">오늘 이동수단 다시 선택</button></span></div>
+        <div class="kv"><span class="k">앱 버전</span><span class="v">v62</span></div>
         <div class="spacer"></div>
         <button type="button" class="btn btn-danger" id="btnEndShift" onclick="endShift()">🔚 업무종료 (로그아웃 · 상태 초기화)</button>
       </div>
@@ -888,19 +876,20 @@
   <button type="button" class="dd-cell dd-btn" onclick="setTab('calls')"><span class="dd-k">대기 · 우선</span><b class="dd-v" id="dockCountTxt">0 · 우선 0</b></button>
 </div>
 
-<!-- MODAL v60: 투터치 배차 상세 확인 (10초 카운트다운 · 취소) -->
+<!-- MODAL v62: 10초 선점 요약 상세 (수락 / 취소 / 10초 후 자동 수락) -->
 <div class="overlay" id="callDetailOverlay" onclick="if(event.target===this) closeCallDetail()">
   <div class="sheet">
     <div class="cd-top">
-      <span class="badge pending" id="cdBadge">대기 오더</span>
+      <span class="badge pending" id="cdBadge">10초 선점 · 확인 중</span>
       <span class="cd-timer">⏳ <b id="cdCountdown">10</b>초</span>
     </div>
     <h3 id="cdTitle">🚕 이 오더를 받으시겠어요?</h3>
-    <p class="s-sub" id="cdSub">10초 안에 [이 오더 배차하기]를 누르면 배차돼요 · 시간이 지나면 자동으로 닫혀요</p>
+    <p class="s-sub" id="cdSub">10초 안에 [수락]을 누르거나 10초가 지나면 자동으로 수락(배차)돼요 · [취소]는 무페널티로 돌아가요</p>
     <div class="cd-grid" id="cdGrid"></div>
     <div class="cd-bar"><i id="cdBarFill"></i></div>
-    <button type="button" class="btn btn-primary btn-lg" id="detailAcceptBtn" onclick="confirmCallDetail()">✅ 이 오더 배차하기</button>
-    <button type="button" class="btn btn-ghost" style="margin-top:8px;" id="detailCancelBtn" onclick="closeCallDetail()">취소</button>
+    <button type="button" class="btn btn-primary btn-lg" id="detailAcceptBtn" onclick="confirmCallDetail()">✅ 수락 (10초 후 자동 수락)</button>
+    <button type="button" class="btn btn-ghost" style="margin-top:8px;" id="detailCancelBtn" onclick="closeCallDetail()">↩️ 취소 (무페널티)</button>
+    <div class="v62-cd-warn">10초 동안 다른 기사님 화면에서는 이 오더가 숨겨져요 · [취소]하면 페널티 없이 다시 보여요</div>
   </div>
 </div>
 
@@ -1425,7 +1414,7 @@ function renderPenaltyCard() {
     else { badge.textContent = '정상'; badge.className = 'badge green'; }
   }
   const mn = $('meNamePhone'); if (mn && D) mn.textContent = (D.name || '-') + ' · ' + (D.phone || '-');
-  const mm = $('meMobility'); if (mm) mm.textContent = mobilityLabel(mobilityType());
+  const mm = $('meMobility'); if (mm) mm.textContent = v62MobLabel(mobilityType());
 }
 function openSos(callId) {
   if (!D) return;
@@ -1719,7 +1708,7 @@ function renderSosGuide(reason) {
   if (!g) { body.innerHTML = '상황을 고르면 지금 바로 할 일을 단계별로 안내해 드려요.'; acts.innerHTML = ''; const tr0 = $('sosTimerRow'); if (tr0 && tr0.classList) tr0.classList.remove('show'); return; }
   body.innerHTML = '<ol>' + g.steps.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ol>';
   const c = currentSosCall();
-  const custPhone = normPhone(c && c.customer_phone);
+  const custPhone = normPhone(c && c.safe_no);
   let html = '';
   if (g.actions.indexOf('callCustomer') >= 0 && custPhone) html += '<a class="btn btn-ghost btn-sm" href="tel:' + esc(custPhone) + '">📞 손님께 전화</a>';
   if (g.actions.indexOf('timer') >= 0) { const tsec = g.timer || 180; html += '<button type="button" class="btn btn-ghost btn-sm" id="sosTimerStartBtn" onclick="sosTimerStart(' + tsec + ')">⏱ ' + (tsec >= 60 ? Math.round(tsec / 60) + '분' : tsec + '초') + ' 타이머 시작</button>'; }
@@ -1799,10 +1788,10 @@ function buildEvidencePackage(c, gps) {
     lines.push('· 요금/결제: ' + won(c.fare) + ' · ' + payLabel(c.pay_method) + ' · ' + callerLabel(c.caller_type));
     lines.push('· 접수/수락 시각: ' + fmtKst(c.requested_at || c.accepted_at) + ' / ' + fmtKst(c.accepted_at || c.requested_at));
     if (c.shop_name) lines.push('· 가게: ' + c.shop_name + (c.shop_id ? ' (' + c.shop_id + ')' : ''));
-    if (c.customer_phone) lines.push('· 손님 연락처: ' + c.customer_phone);
+    if (c.safe_no) lines.push('· 손님 안심번호(050): ' + c.safe_no);
   }
   lines.push('· 기사: ' + ((D && D.name) || '-') + ' · ' + ((D && D.phone) || '-'));
-  lines.push('· 내 이동수단: ' + mobilityLabel(mobilityType()));
+  lines.push('· 내 이동수단: ' + v62MobLabel(mobilityType()));
   lines.push('· GPS 좌표: ' + (gps ? (Number(gps.lat).toFixed(6) + ', ' + Number(gps.lon).toFixed(6) + (gps.acc ? ' (±' + Math.round(gps.acc) + 'm)' : '') + ' · ' + gps.at) : '확인 중 — 휴대폰 위치 권한 필요'));
   lines.push('· 증빙: 사진 ' + SOS_EVIDENCE.photos.length + '장' + (SOS_EVIDENCE.timerDone ? ' · ' + SOS_EVIDENCE.timerDone : ''));
   return lines.join('\n');
@@ -2350,7 +2339,7 @@ function callRowHtml(c) {
       '<div class="qc-dist"><b data-dist>' + esc(kmTxt) + '</b><span>km</span></div>' +
       '<div class="qc-mid">' +
         '<div class="qc-line">' + payTag + '<span class="qc-from">' + esc(c.from_addr || '가게') + '</span><i class="qc-arrow">→</i><b class="qc-to">' + esc(c.to_addr || '도착지') + '</b></div>' +
-        '<div class="qc-sub">' + boostTag + newTag + memoTag + (shopName ? '<span class="qc-shop">🏪 ' + esc(shopName) + '</span>' : '') + '<span class="qc-time">' + esc(fmtKst(c.requested_at)) + '</span><span class="mob-badge">' + mobilityLabel(mobilityType()) + '</span>' + noKick + '</div>' +
+        '<div class="qc-sub">' + boostTag + newTag + memoTag + (shopName ? '<span class="qc-shop">🏪 ' + esc(shopName) + '</span>' : '') + '<span class="qc-time">' + esc(fmtKst(c.requested_at)) + '</span><span class="mob-badge">' + v62MobLabel(mobilityType()) + '</span>' + noKick + '</div>' +
       '</div>' +
       '<div class="qc-right">' +
         '<div class="qc-fare">' + esc(fareShort(c.fare)) + '</div>' +
@@ -2441,7 +2430,7 @@ function clearStage(callId) { setStage(callId, null); }
 
 function myCallCard(c) {
   const stage = callStage(c);
-  const phone = normPhone(c.customer_phone);
+  const phone = normPhone(c.safe_no);
   const smsBody = encodeURIComponent('손님, 왔다대리 기사입니다. 예약하신 출발지에 도착했습니다. 나와 주세요.');
   const telBtn = phone
     ? `<a class="btn btn-ghost btn-sm step-sub-btn" data-tel="${esc(c.id)}" href="tel:${esc(phone)}">📞 손님 전화</a>`
@@ -2459,8 +2448,8 @@ function myCallCard(c) {
       </div>
       <div class="call-summary">${summaryLineHtml(c)}</div>${v61ExtraRowHtml(c)}
       <div class="call-route">🧍 ${esc(c.from_addr || '가게')} <span style="color:var(--muted);">→</span> <span class="to">${esc(c.to_addr || '도착지')}</span></div>
-      <div class="call-meta">${esc(c.caller_type === 'proxy' ? '사장님 대신호출' : callerLabel(c.caller_type))}${c.customer_phone ? ' · 손님 연락처 ' + esc(c.customer_phone) : ''}</div>
-      <div class="call-meta" style="margin-top:5px; display:flex; gap:6px; flex-wrap:wrap;"><span class="mob-badge">${mobilityLabel(mobilityType())}</span>${noKick}</div>
+      <div class="call-meta">${esc(c.caller_type === 'proxy' ? '사장님 대신호출' : callerLabel(c.caller_type))}${c.safe_no ? ' · 안심번호 ' + esc(c.safe_no) : ''}</div>
+      <div class="call-meta" style="margin-top:5px; display:flex; gap:6px; flex-wrap:wrap;"><span class="mob-badge">${v62MobLabel(mobilityType())}</span>${noKick}</div>
       <div class="spacer"></div>
       <div class="step-label">2단계 · 목적지로 운행 중</div>
       <div class="call-actions">
@@ -2478,8 +2467,8 @@ function myCallCard(c) {
       </div>
       <div class="call-summary">${summaryLineHtml(c)}</div>${v61ExtraRowHtml(c)}
       <div class="call-route">🧍 ${esc(c.from_addr || '가게')} <span style="color:var(--muted);">→</span> <span class="to">${esc(c.to_addr || '도착지')}</span></div>
-      <div class="call-meta">${esc(c.caller_type === 'proxy' ? '사장님 대신호출' : callerLabel(c.caller_type))}${c.customer_phone ? ' · 손님 연락처 ' + esc(c.customer_phone) : ''}</div>
-      <div class="call-meta" style="margin-top:5px; display:flex; gap:6px; flex-wrap:wrap;"><span class="mob-badge">${mobilityLabel(mobilityType())}</span>${noKick}</div>
+      <div class="call-meta">${esc(c.caller_type === 'proxy' ? '사장님 대신호출' : callerLabel(c.caller_type))}${c.safe_no ? ' · 안심번호 ' + esc(c.safe_no) : ''}</div>
+      <div class="call-meta" style="margin-top:5px; display:flex; gap:6px; flex-wrap:wrap;"><span class="mob-badge">${v62MobLabel(mobilityType())}</span>${noKick}</div>
       <div class="spacer"></div>
       <div class="step-label">1단계 · 손님 계신 곳으로 이동</div>
       <div class="call-actions">
@@ -2790,9 +2779,9 @@ async function toggleWakeLock() {
 
 /* --- v59: 푸터 · 이용약관 / 개인정보처리방침 / 고객센터 --- */
 const LEGAL_TEXT = {
-  terms: { title: '📜 이용약관', body: '왔다대리 이용약관 (요약)\n\n제1조(목적) 왔다대리(\"회사\")가 제공하는 매장 QR 기반 대리운전 호출 중개 서비스의 이용 조건과 절차를 정합니다.\n\n제2조(서비스 성격) 회사는 손님의 호출을 기사님(또는 발주사)에게 전달하고 배차 결과를 안내하는 중개 업무를 합니다. 실제 운행·요금 징수·사고 처리는 운행을 맡은 대리기사 및 관련 법령에 따릅니다.\n\n제3조(기사님 수수료·정산) 총 수수료 20% · 건당 보험료 별도(기사님 부담). 현금 콜은 수락 전 잔액(수수료+보험료)이 있어야 합니다. 출금은 3만 원 이상 · 하루 1회 무료(2회차부터 건당 500원), 새벽 05:00 마감 후 오전 09:00 일괄 입금.\n\n제4조(기사님 취소 페널티) 수락 후 30초 이내 오터치 1일 1회 면제(면제건도 횟수 합산). 단순 취소 주 3회 → 주의 + 30분 콜 수락 제한. (면제건 포함) 하루 3회 또는 주 7회 누적 → 7일간 콜 수락 금지 + 1개월간 무료 출금 혜택 제외(건당 500원). 손님 노쇼(연락두절)만 무패널티.\n\n제5조(베타테스터 1기) 2027-01-31 전 가입 기사님 평생 월 이용료 0원, 기간 내 실운행 10콜 달성 시 평생 출금 수수료 무료(페널티 기간 제외).\n\n※ 정식 게시 전 사업자 정보(상호·대표자·사업자등록번호·주소·연락처)를 반영하며, 세부 조항은 별도 게시된 전문을 따릅니다.' },
+  terms: { title: '📜 이용약관', body: '왔다대리 이용약관 (요약)\n\n제1조(목적) 왔다대리(\"회사\")가 제공하는 매장 QR 기반 대리운전 호출 중개 서비스의 이용 조건과 절차를 정합니다.\n\n제2조(서비스 성격) 회사는 손님의 호출을 기사님(또는 발주사)에게 전달하고 배차 결과를 안내하는 중개 업무를 합니다. 실제 운행·요금 징수·사고 처리는 운행을 맡은 대리기사 및 관련 법령에 따릅니다.\n\n제3조(기사님 수수료·정산) 총 수수료 20% · 건당 보험료 별도(기사님 부담). 현금 콜은 수락 전 잔액(수수료+보험료)이 있어야 합니다. "출금은 1만 원 이상 · 10만 원 이상 평생 무료(0원) · 1만 원~10만 원 미만 건당 500원, 새벽 05:00 마감 후 오전 09:00 일괄 입금.\n\n제4조(기사님 취소 페널티) 수락 후 30초 이내 오터치 1일 1회 면제(면제건도 횟수 합산). 단순 취소 주 3회 → 주의 + 30분 콜 수락 제한. (면제건 포함) 하루 3회 또는 주 7회 누적 → 7일간 콜 수락 금지 + 1개월간 무료 출금 혜택 제외(건당 500원). 손님 노쇼(연락두절)만 무패널티.\n\n제5조(베타테스터 1기) 2027-01-31 전 가입 기사님 평생 월 이용료 0원, 기간 내 실운행 10콜 달성 시 평생 출금 수수료 무료(페널티 기간 제외).\n\n※ 정식 게시 전 사업자 정보(상호·대표자·사업자등록번호·주소·연락처)를 반영하며, 세부 조항은 별도 게시된 전문을 따릅니다.' },
   privacy: { title: '🔒 개인정보처리방침', body: '왔다대리 개인정보처리방침 (요약)\n\n1. 수집 항목\n· 기사님 가입: 이름, 휴대폰 번호, 정산 입금 계좌(은행·계좌번호·예금주), 이동수단 설정\n· 운행: 배차·운행 기록, 위치 정보(GPS), 정산·출금 기록\n· 자동 수집: 기기 정보, 접속 기록, 오류 로그\n\n2. 이용 목적\n대리운전 배차·운행 안내, 요금 정산·출금, 사고·분쟁 대응, 서비스 안정성 및 부정 이용 방지.\n\n3. 제3자 제공·처리 위탁\n손님의 호출 전달에 필요한 범위에서 출발지·도착지·연락처를 기사님(또는 발주사)에게 제공합니다. 결제대행사(PG), 주소검색·지도(카카오), 음성인식(STT), 통신사(안심번호)에 서비스 제공에 필요한 범위에서 처리 위탁할 수 있습니다.\n\n4. 보유·이용 기간\n기사님 정보는 탈퇴·업무종료 시까지, 정산·출금 기록은 5년(전자상거래법 등 거래 기록 보존), 위치 정보는 호출 중에만 사용합니다.\n\n5. 안전성 확보\n접근 권한 최소화, 비밀번호·인증 정보 암호화, 접속 기록 보관.\n\n6. 문의\n고객센터(아래 고객센터 안내) 또는 앱 [📝 건의함]으로 접수해 주세요.' },
-  support: { title: '☎️ 고객센터', body: '왔다대리 기사님 고객센터\n\n· 운영 시간: 베타테스트 1기 시범 운영 중 (상황 발생 시 순차 대응)\n· 앱 문의: [내 정보] → [📝 건의함] (비공개 접수)\n· 긴급 상황: 콜 카드의 [📞 AI 상황실 · 긴급 신고] → 112 긴급 신고(증거 패키지 자동 생성)\n\n자주 묻는 질문\n· 새 콜 알림이 안 울려요: [대기 콜] 탭에서 출근 중 · 알림음/진동 ON · 홈 화면 추가를 확인해 주세요.\n· 카톡/전화 다녀왔을 때: 앱으로 돌아오면 0.5초 안에 새 콜을 다시 확인하고 알림을 울려요.\n· 현금 콜 수락이 안 돼요: 잔액(수수료+보험료)을 먼저 채워 주세요.\n· 출금: 3만 원 이상 · 하루 1회 무료 · 새벽 05:00 마감 → 오전 09:00 일괄 입금.\n\n※ 베타테스트 1기 시범 운영 중이라 일부 기능·응대가 지연될 수 있어요. 양해 부탁드려요!' }
+  support: { title: '☎️ 고객센터', body: '왔다대리 기사님 고객센터\n\n· 운영 시간: 베타테스트 1기 시범 운영 중 (상황 발생 시 순차 대응)\n· 앱 문의: [내 정보] → [📝 건의함] (비공개 접수)\n· 긴급 상황: 콜 카드의 [📞 AI 상황실 · 긴급 신고] → 112 긴급 신고(증거 패키지 자동 생성)\n\n자주 묻는 질문\n· 새 콜 알림이 안 울려요: [대기 콜] 탭에서 출근 중 · 알림음/진동 ON · 홈 화면 추가를 확인해 주세요.\n· 카톡/전화 다녀왔을 때: 앱으로 돌아오면 0.5초 안에 새 콜을 다시 확인하고 알림을 울려요.\n· 현금 콜 수락이 안 돼요: 잔액(수수료+보험료)을 먼저 채워 주세요.\n· 출금: 1만 원 이상 · 10만 원 이상 평생 무료(0원) · 1만 원~10만 원 미만 수수료 500원 · 새벽 05:00 마감 → 오전 09:00 일괄 입금.\n\n※ 베타테스트 1기 시범 운영 중이라 일부 기능·응대가 지연될 수 있어요. 양해 부탁드려요!' }
 };
 function openLegal(kind) {
   const d = LEGAL_TEXT[kind] || LEGAL_TEXT.terms;
@@ -2907,7 +2896,7 @@ function renderCallDetail() {
     rows.push(['결제', payLabel(c.pay_method) + ' · ' + callerLabel(c.caller_type)]);
     rows.push(['내 위치에서', fmtKm(km) + (opDistance(c) != null ? ' · 운행 ' + opDistance(c).toFixed(1).replace(/\.0$/, '') + 'km' : '')]);
     rows.push(['실수령 예상', won(net)]);
-    rows.push(['손님 연락처', c.customer_phone || '번호 없음']);
+    rows.push(['안심번호(050)', c.safe_no ? formatSafeNoV62(c.safe_no) : '050 안심번호 연결 예정(사업자·API 연동 후)']);
     if (c.no_kickboard) rows.push(['요청', '🛴 킥보드·외발휠 없는 기사님 요청']);
     grid.innerHTML = rows.map(function (r) { return '<div class="cd-row"><span class="k">' + esc(r[0]) + '</span><b class="v">' + esc(r[1]) + '</b></div>'; }).join('');
   }
@@ -3688,6 +3677,54 @@ boot();
   </div>
 </div>
 
+
+<!-- MODAL v62: 오늘의 이동수단 5종 필수 선택 (매일 05:00 KST 초기화) -->
+<div class="overlay" id="v62MobilityOverlay" style="z-index:95" onclick="if(event.target===this) v62CloseMobilityOverlay()">
+  <div class="sheet">
+    <h3 id="v62MobTitle">🛵 오늘 이동수단을 골라 주세요</h3>
+    <p class="s-sub" id="v62MobSub">하루 첫 입장 시 5종 중 1개를 반드시 선택해야 콜을 받을 수 있어요 · 매일 새벽 05:00에 초기화돼요.</p>
+    <div class="v62-mob-grid" id="v62MobGrid"></div>
+    <div class="tiny" style="line-height:1.55;margin-bottom:8px;">· 외발휠·전동킥보드 → 1단계 길안내가 <b>도보 길찾기</b> · 대중교통 → <b>대중교통 길찾기</b> · 2인 1조 픽업 → <b>자동차 내비</b><br>· 2단계(목적지) 길안내는 항상 자동차 내비로 열려요.</div>
+    <button type="button" class="btn btn-ghost" id="v62MobClose" onclick="v62CloseMobilityOverlay()">닫기</button>
+  </div>
+</div>
+
+<!-- MODAL v62: 취소하기 1개 통합 (6대 사유 + 긴급상황) -->
+<div class="overlay" id="v62CancelOverlay" style="z-index:70" onclick="if(event.target===this) closeCancelSheet()">
+  <div class="sheet">
+    <h3>↩️ 취소하기</h3>
+    <p class="s-sub" id="v62CancelCallInfo">진행 중인 콜 정보가 여기에 표시돼요.</p>
+    <div class="v62-cancel-reasons" id="v62CancelReasons"></div>
+    <div id="v62CancelMemoWrap" style="display:none;">
+      <div class="field" style="margin-bottom:8px;"><label for="v62CancelMemo">상황실에 전할 메모 (선택)</label><input class="input" id="v62CancelMemo" placeholder="예: 손님 3번 전화 안 받음 / 3층 호프집 앞" /></div>
+    </div>
+    <div class="sos-note" id="v62CancelNote" style="margin:4px 0 10px;">사유를 고르면 처리 방법과 페널티 안내가 여기에 표시돼요.</div>
+    <button type="button" class="btn btn-primary" id="v62CancelSubmit" onclick="v62SubmitCancel()" disabled>사유를 선택해 주세요</button>
+    <button type="button" class="btn btn-ghost" style="margin-top:8px;" onclick="closeCancelSheet()">닫기</button>
+  </div>
+</div>
+
+<!-- MODAL v62: 취소현황 상세 -->
+<div class="overlay" id="v62CancelDetailOverlay" style="z-index:65" onclick="if(event.target===this) closeCancelDetail()">
+  <div class="sheet">
+    <h3>🚦 오늘 · 주간 취소현황</h3>
+    <div id="v62CancelDetailBody"></div>
+    <button type="button" class="btn btn-ghost" onclick="closeCancelDetail()">닫기</button>
+  </div>
+</div>
+
+<!-- MODAL v62: [고객 만났어요] 현장 수금 · 9시 입금 안내 -->
+<div class="overlay" id="v62MeetOverlay" style="z-index:72" onclick="if(event.target===this) closeMeetOverlay()">
+  <div class="sheet">
+    <h3>🤝 고객 만났어요 · 운행 시작</h3>
+    <p class="s-sub">운행 시작 전에 <b>현장 수금</b>과 <b>입금 예정 금액</b>을 꼭 확인해 주세요.</p>
+    <div class="v62-meet-hero" id="v62MeetHero"></div>
+    <div class="v62-meet-card" id="v62MeetCard"></div>
+    <button type="button" class="btn btn-green btn-lg" onclick="v62MeetConfirm()">✅ 확인 · 운행 시작</button>
+    <button type="button" class="btn btn-ghost" style="margin-top:8px;" onclick="closeMeetOverlay()">닫기</button>
+  </div>
+</div>
+
 <style id="v61-style">
 /* ================= 왔다대리 v61 · 기사님 (보험 3종 분리 · 명세표 · 기간/합계 · 대리보험 인증 · 예치금 충전 · 현장 추가요금) ================= */
 .v61-ins-banner { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; padding: 10px 12px; border-radius: 14px; background: rgba(245, 200, 76, 0.10); border: 1px solid rgba(245, 200, 76, 0.45); font-size: 12.5px; font-weight: 800; color: #ffe6a3; line-height: 1.45; }
@@ -4204,6 +4241,1021 @@ async function submitExtraRequest() {
 /* ---------- v61 초기 렌더 연결 ---------- */
 (function v61DriverInit() {
   try { v61RenderInsuranceUI(); } catch (e) {}
+})();
+
+</script>
+
+<style id="v62-style">
+/* ================= 왔다대리 v62 · 기사님 (2줄 4칸 초압축 카드 · 10초 선점 · 취소현황 배너 · 매일 5종 이동수단 · 스틱/경유 · 050 안심번호 · 출금 수수료 개편) ================= */
+.v62-cancel-banner { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; margin: 0 0 8px; padding: 8px 12px; border-radius: 12px; font-size: 12.5px; font-weight: 900; cursor: pointer; border: 1px solid transparent; line-height: 1.2; text-align: left; }
+.v62-cancel-banner .v62-cb-l { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.v62-cancel-banner .v62-cb-dot { width: 10px; height: 10px; border-radius: 50%; flex: 0 0 auto; }
+.v62-cancel-banner .v62-cb-r { flex: 0 0 auto; font-size: 11px; font-weight: 800; opacity: 0.85; }
+.v62-cancel-banner.green { background: rgba(74, 222, 156, 0.10); border-color: rgba(74, 222, 156, 0.45); color: #b6f7d9; }
+.v62-cancel-banner.green .v62-cb-dot { background: #4ade9c; box-shadow: 0 0 8px #4ade9c; }
+.v62-cancel-banner.yellow { background: rgba(245, 200, 76, 0.12); border-color: rgba(245, 200, 76, 0.55); color: #ffe6a3; }
+.v62-cancel-banner.yellow .v62-cb-dot { background: #f5c84c; box-shadow: 0 0 8px #f5c84c; }
+.v62-cancel-banner.red { background: rgba(255, 107, 107, 0.13); border-color: rgba(255, 107, 107, 0.6); color: #ffc2c2; }
+.v62-cancel-banner.red .v62-cb-dot { background: #ff6b6b; box-shadow: 0 0 8px #ff6b6b; }
+
+/* --- 조회창 오더 카드: 2줄 고정 · 4칸(거리/결제 | 경·스틱 | 출발/도착 | 요금/실수령) --- */
+.qcall.v62-qcall { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; align-items: center; column-gap: 7px; row-gap: 0; padding: 8px 30px 8px 9px; gap: 0 7px; min-height: 0; }
+.v62-left { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 3px; min-width: 36px; line-height: 1; }
+.v62-km { font-size: 16px; font-weight: 900; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; color: var(--text); white-space: nowrap; }
+.v62-km small { font-size: 9px; font-weight: 800; color: var(--muted); margin-left: 1px; }
+.v62-pay { display: inline-flex; align-items: center; padding: 1px 5px; border-radius: 6px; font-size: 9.5px; font-weight: 900; line-height: 1.35; }
+.v62-pay.cash { background: rgba(74, 222, 156, 0.18); color: var(--green); }
+.v62-pay.card { background: rgba(111, 182, 255, 0.20); color: var(--blue); }
+.v62-opts { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; }
+.v62-opts.empty { width: 0; overflow: hidden; }
+.v62-stopdot { display: grid; place-items: center; width: 27px; height: 27px; border-radius: 50%; font-size: 13px; font-weight: 900; background: linear-gradient(135deg, #22d3ee, #0ea5e9); color: #04222c; border: 1px solid rgba(94, 234, 212, 0.75); line-height: 1; }
+.v62-stickbadge { writing-mode: vertical-rl; text-orientation: upright; display: inline-flex; align-items: center; justify-content: center; padding: 3px 2px; border-radius: 6px; font-size: 9.5px; font-weight: 900; letter-spacing: 0; line-height: 1; background: rgba(245, 200, 76, 0.18); color: var(--accent); border: 1px solid rgba(245, 200, 76, 0.55); }
+.v62-mid { min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 2px; }
+.v62-l1, .v62-l2 { display: flex; align-items: center; gap: 3px; white-space: nowrap; overflow: hidden; line-height: 1.25; min-width: 0; }
+.v62-l1 { font-size: 13.5px; font-weight: 800; color: #cfd5df; }
+.v62-l2 { font-size: 13px; font-weight: 900; color: var(--accent); }
+.v62-l2 .arrow { font-style: normal; color: #5e6676; font-size: 10px; flex: 0 0 auto; }
+.v62-l1 .tag { flex: 0 0 auto; font-size: 9.5px; font-weight: 900; padding: 0 4px; border-radius: 5px; line-height: 1.45; }
+.v62-l1 .tag.new { background: rgba(245, 200, 76, 0.22); color: var(--accent); }
+.v62-l1 .tag.boost { background: rgba(245, 200, 76, 0.92); color: #191500; }
+.v62-l1 .tag.memo { background: rgba(111, 182, 255, 0.22); color: #cfe4ff; }
+.v62-l1 .txt, .v62-l2 .txt { overflow: hidden; text-overflow: ellipsis; min-width: 0; white-space: nowrap; }
+.v62-right { display: flex; flex-direction: column; align-items: flex-end; justify-content: center; gap: 1px; min-width: 48px; white-space: nowrap; line-height: 1.1; }
+.v62-fare { font-size: 18px; font-weight: 900; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; color: var(--text); }
+.qcall.is-priority .v62-fare { color: var(--accent); }
+.v62-net { font-size: 9.5px; font-weight: 700; color: var(--muted); }
+.v62-qcall .qc-hide, .v62-qcall .qc-restore { position: absolute; right: 3px; top: 50%; transform: translateY(-50%); margin: 0; min-height: 26px; padding: 0 4px; font-size: 11px; line-height: 1; }
+.v62-qcall .qc-hide { min-height: 26px; }
+
+/* --- 10초 선점 요약 상세 --- */
+.cd-grid .cd-row .v { white-space: normal; text-align: right; word-break: keep-all; }
+.v62-cd-stops { margin: 6px 0 0; padding: 8px 10px; border-radius: 11px; background: rgba(94, 234, 212, 0.10); border: 1px solid rgba(94, 234, 212, 0.4); font-size: 12px; font-weight: 800; color: #c7fff4; line-height: 1.5; }
+.v62-cd-warn { margin-top: 8px; font-size: 11.5px; color: var(--muted); line-height: 1.5; text-align: center; }
+
+/* --- 내 오더 카드(배차) --- */
+.v62-my-route { margin-top: 8px; padding: 9px 10px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--line); }
+.v62-my-stop { display: flex; align-items: center; gap: 5px; font-size: 13.5px; line-height: 1.35; word-break: keep-all; }
+.v62-my-stop b { font-size: 13.5px; font-weight: 900; }
+.v62-my-addr { margin: 0 0 4px 4px; word-break: keep-all; line-height: 1.4; }
+.v62-my-stops { margin: 4px 0 6px; padding: 6px 8px; border-radius: 9px; background: rgba(94, 234, 212, 0.10); border: 1px solid rgba(94, 234, 212, 0.35); font-size: 12px; font-weight: 800; color: #c7fff4; line-height: 1.45; word-break: keep-all; }
+.v62-stick-note { margin-top: 5px; display: inline-flex; padding: 4px 8px; border-radius: 8px; background: rgba(245, 200, 76, 0.16); border: 1px solid rgba(245, 200, 76, 0.5); color: var(--accent); font-size: 12px; font-weight: 900; }
+.v62-sit-pending { margin-top: 7px; padding: 8px 10px; border-radius: 11px; background: rgba(245, 200, 76, 0.10); border: 1px solid rgba(245, 200, 76, 0.45); font-size: 12px; font-weight: 800; color: #ffe6a3; line-height: 1.45; }
+.v62-emg-btn { margin-top: 6px; border-color: rgba(255, 107, 107, 0.55) !important; color: #ffc2c2 !important; background: rgba(255, 107, 107, 0.08) !important; width: 100%; }
+
+/* --- 이동수단 5종 (매일 05:00 초기화) --- */
+.v62-mob-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0 12px; }
+.v62-mob-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 74px; padding: 12px 8px; border-radius: 14px; border: 1px solid var(--line-2); background: var(--surface-2); color: var(--text); font-size: 13.5px; font-weight: 900; cursor: pointer; }
+.v62-mob-btn .ic { font-size: 22px; line-height: 1; }
+.v62-mob-btn.on { border-color: var(--accent); background: rgba(245, 200, 76, 0.14); color: var(--accent); }
+.v62-mob-btn:last-child:nth-child(odd) { grid-column: 1 / -1; }
+
+/* --- 취소 6대 사유 / 긴급상황 --- */
+.v62-cancel-reasons { display: flex; flex-direction: column; gap: 7px; margin: 8px 0 10px; }
+.v62-cancel-reason { display: flex; align-items: flex-start; gap: 9px; text-align: left; width: 100%; padding: 11px 12px; border-radius: 13px; border: 1px solid var(--line-2); background: var(--surface-2); color: var(--text); cursor: pointer; }
+.v62-cancel-reason .ic { font-size: 19px; flex: 0 0 auto; line-height: 1.2; }
+.v62-cancel-reason .t { font-size: 13.5px; font-weight: 900; line-height: 1.3; }
+.v62-cancel-reason .s { font-size: 11px; color: var(--muted); font-weight: 700; margin-top: 2px; line-height: 1.35; }
+.v62-cancel-reason.simple { border-color: rgba(245, 200, 76, 0.5); background: rgba(245, 200, 76, 0.09); }
+.v62-cancel-reason.emg { border-color: rgba(255, 107, 107, 0.55); background: rgba(255, 107, 107, 0.10); }
+.v62-cancel-reason.emg .t { color: #ffc2c2; }
+.v62-cancel-reason.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+
+/* --- 고객 만났어요: 현장 수금 / 9시 입금 안내 --- */
+.v62-meet-hero { margin: 8px 0 10px; padding: 14px 12px; border-radius: 15px; text-align: center; background: var(--surface-2); border: 1px solid var(--line-2); }
+.v62-meet-hero .k { font-size: 12px; color: var(--muted); font-weight: 800; }
+.v62-meet-hero .big { font-size: 26px; font-weight: 900; letter-spacing: -0.03em; margin-top: 2px; color: var(--accent); }
+.v62-meet-hero .sub { font-size: 12.5px; color: var(--text); font-weight: 800; margin-top: 5px; line-height: 1.45; }
+.v62-meet-card { background: var(--surface-2); border: 1px solid var(--line); border-radius: 13px; padding: 10px 12px; margin: 8px 0; font-size: 12.5px; line-height: 1.65; }
+.v62-meet-card .r { display: flex; justify-content: space-between; gap: 8px; }
+.v62-meet-card .r b { white-space: nowrap; }
+.v62-meet-card .r.net b { color: var(--green); }
+.v62-cancel-detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin: 10px 0; }
+.v62-cd-cell { background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 9px 8px; text-align: center; }
+.v62-cd-cell .k { font-size: 10.5px; color: var(--muted); font-weight: 700; }
+.v62-cd-cell .v { font-size: 14px; font-weight: 900; margin-top: 2px; }
+
+</style>
+<script id="v62-script">
+/* ================= 왔다대리 v62 · 기사님 보강 =================
+   · 조회창 2줄 4칸 초압축 카드 + [읍·면·동] 가게/아파트명
+   · 콜 클릭 → 10초 선점(hold) 요약 상세 + [수락]/[취소] + 10초 자동 수락
+   · 취소현황 1줄 배너(연두/노랑/빨강) · 매일 05:00 초기화 이동수단 5종
+   · 스틱/경유 표시 · 050 안심번호 전용(010 비노출)
+   · [고객 만났어요] 현장 수금·9시 입금 안내 · 취소 6대 사유 + 긴급 상황실/112
+   · 출금 수수료: 10만 원 이상 평생 무료(0원) / 1만~10만 미만 500원
+   · 휴대폰 뒤로가기: 모달 닫기 → 조회 탭 → 종료 확인
+   ================================================================ */
+var _v62Orig = {
+  renderPenaltyBanner: renderPenaltyBanner,
+  estNetFare: estNetFare,
+  onCallRowTap: onCallRowTap,
+  openCallDetail: openCallDetail,
+  confirmCallDetail: confirmCallDetail,
+  closeCallDetail: closeCallDetail,
+  renderCallDetail: renderCallDetail,
+  autoPickCandidate: autoPickCandidate,
+  renderDispatchModeUI: renderDispatchModeUI,
+  chooseDispatchMode: chooseDispatchMode,
+  openNaviFor: openNaviFor,
+  launchNavi: launchNavi,
+  showNavFallback: showNavFallback,
+  retryNaviFromFallback: retryNaviFromFallback,
+  pickNavAndGo: pickNavAndGo,
+  renderPayout: renderPayout,
+  payoutQuick: payoutQuick,
+  submitPayout: submitPayout,
+  enterApp: enterApp
+};
+
+var V62_MOBS = [
+  { key: 'mono', label: '외발휠', ic: '🛴' },
+  { key: 'kickboard', label: '전동킥보드', ic: '🛴' },
+  { key: 'two', label: '2인 1조 픽업', ic: '🚗' },
+  { key: 'transit', label: '대중교통', ic: '🚌' },
+  { key: 'walk', label: '도보', ic: '🚶' }
+];
+var _v62Hold = null;
+var _v62MobMode = 'gate';
+var _v62BackArmed = false;
+var _v62Exiting = false;
+
+/* ---------- 공통 헬퍼 ---------- */
+function v62MobLabel(m) {
+  for (var i = 0; i < V62_MOBS.length; i++) if (V62_MOBS[i].key === m) return V62_MOBS[i].label;
+  if (m === 'mono') return '외발휠';
+  return '도보';
+}
+function v62MobilityDay() {
+  // 매일 05:00 KST 초기화: (KST 현재시각 - 5시간)의 날짜 = UTC+4 날짜
+  try { return new Date(Date.now() + 4 * 3600 * 1000).toISOString().slice(0, 10); } catch (e) { return ''; }
+}
+function v62ExtractEmd(addr) {
+  var t = String(addr || '').replace('🎤 ', '').trim();
+  var m = t.match(/(?:^|\s)([가-힣]{1,6}(?:읍|면|동))(?=\s|$|[0-9])/);
+  if (m) return m[1];
+  m = t.match(/([가-힣]{1,6}(?:읍|면|동))/);
+  return m ? m[1] : '';
+}
+function v62TrimAddr(addr) {
+  var t = String(addr || '').replace('🎤 ', '').trim();
+  var emd = v62ExtractEmd(t);
+  if (emd) { var i = t.indexOf(emd); if (i >= 0) t = t.slice(i + emd.length).trim(); }
+  var toks = t.split(/\s+/).filter(Boolean);
+  if (toks.length > 2) toks = toks.slice(-2);
+  return toks.join(' ').slice(0, 16);
+}
+function v62PlaceLabel(emd, spot, addr, fallback) {
+  var e = String(emd || '').trim() || v62ExtractEmd(addr);
+  var s = String(spot || '').trim() || v62TrimAddr(addr) || String(fallback || '');
+  if (!e && !s) return String(fallback || '');
+  return (e ? '[' + e + '] ' : '') + s;
+}
+function v62StopList(c) {
+  var arr = (c && Array.isArray(c.stop_addrs)) ? c.stop_addrs : [];
+  var out = [];
+  for (var i = 0; i < arr.length; i++) {
+    var x = arr[i];
+    if (!x) continue;
+    if (typeof x === 'string') { if (x.trim()) out.push(x.trim()); continue; }
+    var lbl = v62PlaceLabel(x.emd, x.spot, x.addr, '경유지');
+    if (lbl) out.push(lbl);
+  }
+  return out;
+}
+function v62HasStops(c) { return Number((c && c.stops) || 0) > 0 || v62StopList(c).length > 0; }
+function v62FareParts(c) {
+  var total = Number((c && c.fare) || 0) + Number((c && c.extra_fare) || 0);
+  var st = (INFO && INFO.settings) || {};
+  var d = (INFO && INFO.driver) || {};
+  var rate = Number(st.commission_rate != null ? st.commission_rate : 0.2);
+  var comm = Math.round(total * rate);
+  var grp = d.insurance_type === 'group';
+  var auto = grp ? 0 : Number(st.auto_ins_fee_per_call != null ? st.auto_ins_fee_per_call : 1000);
+  var emp = Math.round(total * Number(st.employment_ins_rate != null ? st.employment_ins_rate : 0.0044));
+  var ind = Math.round(total * Number(st.industrial_ins_rate != null ? st.industrial_ins_rate : 0.0051));
+  var ins = auto + emp + ind;
+  var net = Math.max(0, total - comm - ins);
+  return { total: total, comm: comm, auto: auto, emp: emp, ind: ind, ins: ins, net: net };
+}
+function v62SafeNo(c) {
+  var s = normPhone(c && c.safe_no);
+  return (s && /^050/.test(s)) ? s : '';
+}
+function v62FormatSafeNo(s) {
+  if (!s) return '';
+  if (s.length === 11) return s.slice(0, 3) + '-' + s.slice(3, 7) + '-' + s.slice(7);
+  return s;
+}
+function formatSafeNoV62(s) { return v62FormatSafeNo(normPhone(s)); }
+function v62SafeNoNotice() {
+  toast('050 안심번호 연결 예정 (사업자·API 연동 후) · 손님 개인번호는 표시하지 않아요');
+}
+
+/* ---------- 이동수단 5종 (매일 05:00 KST 초기화) ---------- */
+function mobilityType() {
+  var d = (INFO && INFO.driver) || null;
+  var srv = d && d.mobility_type;
+  if (srv === 'mono' || srv === 'kickboard' || srv === 'two' || srv === 'transit' || srv === 'walk') return srv;
+  var local = readLS(MOBILITY_KEY, '');
+  if (local === 'mono' || local === 'kickboard' || local === 'two' || local === 'transit' || local === 'walk') return local;
+  return 'walk';
+}
+function mobilityLabel(m) { return v62MobLabel(m); }
+function renderMobility() { /* v62: 메뉴 이동수단 표시 제거 */ }
+function setMobility(m) {
+  if (!D) return;
+  rpc('wd_driver_set_mobility', { p_driver_id: D.id, p_mobility: m }).then(function (r) {
+    if (r && r.ok) {
+      try { localStorage.setItem(MOBILITY_KEY, r.mobility_type); } catch (e) {}
+      if (INFO && INFO.driver) {
+        INFO.driver.mobility_type = r.mobility_type;
+        INFO.driver.mobility_day = r.mobility_day || v62MobilityDay();
+        INFO.driver.mobility_required = false;
+      }
+      toast('🛵 오늘 이동수단: ' + v62MobLabel(r.mobility_type));
+      try { refreshPending(); renderMine(); } catch (e) {}
+    } else {
+      toast((r && (r.message || r.error)) || '이동수단을 저장하지 못했어요', true);
+    }
+  }).catch(function () { toast('이동수단을 저장하지 못했어요', true); });
+}
+function v62MobRequired() {
+  if (!D || !INFO || !INFO.driver) return true;
+  var d = INFO.driver;
+  var today = d.mobility_today || v62MobilityDay();
+  if (!d.mobility_type || !d.mobility_day) return true;
+  if (String(d.mobility_day) < String(today)) return true;
+  if (d.mobility_required === true) return true;
+  return false;
+}
+function v62RenderMobilityOverlay() {
+  var cur = mobilityType();
+  var box = $('v62MobGrid'); if (!box) return;
+  box.innerHTML = V62_MOBS.map(function (m) {
+    return '<button type="button" class="v62-mob-btn' + (m.key === cur ? ' on' : '') + '" data-mob="' + m.key + '" onclick="v62PickMobility(\'' + m.key + '\')"><span class="ic">' + m.ic + '</span><span>' + m.label + '</span></button>';
+  }).join('');
+  var t = $('v62MobTitle'), s = $('v62MobSub'), c = $('v62MobClose');
+  if (_v62MobMode === 'gate') {
+    if (t) t.textContent = '🛵 오늘 이동수단을 골라 주세요';
+    if (s) s.textContent = '하루 첫 입장 시 5종 중 1개를 반드시 선택해야 콜을 받을 수 있어요 · 매일 새벽 05:00에 초기화돼요.';
+    if (c) c.style.display = 'none';
+  } else {
+    if (t) t.textContent = '🛵 오늘 이동수단 변경';
+    if (s) s.textContent = '지금 고른 이동수단에 따라 보이는 콜이 달라져요 · 매일 새벽 05:00에 다시 선택해요.';
+    if (c) c.style.display = '';
+  }
+}
+function v62CheckMobilityGate() {
+  if (!D || !INFO) return;
+  var ov = $('v62MobilityOverlay'); if (!ov) return;
+  if (v62MobRequired()) {
+    if (!ov.classList.contains('show')) { _v62MobMode = 'gate'; v62RenderMobilityOverlay(); ov.classList.add('show'); }
+  } else if (ov.classList.contains('show') && _v62MobMode === 'gate') {
+    ov.classList.remove('show');
+  }
+}
+function v62OpenMobilityPicker() { _v62MobMode = 'change'; v62RenderMobilityOverlay(); var ov = $('v62MobilityOverlay'); if (ov) ov.classList.add('show'); }
+function v62CloseMobilityOverlay() {
+  if (v62MobRequired()) { toast('오늘 이동수단을 먼저 선택해 주세요', true); return; }
+  var ov = $('v62MobilityOverlay'); if (ov) ov.classList.remove('show');
+}
+function v62PickMobility(m) {
+  if (!D) return;
+  rpc('wd_driver_set_mobility', { p_driver_id: D.id, p_mobility: m }).then(function (r) {
+    if (!r || !r.ok) { toast((r && (r.message || r.error)) || '이동수단을 저장하지 못했어요', true); return; }
+    try { localStorage.setItem(MOBILITY_KEY, r.mobility_type); } catch (e) {}
+    if (INFO && INFO.driver) {
+      INFO.driver.mobility_type = r.mobility_type;
+      INFO.driver.mobility_day = r.mobility_day || v62MobilityDay();
+      INFO.driver.mobility_required = false;
+    }
+    var ov = $('v62MobilityOverlay'); if (ov) ov.classList.remove('show');
+    toast('🛵 오늘 이동수단: ' + v62MobLabel(r.mobility_type) + ' · 이제 콜을 받을 수 있어요');
+    try { refreshPending(); renderAll(); } catch (e) {}
+  }).catch(function () { toast('이동수단을 저장하지 못했어요', true); });
+}
+
+/* ---------- 실수령 예상(수수료 20% + 보험 3종) ---------- */
+estNetFare = function (c) { return v62FareParts(c).net; };
+
+/* ---------- 취소현황 상단 1줄 배너 + 상세 ---------- */
+function v62RenderCancelBanner() {
+  var el = $('v62CancelBanner'); if (!el) return;
+  var f = penaltyFields(PENALTY);
+  var level = 'green';
+  if (f.today >= 2 || f.week >= 5) level = 'red';
+  else if (f.today >= 1 || f.week >= 3) level = 'yellow';
+  var txt = '취소현황 · 오늘 ' + f.today + '/3 · 이번주 ' + f.week + '/7';
+  var hint = level === 'green' ? '안전' : (level === 'yellow' ? '주의' : '위험');
+  el.className = 'v62-cancel-banner ' + level;
+  el.innerHTML = '<span class="v62-cb-l"><i class="v62-cb-dot"></i>' + esc(txt) + '</span><span class="v62-cb-r">' + hint + ' · 상세 ›</span>';
+}
+renderPenaltyBanner = function () {
+  try { _v62Orig.renderPenaltyBanner(); } catch (e) {}
+  try { v62RenderCancelBanner(); } catch (e) {}
+};
+function v62OpenCancelDetail() {
+  var f = penaltyFields(PENALTY);
+  var level = 'green';
+  if (f.today >= 2 || f.week >= 5) level = 'red';
+  else if (f.today >= 1 || f.week >= 3) level = 'yellow';
+  var light = level === 'green' ? '🟢 연두 · 안전 (오늘 0회 · 주 0~2회)' : (level === 'yellow' ? '🟡 노랑 · 중간 (오늘 1회 · 주 3~4회)' : '🔴 빨강 · 패널티 직전·제한 (오늘 2회↑ 또는 주 5회↑)');
+  var f2 = penaltyFields(PENALTY);
+  var body = $('v62CancelDetailBody');
+  if (body) {
+    body.innerHTML =
+      '<div style="text-align:center;margin:2px 0 8px;" class="v62-cancel-banner ' + level + '"><span class="v62-cb-l" style="justify-content:center;"><i class="v62-cb-dot"></i>' + light + '</span></div>' +
+      '<div class="v62-cancel-detail-grid">' +
+        '<div class="v62-cd-cell"><div class="k">오늘 단순 취소</div><div class="v">' + f.today + ' / 3회</div></div>' +
+        '<div class="v62-cd-cell"><div class="k">이번 주 누적</div><div class="v">' + f.week + ' / 7회</div></div>' +
+        '<div class="v62-cd-cell"><div class="k">30초 면제 사용</div><div class="v">' + (f.graceUsed ? '사용함 (오늘)' : '사용 전 (1일 1회)') + '</div></div>' +
+        '<div class="v62-cd-cell"><div class="k">콜 수락 제한 해제</div><div class="v">' + (f.acceptUntil ? esc(fmtKstMdHm(f.acceptUntil)) : '제한 없음') + '</div></div>' +
+      '</div>' +
+      '<div class="v62-meet-card" style="line-height:1.7;">' +
+        '<div class="r"><span>오늘 30초 오터치 면제</span><b>' + (f.graceUsed ? '사용함' : '가능 (1일 1회)') + '</b></div>' +
+        '<div class="r"><span>주 3회 단순 취소</span><b>주의 + 30분 수락 제한</b></div>' +
+        '<div class="r"><span>하루 3회 또는 주 7회</span><b>7일 수락 금지 · 무료 출금 혜택 제외</b></div>' +
+        '<div class="r"><span>손님 노쇼(연락두절)</span><b style="color:var(--green);">무패널티</b></div>' +
+      '</div>' +
+      '<div class="tiny" style="line-height:1.55;margin-bottom:10px;">신호등 기준: 🟢 연두(오늘 0회·주 0~2회) / 🟡 노랑(오늘 1회·주 3~4회) / 🔴 빨강(오늘 2회↑ 또는 주 5회↑). 면제건도 오늘·주간 횟수에 합산돼요.</div>';
+  }
+  var ov = $('v62CancelDetailOverlay'); if (ov) ov.classList.add('show');
+}
+function closeCancelDetail() { var ov = $('v62CancelDetailOverlay'); if (ov) ov.classList.remove('show'); }
+
+/* ---------- 조회창 2줄 4칸 초압축 카드 ---------- */
+callRowHtml = function (c) {
+  var id = String(c.id);
+  var isNew = NEW_IDS.indexOf(id) >= 0;
+  var hidden = HIDDEN_IDS.indexOf(id) >= 0;
+  var priority = isPriorityCall(c);
+  var cls = 'qcall v62-qcall' + (isNew ? ' is-new' : '') + (priority ? ' is-priority' : '') + (hidden ? ' is-hidden' : '');
+  var km = distanceToCall(c);
+  var kmTxt = (km == null) ? '—' : km.toFixed(1);
+  var isCard = (c.pay_method === 'card');
+  var net = estNetFare(c);
+  var hasStop = v62HasStops(c);
+  var stick = !!c.stick;
+  var fromT = v62PlaceLabel(c.from_emd, c.from_spot || c.shop_name, c.from_addr, '가게');
+  var toT = v62PlaceLabel(c.to_emd, c.to_spot, c.to_addr, '도착지');
+  var tags = '';
+  if (priority) tags += '<span class="tag boost">⚡+' + esc(fareShort(c.boosted_fare)) + '</span>';
+  if (isNew) tags += '<span class="tag new">N</span>';
+  if (c.find_memo) tags += '<span class="tag memo">🔎</span>';
+  var hideBtn = hidden
+    ? '<button type="button" class="qc-restore" onclick="event.stopPropagation();unhideCall(\'' + esc(id) + '\')">복구</button>'
+    : '<button type="button" class="qc-hide" aria-label="이 오더 숨기기" title="이 오더 숨기기" onclick="event.stopPropagation();hideCall(\'' + esc(id) + '\')">🙈</button>';
+  var opts = '';
+  if (hasStop) opts += '<span class="v62-stopdot" title="경유지 ' + Math.max(1, Number(c.stops || 0)) + '곳">경</span>';
+  if (stick) opts += '<span class="v62-stickbadge" title="스틱(수동) 차량">스틱</span>';
+  return '' +
+    '<div class="' + cls + '" data-call="' + esc(id) + '" data-accept="' + esc(id) + '" onclick="onCallRowTap(\'' + esc(id) + '\')" role="button" tabindex="0">' +
+      '<div class="v62-left">' +
+        '<span class="v62-km"><span data-dist>' + esc(kmTxt) + '</span><small>km</small></span>' +
+        '<span class="v62-pay ' + (isCard ? 'card' : 'cash') + '">' + (isCard ? '카드' : '현금') + '</span>' +
+      '</div>' +
+      '<div class="v62-opts' + (opts ? '' : ' empty') + '">' + opts + '</div>' +
+      '<div class="v62-mid">' +
+        '<div class="v62-l1">' + tags + '<span class="txt">' + esc(fromT) + '</span></div>' +
+        '<div class="v62-l2"><i class="arrow">→</i><span class="txt">' + esc(toT) + '</span></div>' +
+      '</div>' +
+      '<div class="v62-right">' +
+        '<div class="v62-fare">' + esc(fareShort(c.fare)) + '</div>' +
+        '<div class="v62-net">실수령 ' + esc(fareShort(net)) + '</div>' +
+      '</div>' +
+      hideBtn +
+    '</div>';
+};
+
+/* ---------- 10초 선점(hold) + 요약 상세 + 자동 수락 ---------- */
+function v62RenderHoldDetail(c) {
+  if (!c) return;
+  var km = distanceToCall(c);
+  var fp = v62FareParts(c);
+  var grid = $('cdGrid');
+  if (grid) {
+    var rows = [];
+    if (c.shop_name || c.shop_id) rows.push(['가게', c.shop_name || c.shop_id]);
+    rows.push(['출발지', v62PlaceLabel(c.from_emd, c.from_spot || c.shop_name, c.from_addr, '가게')]);
+    rows.push(['출발 상세', c.from_addr || '—']);
+    rows.push(['도착지', v62PlaceLabel(c.to_emd, c.to_spot, c.to_addr, '도착지')]);
+    rows.push(['도착 상세', c.to_addr || '—']);
+    var stops = v62StopList(c);
+    var stopTxt = stops.length ? stops.join(' → ') : (Number(c.stops || 0) > 0 ? ('경유 ' + Number(c.stops) + '곳') : '');
+    if (stopTxt) rows.push(['🛣️ 중간 들르는 곳', stopTxt]);
+    rows.push(['요금', won(c.fare) + (isPriorityCall(c) ? ' (⚡ 우선 +' + won(c.boosted_fare) + ')' : '')]);
+    rows.push(['결제', payLabel(c.pay_method) + ' · ' + callerLabel(c.caller_type)]);
+    rows.push(['내 위치에서', fmtKm(km) + (opDistance(c) != null ? ' · 운행 ' + opDistance(c).toFixed(1).replace(/\.0$/, '') + 'km' : '')]);
+    rows.push(['실수령 예상', won(fp.net) + ' (수수료 ' + won(fp.comm) + ' · 보험3종 ' + won(fp.ins) + ')']);
+    if (c.stick) rows.push(['차량', '🕹️ 스틱(수동) 차량 요청']);
+    if (c.find_memo) rows.push(['🔎 손님 찾기 메모', c.find_memo]);
+    rows.push(['☎️ 안심번호', v62SafeNo(c) ? v62FormatSafeNo(v62SafeNo(c)) : '050 안심번호 연결 예정(사업자·API 연동 후)']);
+    grid.innerHTML = rows.map(function (r) {
+      var v = esc(r[1]);
+      if (r[0].indexOf('안심번호') >= 0 && !v62SafeNo(c)) v = '<span style="color:var(--muted);font-weight:700;">' + v + '</span>';
+      return '<div class="cd-row"><span class="k">' + esc(r[0]) + '</span><b class="v">' + v + '</b></div>';
+    }).join('');
+  }
+  var badge = $('cdBadge'); if (badge) badge.textContent = isPriorityCall(c) ? '⚡ 우선 오더 · 10초 선점' : '10초 선점 · 확인 중';
+  var title = $('cdTitle'); if (title) title.textContent = '🚕 이 오더를 받으시겠어요?';
+  var sub = $('cdSub'); if (sub) sub.textContent = '10초 안에 [수락]을 누르거나 10초가 지나면 자동으로 수락(배차)돼요 · [취소]는 무페널티로 돌아가요';
+  var cb = $('detailCancelBtn'); if (cb) cb.textContent = '↩️ 취소 (무페널티)';
+  var ab = $('detailAcceptBtn'); if (ab) ab.textContent = '✅ 수락 (10초 후 자동 수락)';
+}
+function renderCallDetail() {
+  var c = PENDING.find(function (x) { return String(x.id) === String(_detailCallId); });
+  if (c) v62RenderHoldDetail(c);
+}
+function v62TickHold() {
+  if (!_v62Hold) return;
+  var left = Math.max(0, _v62Hold.until - Date.now());
+  var sec = Math.max(0, Math.ceil(left / 1000));
+  var cd = $('cdCountdown'); if (cd) cd.textContent = String(sec);
+  var f = $('cdBarFill'); if (f) f.style.width = Math.max(0, Math.min(100, (left / 10000) * 100)) + '%';
+  if (left <= 0) {
+    clearInterval(_v62Hold.timer); _v62Hold.timer = null;
+    if (!_v62Hold.busy) v62AcceptFromHold(true);
+  }
+}
+function onCallRowTap(callId) {
+  if (!D) return;
+  if (_v62Hold && _v62Hold.callId === String(callId) && !_v62Hold.busy) return;
+  if (_v62Hold && _v62Hold.callId !== String(callId)) { try { cancelCallDetail(); } catch (e) {} }
+  var c = PENDING.find(function (x) { return String(x.id) === String(callId); });
+  if (!c) { toast('이미 사라진 오더예요'); try { refreshAll(true); } catch (e) {} return; }
+  rpc('wd_driver_hold_call', { p_driver_id: D.id, p_call_id: callId }).then(function (r) {
+    if (!r || !r.ok) {
+      toast((r && (r.message || r.error)) || '선점하지 못했어요', true);
+      try { refreshAll(true); } catch (e) {}
+      return;
+    }
+    var until = r.hold_until ? new Date(r.hold_until).getTime() : (Date.now() + 10000);
+    if (!isFinite(until) || until <= Date.now()) until = Date.now() + 10000;
+    _v62Hold = { callId: String(callId), until: until, timer: null, busy: false };
+    _detailCallId = String(callId);
+    v62RenderHoldDetail(c);
+    var ov = $('callDetailOverlay'); if (ov) ov.classList.add('show');
+    v62TickHold();
+    if (_v62Hold && !_v62Hold.busy) _v62Hold.timer = setInterval(v62TickHold, 100);
+    try { if (navigator.vibrate) navigator.vibrate(30); } catch (e) {}
+  }).catch(function () { toast('선점하지 못했어요 · 연결을 확인해 주세요', true); });
+}
+function openCallDetail(callId) { return onCallRowTap(callId); }
+async function v62AcceptFromHold(auto) {
+  if (!_v62Hold || _v62Hold.busy) return;
+  var hid = _v62Hold;
+  hid.busy = true;
+  if (hid.timer) { clearInterval(hid.timer); hid.timer = null; }
+  var id = hid.callId;
+  var ok = false;
+  try { ok = await acceptCall(id, null); } catch (e) { ok = false; }
+  if (!ok) {
+    try { await rpc('wd_driver_release_hold', { p_driver_id: D.id, p_call_id: id }); } catch (e) {}
+  } else if (auto) {
+    toast('⏱ 10초 경과 · 자동으로 수락(배차)됐어요');
+  }
+  if (_v62Hold === hid) { _v62Hold = null; _detailCallId = null; }
+  var ov = $('callDetailOverlay'); if (ov) ov.classList.remove('show');
+  try { refreshPending(); } catch (e) {}
+}
+function confirmCallDetail() { return v62AcceptFromHold(false); }
+function cancelCallDetail() {
+  var h = _v62Hold;
+  if (!h) { _detailCallId = null; var ov0 = $('callDetailOverlay'); if (ov0) ov0.classList.remove('show'); return; }
+  h.busy = true;
+  if (h.timer) { clearInterval(h.timer); h.timer = null; }
+  try { rpc('wd_driver_release_hold', { p_driver_id: D.id, p_call_id: h.callId }).catch(function () {}); } catch (e) {}
+  _v62Hold = null; _detailCallId = null;
+  var ov = $('callDetailOverlay'); if (ov) ov.classList.remove('show');
+  toast('↩️ 선점을 취소했어요 · 페널티 없이 다른 기사님께 다시 보여요');
+  try { refreshPending(); } catch (e) {}
+}
+function closeCallDetail() { return cancelCallDetail(); }
+autoPickCandidate = function () { if (_v62Hold) return null; return _v62Orig.autoPickCandidate(); };
+renderDispatchModeUI = function () {};
+chooseDispatchMode = function () { toast('v62부터는 콜을 누르면 10초 선점 뒤 [수락] 또는 자동 수락돼요'); };
+
+/* ---------- 내 오더 카드(배차) — 050 안심번호 · 경유지 · 스틱 · 통합 취소 ---------- */
+function v62PhoneButtons(c) {
+  var safe = v62SafeNo(c);
+  if (safe) {
+    var smsBody = encodeURIComponent('손님, 왔다대리 기사입니다. 예약하신 출발지에 도착했습니다. 나와 주세요.');
+    return '<a class="btn btn-ghost btn-sm step-sub-btn" href="tel:' + esc(safe) + '">📞 안심번호 전화</a>' +
+      '<a class="btn btn-ghost btn-sm step-sub-btn" href="sms:' + esc(safe) + '?body=' + smsBody + '">💬 도착 안내 문자</a>';
+  }
+  return '<button type="button" class="btn btn-ghost btn-sm step-sub-btn" onclick="v62SafeNoNotice()">📞 050 안심번호 연결 예정</button>';
+}
+function v62RouteHtml(c) {
+  var stops = v62StopList(c);
+  var stopTxt = stops.length ? stops.join(' → ') : (Number(c.stops || 0) > 0 ? ('경유 ' + Number(c.stops) + '곳') : '');
+  return '<div class="v62-my-route">' +
+    '<div class="v62-my-stop"><span class="badge">출발</span><b>' + esc(v62PlaceLabel(c.from_emd, c.from_spot || c.shop_name, c.from_addr, '가게')) + '</b></div>' +
+    '<div class="tiny v62-my-addr">' + esc(c.from_addr || '') + '</div>' +
+    (stopTxt ? '<div class="v62-my-stops">🛣️ 중간 들르는 곳 · ' + esc(stopTxt) + '</div>' : '') +
+    '<div class="v62-my-stop"><span class="badge gold">도착</span><b>' + esc(v62PlaceLabel(c.to_emd, c.to_spot, c.to_addr, '도착지')) + '</b></div>' +
+    '<div class="tiny v62-my-addr">' + esc(c.to_addr || '') + '</div>' +
+    (c.stick ? '<div class="v62-stick-note">🕹️ 스틱(수동) 차량 요청</div>' : '') +
+  '</div>';
+}
+function v62SitPendingHtml(c) {
+  var list = (INFO && Array.isArray(INFO.situation_requests)) ? INFO.situation_requests : [];
+  var p = list.find(function (x) { return String(x.call_id) === String(c.id) && x.status === 'pending'; });
+  if (!p) return '';
+  var eta = p.reason_code === 'customer_cancel' ? '약 1~2분' : (p.reason_code === 'no_contact' ? '약 2~3분' : '약 1~3분');
+  return '<div class="v62-sit-pending">⏳ 상황실 확인 중 · ' + esc(p.reason_text || '') + ' · ' + eta +
+    (p.reason_code === 'no_contact' ? '<br>📞 20초씩 2번 전화 발신 → 미응답 시 무패널티 취소 + 손님께 취소 문자 발송' : '') + '</div>';
+}
+myCallCard = function (c) {
+  var stage = callStage(c);
+  var safeNo = v62SafeNo(c);
+  var telBtn = v62PhoneButtons(c);
+  if (stage === 'picked_up') {
+    return '' +
+    '<div class="call-card step2" data-mine="' + esc(c.id) + '" data-stage="picked_up">' +
+      '<div class="call-top">' +
+        '<div class="row" style="gap:5px; flex-wrap:wrap;"><span class="badge driving">🚕 운행 중 · 목적지로 이동</span>' + vehicleBadgesHtml(c) + '</div>' +
+        '<span class="tiny" style="margin:0">' + fmtKst(c.started_at || c.accepted_at) + ' 시작</span>' +
+      '</div>' +
+      '<div class="call-summary">' + summaryLineHtml(c) + '</div>' + v61ExtraRowHtml(c) +
+      v62RouteHtml(c) +
+      '<div class="call-meta">' + esc(c.caller_type === 'proxy' ? '사장님 대신호출' : callerLabel(c.caller_type)) + (safeNo ? ' · 안심번호 ' + esc(v62FormatSafeNo(safeNo)) : '') + '</div>' +
+      v62SitPendingHtml(c) +
+      '<div class="spacer"></div>' +
+      '<div class="step-label">2단계 · 목적지로 운행 중</div>' +
+      '<div class="call-actions">' +
+        '<button type="button" class="btn btn-primary step-main" data-navto="' + esc(c.id) + '" onclick="openNaviFor(\'' + esc(c.id) + '\',\'to\')">🧭 목적지 길안내</button>' +
+        '<button type="button" class="btn btn-green step-next" data-finish="' + esc(c.id) + '" onclick="completeCall(\'' + esc(c.id) + '\', this)">✅ 운행 완료</button>' +
+        '<div class="step-sub-row">' + telBtn + '</div>' +
+        '<button type="button" class="btn btn-ghost btn-sm v62-emg-btn" data-sos="' + esc(c.id) + '" onclick="openSos(\'' + esc(c.id) + '\')">🚨 긴급상황 · 상황실/112 연결</button>' +
+      '</div>' +
+    '</div>';
+  }
+  return '' +
+    '<div class="call-card step1" data-mine="' + esc(c.id) + '" data-stage="assigned">' +
+      '<div class="call-top">' +
+        '<div class="row" style="gap:5px; flex-wrap:wrap;"><span class="badge assigned">🤝 손님에게 이동 중</span>' + vehicleBadgesHtml(c) + '</div>' +
+        '<span class="tiny" style="margin:0">' + fmtKst(c.accepted_at || c.requested_at) + ' 수락</span>' +
+      '</div>' +
+      '<div class="call-summary">' + summaryLineHtml(c) + '</div>' + v61ExtraRowHtml(c) +
+      v62RouteHtml(c) +
+      '<div class="call-meta">' + esc(c.caller_type === 'proxy' ? '사장님 대신호출' : callerLabel(c.caller_type)) + (safeNo ? ' · 안심번호 ' + esc(v62FormatSafeNo(safeNo)) : '') + '</div>' +
+      v62SitPendingHtml(c) +
+      '<div class="spacer"></div>' +
+      '<div class="step-label">1단계 · 손님 계신 곳으로 이동</div>' +
+      '<div class="call-actions">' +
+        '<button type="button" class="btn btn-primary step-main" data-navfrom="' + esc(c.id) + '" onclick="openNaviFor(\'' + esc(c.id) + '\',\'from\')">🧭 손님 계신 곳 길안내</button>' +
+        '<button type="button" class="btn btn-green step-next" data-start="' + esc(c.id) + '" onclick="openMeetOverlay(\'' + esc(c.id) + '\')">🤝 고객 만났어요 (운행 시작)</button>' +
+        '<div class="step-sub-row">' + telBtn + '</div>' +
+        '<button type="button" class="btn btn-ghost step-cancel-btn" data-cancelall="' + esc(c.id) + '" onclick="v62OpenCancelSheet(\'' + esc(c.id) + '\')">↩️ 취소하기</button>' +
+        '<button type="button" class="btn btn-ghost btn-sm v62-emg-btn" data-sos="' + esc(c.id) + '" onclick="openSos(\'' + esc(c.id) + '\')">🚨 긴급상황 · 상황실/112 연결</button>' +
+      '</div>' +
+    '</div>';
+};
+
+/* ---------- [고객 만났어요] 현장 수금 · 9시 입금 안내 ---------- */
+var _v62MeetCallId = null;
+function openMeetOverlay(callId) {
+  var c = ((INFO && INFO.my_calls) || []).find(function (x) { return String(x.id) === String(callId); });
+  if (!c) { toast('콜 정보를 찾을 수 없어요'); return; }
+  _v62MeetCallId = String(callId);
+  var fp = v62FareParts(c);
+  var isCard = c.pay_method === 'card';
+  var hero = $('v62MeetHero'), card = $('v62MeetCard');
+  if (hero) {
+    if (isCard) {
+      hero.innerHTML = '<div class="k">💳 카드 결제 콜 · 현장 수금</div><div class="big">현장에서 받을 금액: 0원</div><div class="sub">오전 9시 일괄 입금 · 실수령 예정 ' + won(fp.net) + '원</div>';
+    } else {
+      hero.innerHTML = '<div class="k">💵 현금 결제 콜 · 현장 수금</div><div class="big">현장에서 받을 금액: ' + won(fp.total) + '원</div><div class="sub">수수료·보험 차감 ' + won(fp.comm + fp.ins) + '원 · 순수익 ' + won(fp.net) + '원</div>';
+    }
+  }
+  if (card) {
+    card.innerHTML =
+      '<div class="r"><span>운행요금</span><b>' + won(fp.total) + '</b></div>' +
+      '<div class="r"><span>플랫폼 수수료 (20%)</span><b>−' + won(fp.comm) + '</b></div>' +
+      '<div class="r"><span>보험 3종 (자동차·고용·산재)</span><b>−' + won(fp.ins) + '</b></div>' +
+      '<div class="r net"><span>오전 9시 일괄 입금 · 실수령 예정</span><b>' + won(fp.net) + '</b></div>' +
+      '<div class="tiny" style="margin-top:4px;">카드 결제는 손님께 현장에서 받지 않아요 · 새벽 5시 마감 후 오전 9시에 잔액으로 입금돼요.</div>';
+  } else {
+    card.innerHTML =
+      '<div class="r"><span>손님께 현장에서 받을 금액</span><b>' + won(fp.total) + '</b></div>' +
+      '<div class="r"><span>플랫폼 수수료 (20%)</span><b>−' + won(fp.comm) + '</b></div>' +
+      '<div class="r"><span>보험 3종 (자동차·고용·산재)</span><b>−' + won(fp.ins) + '</b></div>' +
+      '<div class="r"><span>수수료·보험 차감 합계</span><b>−' + won(fp.comm + fp.ins) + '</b></div>' +
+      '<div class="r net"><span>순수익</span><b>' + won(fp.net) + '</b></div>' +
+      '<div class="tiny" style="margin-top:4px;">운행 완료 시 수수료·보험은 예치금(잔액)에서 차감돼요.</div>';
+  }
+  var ov = $('v62MeetOverlay'); if (ov) ov.classList.add('show');
+}
+function closeMeetOverlay() { var ov = $('v62MeetOverlay'); if (ov) ov.classList.remove('show'); _v62MeetCallId = null; }
+function v62MeetConfirm() {
+  var id = _v62MeetCallId;
+  closeMeetOverlay();
+  if (id) v62StartPickupNow(id, null);
+}
+function startPickup(callId, btn) { openMeetOverlay(callId); }
+async function v62StartPickupNow(callId, btn) {
+  if (!D) return;
+  if (btn) { btn.disabled = true; btn.textContent = '운행 시작 처리 중…'; }
+  try {
+    var r = await rpc('wd_driver_start_call', { p_driver_id: D.id, p_call_id: callId });
+    if (!r || !r.ok) {
+      if (r && r.offline) renderNetBanner();
+      toast((r && (r.message || r.error)) || '운행 시작 처리에 실패했어요', true);
+      await refreshAll();
+      return;
+    }
+    setStage(callId, 'picked_up');
+    var hit = ((INFO && INFO.my_calls) || []).find(function (x) { return String(x.id) === String(callId); });
+    if (hit) { hit.status = 'riding'; hit.started_at = hit.started_at || new Date().toISOString(); }
+    toast('🤝 운행 시작! [🧭 목적지 길안내]로 이동하고, 도착하면 [✅ 운행 완료]를 누르세요');
+    renderMine();
+    await refreshAll();
+  } finally {
+    if (btn && document.body.contains(btn)) { btn.disabled = false; btn.textContent = '🤝 고객 만났어요 (운행 시작)'; }
+  }
+}
+
+/* ---------- 취소 버튼 1개 통합: 6대 사유 + 긴급상황 별도 ---------- */
+var _v62CancelCallId = null;
+var _v62CancelCode = '';
+var V62_CANCEL_REASONS = [
+  { code: 'simple', ic: '↩️', t: '개인 단순 취소 (즉시 취소)', s: '바로 취소 · 30초 내 1일 1회 면제, 이후 단순취소 페널티' },
+  { code: 'customer_cancel', ic: '🙅', t: '손님 취소 요청 (고객 변심)', s: '상황실 판단 후 취소 · 약 1~2분 소요' },
+  { code: 'no_contact', ic: '📵', t: '손님 연락두절', s: '상황실 판단 후 취소 · 약 2~3분 소요 · 20초씩 2번 전화 발신 → 미응답 시 무패널티 취소 + 손님께 취소 문자' },
+  { code: 'other_taxi', ic: '🚕', t: '이미 다른 대리 타고 가심', s: '상황실 판단 후 취소 · 약 3분 소요' },
+  { code: 'fare_dispute', ic: '💬', t: '목적지·경유지·요금 실랑이', s: '상황실 판단 후 취소 · 약 1~3분 소요' },
+  { code: 'drunk_issue', ic: '🍺', t: '만취·폭언·차량문제 (스틱 미표기 포함)', s: '상황실 판단 후 취소 · 약 1~3분 소요' }
+];
+function v62OpenCancelSheet(callId) {
+  _v62CancelCallId = String(callId || '');
+  _v62CancelCode = '';
+  var c = ((INFO && INFO.my_calls) || []).find(function (x) { return String(x.id) === String(callId); });
+  var info = $('v62CancelCallInfo');
+  if (info && c) info.textContent = (c.from_addr || '가게') + ' → ' + (c.to_addr || '도착지') + ' · ' + won(c.fare);
+  var box = $('v62CancelReasons');
+  if (box) {
+    box.innerHTML = V62_CANCEL_REASONS.map(function (r) {
+      return '<button type="button" class="v62-cancel-reason' + (r.code === 'simple' ? ' simple' : '') + '" data-code="' + r.code + '" onclick="v62PickCancelReason(\'' + r.code + '\')"><span class="ic">' + r.ic + '</span><span><span class="t">' + esc(r.t) + '</span><span class="s" style="display:block;">' + esc(r.s) + '</span></span></button>';
+    }).join('') +
+    '<button type="button" class="v62-cancel-reason emg" onclick="v62CancelToEmergency()"><span class="ic">🚨</span><span><span class="t">긴급상황 (교통사고·폭행·위협 등)</span><span class="s" style="display:block;">상황실 연결 · 112 긴급 신고</span></span></button>';
+  }
+  var memo = $('v62CancelMemoWrap'); if (memo) memo.style.display = 'none';
+  var mi = $('v62CancelMemo'); if (mi) mi.value = '';
+  var sb = $('v62CancelSubmit'); if (sb) { sb.disabled = true; sb.textContent = '사유를 선택해 주세요'; }
+  var note = $('v62CancelNote');
+  if (note) note.textContent = '사유를 고르면 처리 방법과 페널티 안내가 여기에 표시돼요. (음성 AI 자동 발신은 인터넷전화 API 연동 후 실동작 · 지금은 상황실 확인 큐로 접수돼요)';
+  var ov = $('v62CancelOverlay'); if (ov) ov.classList.add('show');
+}
+function closeCancelSheet() { var ov = $('v62CancelOverlay'); if (ov) ov.classList.remove('show'); _v62CancelCallId = null; _v62CancelCode = ''; }
+function v62PickCancelReason(code) {
+  _v62CancelCode = code;
+  try { document.querySelectorAll('#v62CancelReasons .v62-cancel-reason').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-code') === code); }); } catch (e) {}
+  var memo = $('v62CancelMemoWrap'); if (memo) memo.style.display = (code === 'simple') ? 'none' : 'block';
+  var sb = $('v62CancelSubmit');
+  if (sb) { sb.disabled = false; sb.textContent = code === 'simple' ? '↩️ 지금 바로 취소하기' : '📞 상황실에 취소 요청 접수하기'; }
+  var note = $('v62CancelNote');
+  if (note) {
+    if (code === 'simple') note.innerHTML = '↩️ <b>즉시 취소</b> · 수락 후 30초 이내면 오늘 1회 페널티 면제, 이후에는 단순취소 페널티 기준이 적용돼요.';
+    else if (code === 'no_contact') note.innerHTML = '📵 <b>상황실 판단 후 취소 (약 2~3분)</b> · AI 상황실이 20초씩 2번 전화 발신 → 미응답 시 무패널티 취소 + 손님께 취소 문자 발송.';
+    else if (code === 'customer_cancel') note.innerHTML = '🙅 <b>상황실 판단 후 취소 (약 1~2분)</b> · AI 상황실이 손님과 빠르게 통화·확인 후 무패널티 취소.';
+    else note.innerHTML = '📞 <b>상황실 판단 후 취소 (약 1~3분)</b> · 확인 후 패널티 여부를 판단해 취소해 드려요.';
+  }
+}
+function v62CancelToEmergency() {
+  var id = _v62CancelCallId;
+  closeCancelSheet();
+  if (id) openSos(id);
+}
+async function v62SubmitCancel() {
+  if (!D || !_v62CancelCallId || !_v62CancelCode) return;
+  var id = _v62CancelCallId, code = _v62CancelCode;
+  var note = String(($('v62CancelMemo') && $('v62CancelMemo').value) || '').trim();
+  var sb = $('v62CancelSubmit'); if (sb) { sb.disabled = true; sb.textContent = '처리 중…'; }
+  try {
+    if (code === 'simple') {
+      var r = await rpc('wd_driver_cancel_call', { p_driver_id: D.id, p_call_id: id, p_reason: '개인 단순 취소', p_reason_kind: 'simple' });
+      if (!r || !r.ok) { toast((r && (r.message || r.error)) || '취소하지 못했어요', true); await refreshAll(); return; }
+      clearStage(id);
+      toast(r.message || '콜이 취소되어 대기 콜로 돌아갔어요');
+      closeCancelSheet();
+      await refreshAll();
+      return;
+    }
+    var txt = '';
+    for (var i = 0; i < V62_CANCEL_REASONS.length; i++) if (V62_CANCEL_REASONS[i].code === code) txt = V62_CANCEL_REASONS[i].t;
+    var r2 = await rpc('wd_driver_request_situation', { p_driver_id: D.id, p_call_id: id, p_reason_code: code, p_reason_text: txt, p_note: note || null });
+    if (!r2 || !r2.ok) { toast((r2 && (r2.message || r2.error)) || '상황실 접수에 실패했어요', true); return; }
+    toast(r2.message || 'AI 상황실에 접수했어요 · 상황실 확인 후 취소돼요');
+    closeCancelSheet();
+    await refreshAll();
+    try { renderMine(); } catch (e) {}
+  } finally {
+    var sb2 = $('v62CancelSubmit');
+    if (sb2) { sb2.disabled = false; sb2.textContent = code === 'simple' ? '↩️ 지금 바로 취소하기' : '📞 상황실에 취소 요청 접수하기'; }
+  }
+}
+
+/* ---------- 길안내 자동 분기 (1단계: 이동수단별 도보/대중교통/자동차 · 2단계: 무조건 자동차) ---------- */
+function v62NaviMode(which) {
+  if (which !== 'from') return 'car';
+  var m = mobilityType();
+  if (m === 'walk' || m === 'kickboard' || m === 'mono') return 'foot';
+  if (m === 'transit') return 'transit';
+  return 'car';   // 2인 1조 픽업 → 자동차 내비
+}
+function v62ModeLabel(mode) {
+  return mode === 'foot' ? '🚶 도보 길찾기' : (mode === 'transit' ? '🚌 대중교통 길찾기' : '🚗 자동차 내비');
+}
+function v62WebMapModeUrl(name, lat, lon, mode) {
+  if (mode === 'car') return webMapUrl(name, lat, lon);
+  var by = mode === 'foot' ? 'FOOT' : 'PUBLICTRANSIT';
+  if (lat != null && lon != null) return 'https://map.kakao.com/link/to/' + encodeURIComponent(String(name || '도착지')) + ',' + lat + ',' + lon + '?by=' + by;
+  return 'https://map.kakao.com/?q=' + encodeURIComponent(String(name || '')) + '&by=' + by;
+}
+function v62BuildNaviUrl(app, name, lat, lon, mode) {
+  mode = mode || 'car';
+  if (mode === 'car') return buildNaviUrl(app, name, lat, lon);
+  var nm = encodeURIComponent(String(name || '도착지'));
+  if (app === 'tmap') {
+    if (lat != null && lon != null) return 'tmap://route?goalname=' + nm + '&goalx=' + lon + '&goaly=' + lat + '&mode=' + (mode === 'foot' ? 'walk' : 'bus');
+    return 'tmap://search?name=' + nm;
+  }
+  // 카카오맵: by=FOOT / by=PUBLICTRANSIT
+  return v62WebMapModeUrl(name, lat, lon, mode);
+}
+function v62BuildNaviLaunchUrl(app, name, lat, lon, mode) {
+  mode = mode || 'car';
+  if (mode === 'car') return buildNaviLaunchUrl(app, name, lat, lon);
+  var url = v62BuildNaviUrl(app, name, lat, lon, mode);
+  try {
+    if (/Android/i.test((typeof navigator !== 'undefined' && navigator.userAgent) || '') && /^tmap:|^kakaonavi:/.test(url)) {
+      var pkg = app === 'tmap' ? 'com.skt.tmap.ku' : 'com.locnall.KimGiSa';
+      var scheme = app === 'tmap' ? 'tmap' : 'kakaonavi';
+      var fb = encodeURIComponent(v62WebMapModeUrl(name, lat, lon, mode));
+      return 'intent://' + url.replace(new RegExp('^' + scheme + '://'), '') + '#Intent;scheme=' + scheme + ';package=' + pkg + ';S.browser_fallback_url=' + fb + ';end';
+    }
+  } catch (e) {}
+  return url;
+}
+function openNaviFor(callId, which) {
+  var list = (INFO && Array.isArray(INFO.my_calls)) ? INFO.my_calls : [];
+  var c = list.find(function (x) { return String(x.id) === String(callId); });
+  if (!c) { toast('콜 정보를 찾을 수 없어요'); return; }
+  var toDest = which === 'to';
+  var mode = v62NaviMode(which);
+  var name = toDest ? (c.to_addr || '도착지') : (c.from_addr || '출발지');
+  var lat = numOrNull(toDest ? c.to_lat : c.from_lat);
+  var lon = numOrNull(toDest ? c.to_lon : c.from_lon);
+  if (toDest) {
+    var stops = v62StopList(c);
+    if (stops.length) toast('🛣️ 경유지: ' + stops.join(' → ') + ' · 목적지 자동차 내비를 엽니다');
+  }
+  if (!toDest) toast(v62ModeLabel(mode) + '로 엽니다 (' + v62MobLabel(mobilityType()) + ')');
+  if (!NAV_APP) { openNavPick({ name: name, lat: lat, lon: lon, mode: mode }); return; }
+  launchNavi(NAV_APP, name, lat, lon, mode);
+}
+function launchNavi(app, name, lat, lon, mode) {
+  mode = mode || 'car';
+  var url = v62BuildNaviUrl(app, name, lat, lon, mode);
+  var launchUrl = v62BuildNaviLaunchUrl(app, name, lat, lon, mode);
+  _navLastReq = { app: app, name: name, lat: lat, lon: lon, mode: mode };
+  try { window.__lastNavi = { app: app, url: url, launchUrl: launchUrl, name: name, lat: lat, lon: lon, mode: mode, at: Date.now() }; } catch (e) {}
+  clearTimeout(_navFallbackTimer);
+  try { window.location.href = launchUrl; } catch (e) {}
+  _navFallbackTimer = setTimeout(function () {
+    try { if (typeof document !== 'undefined' && document.hidden) return; } catch (e) {}
+    showNavFallback(app, name, lat, lon, mode);
+  }, 1500);
+}
+function showNavFallback(app, name, lat, lon, mode) {
+  mode = mode || (window.__lastNavi && window.__lastNavi.mode) || 'car';
+  _navLastReq = { app: app, name: name, lat: lat, lon: lon, mode: mode };
+  var t = $('navFallbackTitle'); if (t) t.textContent = '🧭 ' + navAppLabel(app) + ' · ' + v62ModeLabel(mode) + '가 열리지 않았어요';
+  var s2 = $('navFallbackSub'); if (s2) s2.textContent = navAppLabel(app) + ' 앱이 설치돼 있지 않다면 아래에서 설치하거나, 카카오맵 ' + v62ModeLabel(mode) + '로 이어가세요. (' + (name || '') + ')';
+  var m = $('navFallbackMap'); if (m) m.href = v62WebMapModeUrl(name, lat, lon, mode);
+  var st = $('navFallbackStore'); if (st) { st.href = storeUrlForNav(app); st.textContent = /iPhone|iPad|iPod/i.test((typeof navigator !== 'undefined' && navigator.userAgent) || '') ? '📲 App Store에서 내비 앱 찾기' : '📲 내비 앱 설치하기 (Play 스토어)'; }
+  var rt = $('navFallbackRetry'); if (rt) rt.style.display = '';
+  var ov = $('navFallbackOverlay'); if (ov) ov.classList.add('show');
+}
+function retryNaviFromFallback() {
+  var req = _navLastReq; if (!req) return;
+  var ov = $('navFallbackOverlay'); if (ov) ov.classList.remove('show');
+  launchNavi(req.app, req.name, req.lat, req.lon, req.mode || 'car');
+}
+function pickNavAndGo(app) {
+  chooseNavApp(app);
+  var req = _pendingNavReq; _pendingNavReq = null;
+  var ov = $('navPickOverlay'); if (ov) ov.classList.remove('show');
+  if (req) launchNavi(app, req.name, req.lat, req.lon, req.mode || 'car');
+}
+
+/* ---------- 출금 수수료 개편: 10만 원 이상 평생 무료(0원) · 1만~10만 미만 500원 ---------- */
+function v62PayoutThreshold() {
+  var st = (INFO && INFO.settings) || {};
+  return Number(st.payout_free_threshold != null ? st.payout_free_threshold : 100000);
+}
+function v62PayoutFeeFor(amt) {
+  var st = (INFO && INFO.settings) || {};
+  var th = v62PayoutThreshold();
+  amt = Math.round(Number(amt) || 0);
+  if (amt >= th) return 0;
+  return Number(st.extra_payout_fee != null ? st.extra_payout_fee : 500);
+}
+function v62UpdatePayoutFeePreview() {
+  var inp = $('poAmount');
+  var amt = Math.round(Number(String((inp && inp.value) || '').replace(/[^0-9]/g, '')) || 0);
+  var th = v62PayoutThreshold();
+  var fee = v62PayoutFeeFor(amt);
+  var feeEl = $('poFee');
+  if (feeEl) {
+    if (amt >= th) feeEl.textContent = '무료 (0원 · 10만 원 이상 평생 무료)';
+    else if (amt > 0) feeEl.textContent = won(fee) + ' (1만~10만 원 미만)';
+    else feeEl.textContent = '10만 원 이상 0원 · 1만~10만 미만 ' + won(Number(((INFO && INFO.settings) || {}).extra_payout_fee != null ? INFO.settings.extra_payout_fee : 500));
+    feeEl.style.color = fee > 0 ? 'var(--accent)' : 'var(--green)';
+  }
+  var pnote = $('payoutPenaltyNote');
+  if (pnote) {
+    var fbUntil = (PENALTY && (PENALTY.free_payout_blocked_until || (PENALTY.free_payout_blocked ? PENALTY.free_payout_block_until : null))) || null;
+    if (fbUntil && new Date(fbUntil).getTime() > Date.now()) {
+      pnote.style.display = 'block';
+      pnote.innerHTML = '⚠️ <b>페널티 기간 (~' + esc(fmtKstShort(fbUntil)) + ')</b><br>10만 원 이상 출금은 평생 무료(0원), 1만 원~10만 원 미만은 건당 ' + won(fee) + ' 수수료가 차감돼요.';
+    } else { pnote.style.display = 'none'; pnote.innerHTML = ''; }
+  }
+  var note = $('quickAmtNote');
+  if (note) note.textContent = '10만 원 이상 평생 무료(0원) · 1만 원~10만 원 미만 수수료 ' + won(Number(((INFO && INFO.settings) || {}).extra_payout_fee != null ? INFO.settings.extra_payout_fee : 500)) + ' · 새벽 5시 마감 → 오전 9시 일괄 입금';
+}
+function renderPayout() {
+  var d = (INFO && INFO.driver) || D || {};
+  var st = (INFO && INFO.settings) || {};
+  var bal = Number(d.bal || 0);
+  var pend = Number((INFO && INFO.pending_payout_total) || 0);
+  var avail = Math.max(0, bal - pend);
+  var minP = Number(st.min_payout || 10000);
+  window._payoutAvail = avail; window._payoutMin = minP;
+  if ($('poBal')) $('poBal').textContent = won(bal);
+  if ($('poPending')) $('poPending').textContent = won(pend);
+  if ($('poToday')) $('poToday').textContent = (INFO && INFO.today_payout_count != null ? INFO.today_payout_count : 0) + '회';
+  if ($('poBank')) $('poBank').textContent = (d.bank_name || '-') + ' ' + (d.bank_account_masked || '') + (d.bank_holder ? ' · ' + d.bank_holder : '');
+  var badge = $('payoutRuleBadge'); if (badge) badge.textContent = '1만 원 이상 · 10만↑ 무료';
+  var inp = $('poAmount');
+  if (inp && !inp.dataset.touched) {
+    inp.value = avail >= minP ? String(avail) : '';
+    inp.placeholder = avail >= minP ? String(avail) : ('최소 ' + minP.toLocaleString('ko-KR') + '원');
+  }
+  v62UpdatePayoutFeePreview();
+  var list = (INFO && Array.isArray(INFO.payouts)) ? INFO.payouts : [];
+  var box = $('payoutList');
+  if (!box) return;
+  if (!list.length) { box.innerHTML = '<div class="empty">아직 출금 신청 내역이 없어요.</div>'; return; }
+  var stMap = { requested: ['blue', '신청'], approved: ['', '승인'], paid: ['green', '입금완료'], rejected: ['red', '반려'] };
+  box.innerHTML = list.map(function (p) {
+    var m = stMap[p.status] || ['gray', p.status || '-'];
+    var b5 = kstHourNow(p.requested_at) < 5;
+    return '' +
+      '<div class="kv" style="align-items:flex-start;">' +
+        '<div class="grow">' +
+          '<div style="font-weight:800; font-size:13px;">' + won(p.amount) + ' <span class="badge ' + m[0] + '" style="margin-left:4px;">' + m[1] + '</span></div>' +
+          '<div class="tiny" style="margin-top:2px;">신청 ' + fmtKst(p.requested_at, true) + ' · ' + (b5 ? '당일 09:00' : '익일 09:00') + ' 입금 · 실입금 ' + won(p.net_amount != null ? p.net_amount : (p.amount - (p.fee || 0))) + (p.fee > 0 ? ' (수수료 ' + won(p.fee) + ')' : '') + '</div>' +
+          (p.memo ? '<div class="tiny">' + esc(p.memo) + '</div>' : '') +
+        '</div>' +
+      '</div>';
+  }).join('');
+}
+function payoutQuick(kind) {
+  var inp = $('poAmount'); if (!inp) return;
+  var st = (INFO && INFO.settings) || {};
+  var minP = Number(st.min_payout || window._payoutMin || 10000);
+  var d = (INFO && INFO.driver) || D || {};
+  var bal = Number(d.bal || 0);
+  var pend = Number((INFO && INFO.pending_payout_total) || 0);
+  var avail = Math.max(0, bal - pend);
+  if (avail < minP) { toast('출금 가능 금액이 최소 ' + won(minP) + '보다 적어요 (현재 ' + won(avail) + ')', true); return; }
+  var cur = Math.round(Number(String(inp.value || '').replace(/[^0-9]/g, '')) || 0);
+  var next, clampedMin = false;
+  if (kind === 'max') { next = Math.floor(avail / 1000) * 1000; if (next < minP) next = avail; }
+  else {
+    var base = (cur >= avail) ? 0 : cur;
+    next = Math.min(avail, base + Number(kind || 0));
+    next = Math.floor(next / 1000) * 1000;
+    if (next < minP) { next = Math.min(avail, minP); clampedMin = true; }
+  }
+  if (next > avail) next = avail;
+  inp.value = String(next);
+  inp.dataset.touched = '1';
+  v62UpdatePayoutFeePreview();
+  toast('💸 신청 금액 ' + won(next) + (clampedMin ? ' (최소 ' + won(minP) + '으로 맞췄어요)' : ''));
+}
+async function submitPayout() {
+  if (!D || !INFO) return;
+  var msg = $('payoutMsg'); msg.hidden = true; msg.textContent = '';
+  var st = INFO.settings || {};
+  var minP = Number(st.min_payout || 10000);
+  var bal = Number(INFO.driver.bal || 0);
+  var pend = Number(INFO.pending_payout_total || 0);
+  var avail = Math.max(0, bal - pend);
+  var amt = Math.round(Number(String($('poAmount').value || '').replace(/[^0-9]/g, '')) || 0);
+  if (!amt || amt < minP) { msg.className = 'msg err'; msg.textContent = minP.toLocaleString('ko-KR') + '원 이상부터 출금할 수 있어요.'; msg.hidden = false; return; }
+  if (amt > avail) { msg.className = 'msg err'; msg.textContent = '출금 가능 금액은 ' + won(avail) + '이에요.'; msg.hidden = false; return; }
+  var btn = $('btnPayout'); btn.disabled = true; btn.textContent = '신청 중…';
+  var r = await rpc('wd_request_payout', { p_owner_type: 'driver', p_owner_id: D.id, p_amount: amt, p_bank_name: '', p_bank_account: '', p_memo: null });
+  btn.disabled = false; btn.textContent = '출금 신청하기';
+  if (!r || !r.ok) {
+    if (r && r.offline) renderNetBanner();
+    msg.className = 'msg err'; msg.textContent = (r && (r.message || r.error)) || '출금 신청을 하지 못했어요.'; msg.hidden = false;
+    return;
+  }
+  msg.className = 'msg ok';
+  msg.textContent = '출금 신청 완료! 신청 ' + won(amt) + ' · 수수료 ' + won(r.payout.fee) + ' · 실입금 ' + won(r.net_amount) + ' · ' + payoutScheduleText();
+  msg.hidden = false;
+  $('poAmount').dataset.touched = '';
+  $('poAmount').value = '';
+  toast('출금 신청 완료! ' + payoutScheduleText());
+  await refreshAll();
+}
+
+/* ---------- 휴대폰 뒤로가기(popstate): 모달 닫기 → 조회 탭 → 종료 확인 ---------- */
+function v62ArmBackGuard() {
+  if (_v62BackArmed) return;
+  try { if (typeof history !== 'undefined' && history.pushState) { history.pushState({ wdGuard: 1 }, ''); _v62BackArmed = true; } } catch (e) {}
+}
+function v62OpenOverlays() {
+  try { return Array.prototype.slice.call(document.querySelectorAll('.overlay.show')); } catch (e) { return []; }
+}
+function v62CloseTopOverlay() {
+  var list = v62OpenOverlays(); if (!list.length) return false;
+  var ov = list[list.length - 1];
+  var id = ov && ov.id;
+  if (id === 'v62MobilityOverlay') { v62CloseMobilityOverlay(); return true; }
+  if (id === 'callDetailOverlay') { cancelCallDetail(); return true; }
+  if (id === 'v62CancelOverlay') { closeCancelSheet(); return true; }
+  if (id === 'v62CancelDetailOverlay') { closeCancelDetail(); return true; }
+  if (id === 'v62MeetOverlay') { closeMeetOverlay(); return true; }
+  if (id === 'stmtOverlay') { closeSettleStatement(); return true; }
+  if (id === 'insOverlay') { closeInsuranceOverlay(); return true; }
+  if (id === 'topupOverlay') { closeTopupOverlay(); return true; }
+  if (id === 'extraOverlay') { closeExtraOverlay(); return true; }
+  if (id === 'sosOverlay') { closeSos(); return true; }
+  if (id === 'sos112Overlay') { close112(); return true; }
+  if (id === 'feedbackOverlay') { closeFeedback(); return true; }
+  if (id === 'navPickOverlay') { closeNavPick(); return true; }
+  if (id === 'navFallbackOverlay') { closeNavFallback(); return true; }
+  if (id === 'codeOverlay') { closeCodeOverlay(); return true; }
+  if (id === 'legalOverlay' || id === 'pwaInstallOverlay') { ov.classList.remove('show'); return true; }
+  ov.classList.remove('show');
+  return true;
+}
+try {
+  window.addEventListener('popstate', function () {
+    if (_v62Exiting) return;
+    // 로그인 화면(authView)에서는 기본 뒤로가기 허용
+    try { if (!D || document.getElementById('appView').hidden) return; } catch (e) {}
+    if (v62OpenOverlays().length) {
+      v62CloseTopOverlay();
+      try { history.pushState({ wdGuard: 1 }, ''); } catch (e) {}
+      return;
+    }
+    if (TAB !== 'calls') {
+      try { setTab('calls'); } catch (e) {}
+      try { history.pushState({ wdGuard: 1 }, ''); } catch (e) {}
+      return;
+    }
+    var ok = false;
+    try { ok = (typeof confirm === 'function') ? confirm('왔다대리를 종료하시겠습니까?') : true; } catch (e) { ok = true; }
+    if (ok) {
+      _v62Exiting = true;
+      try { window.close(); } catch (e) {}
+      try { history.back(); } catch (e) {}
+    } else {
+      try { history.pushState({ wdGuard: 1 }, ''); } catch (e) {}
+    }
+  });
+} catch (e) {}
+
+/* ---------- 진입/초기화 ---------- */
+function v62AfterEnterApp() {
+  v62ArmBackGuard();
+  v62CheckMobilityGate();
+  try { v62RenderCancelBanner(); } catch (e) {}
+  var inp = $('poAmount');
+  if (inp && !inp._v62Bound) { inp._v62Bound = true; inp.addEventListener('input', function () { try { v62UpdatePayoutFeePreview(); } catch (e) {} }); }
+}
+enterApp = async function () {
+  await _v62Orig.enterApp();
+  v62AfterEnterApp();
+};
+(function v62DriverInit() {
+  try {
+    var inp = $('poAmount');
+    if (inp && !inp._v62Bound) { inp._v62Bound = true; inp.addEventListener('input', function () { try { v62UpdatePayoutFeePreview(); } catch (e) {} }); }
+    v62RenderCancelBanner();
+    // 로그인 후 D/INFO가 준비되는 대로 뒤로가기 가드·이동수단 게이트 점검
+    var tries = 0;
+    var t = setInterval(function () {
+      tries++;
+      if (D) { v62ArmBackGuard(); try { v62CheckMobilityGate(); } catch (e) {} }
+      if (tries > 40 || (INFO && D)) { if (D && INFO) v62AfterEnterApp(); clearInterval(t); }
+    }, 400);
+  } catch (e) {}
 })();
 
 </script>
